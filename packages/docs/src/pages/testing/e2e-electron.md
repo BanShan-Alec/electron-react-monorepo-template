@@ -6,15 +6,19 @@ description: Playwright 原生 `_electron` 真实拉起应用产物，采用 Wor
 
 # 端到端测试（Playwright）
 
-> **TL;DR**：借助 Playwright 原生 `_electron` 引擎直接驱动已编译的 Electron 应用。通过 Worker 级单次冷启动复用夹具压缩测试总耗时，结合隔离的临时 `userDataDir`、全局 `shell` 安全桩、单 Worker 串行执行与 5 秒强杀进程树清理，避免僵尸进程与单实例锁冲突。
+> **TL;DR**：通过 Playwright 原生 `_electron` 驱动真实构建产物，用 Worker 级单次冷启动复用压低耗时，并配合隔离 `userDataDir`、全局 `shell` 安全桩与 5 秒强杀进程树防卡死。
 
-> **本页职责边界**：本页负责 Playwright `_electron` 启动参数、Worker 级冷启动夹具、单 Worker 串行配置及进程树/stdio 清理；不负责测试用例内的 `dialog`/`shell` 局部恢复与容差断言写法（见 [端到端断言策略（Shell-stub + Tolerance）](/testing/e2e-assertions)），也不负责打包后产物解包冒烟（见 [产物冒烟测试（Dist-smoke）](/testing/artifact-smoke)）。
+想查用例内的 `dialog`/`shell` 局部打桩与容差断言写法？直接看 [端到端断言策略（Shell-stub + Tolerance）](/testing/e2e-assertions)。
 
-## 1. 选型理由
+## 1. 解决什么工程瓶颈
 
-- **原生 `_electron` 直连主进程**：直接通过 Playwright 内置 CDP 通道驱动 Electron 主进程与渲染窗口，摆脱已淘汰的 Spectron 桥接损耗，并支持用 `electronApp.evaluate()` 在主进程上下文打桩和读取窗口状态。
-- **Worker 级夹具分摊冷启动开销**：Electron 每次冷启动需 1.5s–3s；通过 Worker 作用域夹具让整套 E2E 共享同一实例，仅在需要验证冷启动或跨重启持久化（如窗口尺寸恢复）时按需独立调用 `launchElectronApp()`。
-- **强隔离与进程树清理**：桌面端测试异常退出极易残留僵尸进程并持有单例锁或 stdout 管道，必须在 teardown 阶段显式限时强杀并销毁 stdio。
+写 Electron 端到端测试最容易踩中三个拖垮研发效率的坑：
+
+1. **冷启动太慢，CI 跑不动**：每次拉起真实 Electron 窗口需要 1.5s–3s；如果每个 `test()` 都重开一次应用，几十条用例就能把流水线拖到几分钟。
+2. **异常退出留僵尸进程与锁冲突**：桌面端进程一旦因断言失败或异步 IPC 没收尾而挂起，残留进程会继续霸占单实例锁、共享系统 `userData` 或卡住 stdio 管道，导致后续测试静默退出或 45s teardown 超时。
+3. **早年 Spectron 已淘汰**：通过额外桥接层控制应用不仅维护成本高，也无法直接对主进程上下文做精确打桩。
+
+本模板用一套闭环解决以上问题：**原生 `_electron` 直连 CDP + Worker 作用域共享实例 + 临时目录隔离与 5s 进程树强杀**。整套 E2E 只需一次冷启动即可复用窗口跑完主流程，同时仍允许需要测「跨重启窗口恢复」的用例独立启停 `launchElectronApp()`，兼顾速度与隔离度。
 
 ## 2. 核心机制
 
@@ -127,3 +131,8 @@ export default defineConfig({
 | **单例锁与数据污染**   | 共用默认系统 `userData` 会被本地正在运行的开发进程触发单实例锁拦截并静默退出。                             | `launchElectronApp()` 默认创建 `os.tmpdir()` 隔离目录；测跨重启恢复时显式传同一个 `userDataDir` 与 `cleanupUserData: false`。      |
 | **退出死锁与管道悬挂** | `electronApp.close()` 因异步 IPC 或孤儿进程持有 stdio 挂起，Worker 45s teardown 超时。                     | 启动期全局注入 `shell` 桩；清理阶段 5s 超时后调用 `killProcessTree`（Win `taskkill /T /F` / POSIX `pkill`）并执行 `destroyStdio`。 |
 | **Linux 共享内存溢出** | CI Runner 容器 `/dev/shm` 空间受限，Chromium 渲染大页面崩溃退出。                                          | 启动参数固定追加 `--disable-dev-shm-usage` 与 `--no-sandbox`。                                                                     |
+
+## 延伸阅读
+
+- 想看用例内的 `dialog`/`shell` 局部打桩与容差断言写法 → 见 [端到端断言策略（Shell-stub + Tolerance）](/testing/e2e-assertions)
+- 想看打包解包后的首屏就绪与 ASAR 体积门禁 → 见 [产物冒烟测试（Dist-smoke）](/testing/artifact-smoke)

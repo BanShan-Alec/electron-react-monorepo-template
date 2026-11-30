@@ -6,16 +6,20 @@ description: 一次主题切换从设置项到每个像素的完整传播：主�
 
 # 主题链路（Theme Pipeline）
 
-> **TL;DR**：主题切换是跨进程全链路事件——持久化唯一归属主进程 ConfigStore，渲染层经「本地回填 + 广播订阅」双通道收敛进 zustand，`resolvedTheme` 同时驱动 antd 算法热改写 `--ant-*` 与 `data-theme` 根契约；首帧主题由窗口创建链经 URL query 显式传入，不依赖模块装配顺序。
+> **TL;DR**：把明暗主题做成「主进程单一持久化 + 双通道广播同步 + URL query 首帧直传」全链路，彻底消灭桌面端多窗口不同步、首帧白闪与标题栏明暗割裂。
 
-- **本页负责**：主题偏好从设置项到主进程落盘、跨窗口广播、首帧防闪烁及 `nativeTheme` 原生窗口同步的完整传播链路。
-- **本页不负责**：静态色阶派生与三层映射规则见 [设计规范与令牌](/ui/design-tokens)；Provider 嵌套见 [组件库（Antd）](/ui/antd)；Store 订阅约束见 [全局状态（Zustand）](/ui/zustand)；配置存储与自愈见 [配置持久化](/main/config-persistence)；WCO 颜色配置见 [原生窗口体验（WCO）](/ui/wco)。
+想查静态色阶、圆角与 Tailwind Token 定义？直接看 [设计规范与令牌](/ui/design-tokens)。
 
-## 1. 选型理由
+## 1. 为什么不能做成渲染层局部状态
 
-把「切主题」当成渲染层局部 `setState`，在桌面端会出现四类典型故障：**刷新或第二窗口丢主题**（持久化出现第二真源）、**antd 组件色板不跟手或 Portal 浮层掉色**、**首帧白闪或串色**（窗口底色、标题栏与 React 首帧各自猜测 `prefers-color-scheme`），以及**win32 标题栏 overlay 与页面明暗割裂**。
+把「切主题」当成渲染层局部 `setState` 或只靠 `localStorage`，在 Electron 桌面端会立刻踩中四类故障：
 
-本模板把四类问题收敛成一条显式链路：**持久化单一归属主进程，渲染层只持有派生状态，首帧由主进程显式传参**。
+1. **多窗口与托盘不同步**：渲染层各自存一份状态会产生第二真源，打开新窗口或从托盘重置配置后界面立刻失真。
+2. **首帧白闪或串色**：窗口底色、原生标题栏与 React 首帧各自猜测 `prefers-color-scheme`，冷启动瞬间闪白。
+3. **组件库与浮层掉色**：只切根节点 class 时，antd 组件色板与 Portal 浮层不会同步切换算法。
+4. **win32 标题栏割裂**：系统暗色变化或切换主题后，Window Controls Overlay 按钮颜色与网页底色不同步。
+
+本模板把主题收敛成一条显式全链路：**持久化唯一归属主进程 ConfigStore，渲染层只持有派生运行态，首帧由主进程在窗口创建时经 URL query 显式传参**。换来的收益是：任意入口改主题一次落盘即可广播全窗口，首帧零闪烁，且不依赖主进程模块装配顺序。
 
 官方参考：[Electron nativeTheme API](https://www.electronjs.org/docs/latest/api/native-theme)（读它能明确 `nativeTheme.themeSource` 与 `shouldUseDarkColors` 的主进程解析契约，以及 OS 主题变更事件 `updated` 的触发边界）。
 
@@ -136,3 +140,11 @@ export function useTheme() {
 - **`nativeTheme 'updated'` 不通知渲染层**：OS 翻转仅在 `system` 模式经 Chromium `matchMedia` 感知，手动浅色/深色不跟随系统。
 - **WCO overlay 仅 win32 运行时刷新**：darwin 的 overlay 仅启用 CSS `env()` 避让；React 根须保持不透明满幅，防止原生 `backgroundColor` 透出。
 - **首帧正确性锚在窗口创建链而非模块顺序**：`resolveNativeTheme` 一次解析供三处消费，调整模块装配顺序不会产生串色。
+
+## 延伸阅读
+
+- 想看静态色阶派生与三层 CSS Token 映射 → 见 [设计规范与令牌](/ui/design-tokens)
+- 想看 `ConfigProvider` 嵌套装配细节 → 见 [组件库（Antd）](/ui/antd)
+- 想看 `useAppStore` 订阅边界与状态分层 → 见 [全局状态（Zustand）](/ui/zustand)
+- 想看 `config.json` 持久化与损坏自愈 → 见 [配置持久化](/main/config-persistence)
+- 想看标题栏 overlay 颜色与拖拽区避让 → 见 [原生窗口体验（WCO）](/ui/wco)
