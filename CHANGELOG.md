@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.15.0
+
+[compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.14.0...v1.15.0)
+
+### 🚀 新增特性 (Features)
+
+- **settings:** 支持开机自启功能与偏好设置开关 ([#104](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/104))
+- **settings:** 开机自启仅允许安装版副本写入系统启动项 ([#107](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/107))
+- **updater:** 更新窗口还原 Motrix 布局，小屏自适应，偏好入口收进更多菜单 ([#108](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/108))
+
+### 🩹 缺陷修复 (Bug Fixes)
+
+- **updater:** 打包期补齐 app-update.yml 并增加发布源兜底 ([#106](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/106))
+
+### 💅 代码重构 (Refactoring)
+
+- **settings:** 统一开机自启词汇并将平台能力并入状态契约 ([#105](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/105))
+
+### 📖 文档更新 (Documentation)
+
+- 同步 PR 94-98 的文档漂移 ([#100](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/100))
+- **agents:** 整理规则文档与按需路由 ([#103](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/103))
+- 同步渲染层事件通道契约、preload 推送分类与设计/日志规则 ([#109](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/109))
+- 新增文档站全站整改报告（60 页同行评审） ([#110](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/110))
+- **docs:** 建立文档站四类开篇叙事规范并完成四篇示范页改写 ([#112](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/112))
+
+### ❤️ Contributors
+
+- 半山Alec ([@BanShan-Alec](https://github.com/BanShan-Alec))
+
 ## v1.14.0
 
 [compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.13.2...v1.14.0)
