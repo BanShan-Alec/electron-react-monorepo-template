@@ -144,7 +144,7 @@ export function useTheme() {
 ## 延伸阅读
 
 - 想看静态色阶派生与三层 CSS Token 映射 → 见 [设计规范与令牌](/ui/design-tokens)
-- 想看 `ConfigProvider` 嵌套装配细节 → 见 [组件库（Antd）](/ui/antd)
-- 想看 `useAppStore` 订阅边界与状态分层 → 见 [全局状态（Zustand）](/ui/zustand)
-- 想看 `config.json` 持久化与损坏自愈 → 见 [配置持久化](/main/config-persistence)
-- 想看标题栏 overlay 颜色与拖拽区避让 → 见 [原生窗口体验（WCO）](/ui/wco)
+- 想看 Ant Design 全局组件库配置与嵌套顺序 → 见 [组件库（Antd）](/ui/antd)
+- 想看渲染层全局状态订阅约束与业务分层 → 见 [全局状态（Zustand）](/ui/zustand)
+- 想看用户偏好配置文件落盘与损坏自愈 → 见 [配置持久化](/main/config-persistence)
+- 想看自定义标题栏控制按钮配色与拖拽区避让 → 见 [原生窗口体验（WCO）](/ui/wco)

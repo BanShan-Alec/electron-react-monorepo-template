@@ -50,7 +50,8 @@ export default defineConfig({
   basePath: BASE_PATH,
   // 站点品牌 = 根 package.json 的 productName；改动时两处须同步
   title: 'Electron React Template',
-  description: '常见 Electron 坑位的解法目录：每个解法都有本仓库经过发版验证的真实实现可抄',
+  description:
+    '写 Electron 最耗人的不是业务页面，而是沙箱、IPC 契约、原生标题栏、多平台打包和 E2E 这些工程硬骨头——按前端工程化脉络组织的发版级解法合集。',
   // favicon 共用应用图标。注意：iconUrl 是原样引用、不会自动补 basePath，子路径部署必须带前缀。
   // public/icon.png 是 build/resources/icon.png 的手工副本（docs 独立部署，必须自带 public 资源）；
   // 换品牌图标时两处一起复制，主源与导出步骤见 build/electron-builder.ts。

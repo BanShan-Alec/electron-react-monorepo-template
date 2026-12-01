@@ -18,7 +18,7 @@ description: HTTP 缓存只能 best-effort，Service Worker 用显式 Cache Stor
 
 官方参考：[MDN Service Worker API](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)（读它能厘清 `install`/`activate`/`fetch` 生命周期、`registration.scope` 同源范围限制以及 `CacheStorage` 与 HTTP 缓存的层级关系）。
 
-## 2. 核心机制：两条缓存链路
+## 2. 核心机制
 
 ```mermaid
 flowchart TB
