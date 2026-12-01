@@ -167,6 +167,10 @@ function DeviceList({ items }: { items: Item[] }) {
 ### 空态 / 加载 / 错误
 
 - 内容依赖视图必须有空态；不能用禁用控件假装空态。
+- **状态块空态去卡化**：窗口里既没有进度卡也没有日志卡时（更新窗口的「检查中 / 已是最新」），状态块是**整窗内容**，用居中的无框 hero：容器 `section` 用 `my-auto flex flex-col items-center`（`my-auto` 吸收剩余高度，内容超高时归零不裁顶），内部竖排「标签（`text-xs` 次要色）→ 结论（`text-2xl`）→ 说明（`text-sm` 次要色，`max-w-sm`）→ 动作按钮独立成行居中」；一旦有卡片就回到左对齐行式排布。判据是 `updater/status-mapping.ts` 的 `showsCompactStatus`。
+  为什么**不**套卡片：卡片是容器，容器要装一组东西，空态只有一句话；而按本文的分区表，卡片属于「滚动区里的内容块」，整窗内容该用间距与居中来建立结构。给一句话套边框只是把空白围起来给人看 —— 框外上下留白（实测 67px）与框内 padding（实测 40px）同量级，两套留白互相抵消，且卡比内容列窄（448 vs 652）会在左右留下 102px 沟槽，被读成「弹窗」而不是「卡片」。没有卡框后，结论标题才配得上 24px 这个层级顶点。
+- **日志卡只出现在放得下的状态**：`showsChangelog` 只在 `available / downloaded / cancelled` 为真。`downloading` 有进度卡、`error` 有警示卡，剩余高度不足；此时宁可整卡不渲染，剩余空白交给间距吸收。
+- 空态里进行中只留 spinner，不摆 disabled 的 loading 按钮：标题已经说了「正在检查」，禁用按钮只是把同一句话重复第三遍；无字 spinner 下方补一行 `text-xs` 预期时长（「通常几秒内完成」），免得转圈看起来像卡住。
 - 首次加载用 `Skeleton`；异步动作的进行中用按钮 `loading`，不整卡 Spin。
 - 错误用 `Alert` 给语义结论，原始报文降级为 secondary 文案。
 
