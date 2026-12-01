@@ -37,14 +37,14 @@ sequenceDiagram
         participant T as traces.ndjson
     end
 
-    R->>P: invokeTraced(channel, data)
-    P->>M: ipcRenderer.invoke(channel, { __trace_carrier, data })
+    R->>P: callIpc('domain.method') → window.api.*
+    P->>M: invokeTraced → ipcRenderer.invoke(channel, { __trace_carrier, data })
     M->>M: isTracedIpcPayload 守卫 → 解包并 extract 父上下文
     M->>ALS: startActiveSpan → storage.run(context, fn)
     ALS-->>M: getActiveContext() 返回当前 SpanContext
     M->>L: injectTraceHook 前缀 [trace_id:… span_id:…]
     M->>T: onSpanEnd 追加 SpanRecord（NDJSON）
-    M-->>P: Result 浅克隆注入 traceId
+    M-->>P: handleTraced 统一包装 Result 并注入 traceId
     P-->>R: 返回 Result
 ```
 

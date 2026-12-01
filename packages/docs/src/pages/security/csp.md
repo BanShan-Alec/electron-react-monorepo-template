@@ -27,9 +27,9 @@ flowchart TB
   IsMain -->|是| Env{"isDev?"}
   Env -->|是| DevCSP["放行 http: / ws: / unsafe-eval<br/>保障 Vite HMR"]
   Env -->|否| ProdCSP["default-src 'self'<br/>connect-src + apiOrigin<br/>frame-src + PROJECT_DOCS_ORIGIN"]
-  Open["window.open / target=_blank"] --> AllowExt{"this.externalUrls.has(origin)?"}
-  AllowExt -->|是| Shell["shell.openExternal + action: 'deny'"]
-  AllowExt -->|否| Deny["仅记录 warn + action: 'deny'"]
+  Open["window.open / target=_blank"] --> AllowExt{"openExternalUrl()<br/>http(s) + 白名单校验"}
+  AllowExt -->|放行| Shell["shell.openExternal + action: 'deny'"]
+  AllowExt -->|拦截| Deny["记录 warn + action: 'deny'"]
 ```
 
 ### 生产与开发双分流 CSP 注入（含 `mainFrame` 门控与 `frame-src`）
@@ -62,7 +62,7 @@ function shouldInjectCsp(resourceType: string | undefined): boolean {
 
 ### 窗口外链与页内导航拦截
 
-无论点击何种链接，`setWindowOpenHandler` 一律返回 `{ action: 'deny' }`，仅当协议为 `http:` / `https:` 且 `parsedUrl.origin` 命中 `this.externalUrls`（来自 `ALLOWED_EXTERNAL_URLS`）时委托系统默认浏览器打开：
+无论点击何种链接，`setWindowOpenHandler` 一律返回 `{ action: 'deny' }`，统一委托 `openExternalUrl` 校验 `http:` / `https:` 协议与白名单（默认消费 `ALLOWED_EXTERNAL_URLS`，`DialogService` 与 `DiagnosticsService` 均复用该单一入口）后转交系统默认浏览器打开：
 
 → 源码：[packages/main/src/modules/security/external-urls.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/modules/security/external-urls.ts)
 

@@ -88,7 +88,7 @@ handleTraced(IPC_CHANNELS.COUNTER_INCREMENT, { schema: stepInputSchema }, (data)
 
 ### Step 4：渲染展示层（`@app/renderer`）
 
-在 `features/<domain>/hooks/` 下封装业务 Hook（单一通道优先用 `useIpc('domain.method')`，多通道编排使用 `useManualRequest` + `callIpc`），在 `features/<domain>/components/<Xxx>/index.tsx` 按七段式纯展示渲染，并仅通过 `features/<domain>/index.tsx` 向外导出入口组件（规则见 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md)）。
+在 `features/<domain>/hooks/` 下封装业务 Hook（单一通道优先用 `useIpc('domain.method')`，多通道编排使用 `useManualRequest` + `callIpc`，推送事件统一经 `subscribeIpc` 订阅并在 cleanup 释放），在 `features/<domain>/components/<Xxx>/index.tsx` 按七段式纯展示渲染，并仅通过 `features/<domain>/index.tsx` 向外导出入口组件（规则见 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md)）。
 
 - **完成判据**：组件内不碰 `window.api`，请求均为 `manual: true` 显式触发，全仓执行 `pnpm typecheck && pnpm lint && pnpm test` 全绿。
 

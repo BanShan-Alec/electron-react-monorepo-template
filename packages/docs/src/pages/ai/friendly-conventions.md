@@ -43,7 +43,7 @@ export type CloseBehaviorChoice = z.infer<typeof closeBehaviorChoiceSchema>;
 
 对照 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md) §5–6 与 [React 组件编写规范](/architecture/react-conventions) 逐项排查：
 
-- **Feature 边界与请求纪律**：外部只能从 `features/<domain>/index.tsx` 导入入口组件；异步通信必须通过 `useIpc('domain.method')` 或 `useManualRequest`（强制 `manual: true`），严禁在组件内裸写 `window.api.*` 解构；仅 `useManualRequest.ts` 本身在 Biome 配置中获得 `noRestrictedImports` 豁免。
+- **Feature 边界与请求纪律**：外部只能从 `features/<domain>/index.tsx` 导入入口组件；异步请求必须通过 `useIpc('domain.method')` 或 `useManualRequest`（强制 `manual: true`），推送事件必须通过 `subscribeIpc('domain.onEvent', cb)` 订阅，严禁在组件或 Hook 内裸写 `window.api.*`；仅 `useManualRequest.ts` 本身在 Biome 配置中获得 `noRestrictedImports` 豁免。
 - **组件结构与七段式顺序**：组件采用一组件一文件夹 `Xxx/index.tsx`、具名 `export interface XxxProps` 与 `export const Xxx = memo(_Xxx)`；函数体严格保持「解构 ➔ State ➔ IO ➔ 派生 ➔ Handlers ➔ Effect ➔ JSX」单向顺序，不倒置；常量与纯函数提取至组件外部。
 - **React Compiler 与 Ant Design 优先**：禁止 AI 机械套用样板式 `useMemo` / `useCallback`，严禁在 render 期读写 `ref.current`；优先复用 Ant Design 与仓库封装组件（状态点用 `<Badge>`、标签用 `<StatusTag>`、按钮加载用 `<Button loading>`），无边框拖拽区上方浮层根节点须挂 `.no-drag`。
 - **提交信息含简体中文**：Commit subject 必须含简体中文且匹配 Conventional Commits 类型枚举（见 [提交信息规范](/engineering/commit-convention)）。

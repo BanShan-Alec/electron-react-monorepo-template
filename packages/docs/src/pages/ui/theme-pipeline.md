@@ -70,13 +70,13 @@ useEffect(() => {
     })
     .catch(() => {});
 
-  const unsubscribe = window.api?.config?.onChanged?.((config) => {
+  const unsubscribe = subscribeIpc('config.onChanged', (config) => {
     if (config.theme) setThemeMode(config.theme);
     if (config.language) setLanguage(config.language);
   });
 
   return () => {
-    unsubscribe?.();
+    unsubscribe();
   };
 }, [setThemeMode, setLanguage]);
 ```
