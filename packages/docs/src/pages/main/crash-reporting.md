@@ -8,7 +8,7 @@ description: 主进程与渲染端双门禁收窄激活条件，渲染进程崩�
 
 > **TL;DR**：仅在满足激活守卫（主进程打包态 / 渲染端生产态且配置有效 DSN）时激活 Sentry，开发态零网络开销与噪音；关闭面包屑轨迹与性能采样；渲染进程异常退出由主进程监听兜底上报。
 
-## 1. 选型理由
+## 1. 为什么把 Sentry 收窄为极简崩溃捕获器
 
 桌面客户端运行在不可控的用户终端环境中，崩溃往往静默发生：
 1. **渲染进程崩溃无法自报**：若 Chromium 渲染进程发生 OOM 或 Native 段错误闪退，页面 JS 引擎随之销毁，前端 Sentry 没有执行上报的机会。
@@ -126,6 +126,9 @@ app.on('render-process-gone', (_event, webContents, details) => {
   - 渲染端 `initSentry` 已显式过滤 `ResizeObserver loop completed with undelivered notifications`、`ResizeObserver loop limit exceeded`、`Network Error`、`Failed to fetch`、`Load failed`，避免消耗事件配额。
 - **打包态退出会被 Sentry 拖长（最长约 2 秒，最坏约 4 秒）**：
   - 打包态且配置有效 DSN 时，`@sentry/electron` 的 session 集成会接管 `will-quit`：`preventDefault()` 后异步结束会话并 flush（`node.flush(2000)`），最后调用 `app.exit()`。表现为窗口关闭后托盘或进程短暂残留数秒，属于正常收尾。
-- **页面职责边界**：
-  - **本页负责**：主进程与渲染进程 Sentry 激活守卫、低噪音采样与 `render-process-gone` / `unresponsive` 兜底上报。
-  - **本页不负责**：SourceMap 构建上传与 ASAR 排除见 [源码映射隔离](/delivery/sourcemap)；本地文件日志与链路追踪见 [本地日志](/main/logging) 与 [全链路追踪](/main/tracing)。
+
+## 延伸阅读
+
+- 想看打包期如何生成、上传并销毁 `.map` 文件以还原线上报错堆栈 → 见 [源码映射隔离](/delivery/sourcemap)
+- 想看本地日志文件如何分文件落盘、轮转归档与限流保护 → 见 [本地日志](/main/logging)
+- 想看单次跨进程调用如何用 `traceId` 串联日志和耗时记录 → 见 [全链路追踪](/main/tracing)

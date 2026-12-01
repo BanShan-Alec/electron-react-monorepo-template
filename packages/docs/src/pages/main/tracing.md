@@ -8,7 +8,7 @@ description: W3C traceparent 从 Preload 穿透主进程，AsyncLocalStorage 维
 
 > **TL;DR**：业务 IPC 自动携带轻量 W3C `traceparent` 上下文；主进程借助 `AsyncLocalStorage` 维持调用链路，日志自动挂载 `[trace_id:...]`，返回结果回注 `traceId`，无需引入繁重的外部 APM SDK。
 
-## 1. 选型理由
+## 1. 为什么需要全链路追踪
 
 桌面跨进程调用排障经常陷入困境：
 - 用户报告“点击按钮报错”，开发者在前端看到 UI 报错，却无法从主进程大量日志中找到是哪一次 IPC 失败引发的。
@@ -138,6 +138,8 @@ export async function invokeTraced<R = unknown, T = unknown>(
   - `IPC_CHANNELS.DIAGNOSTICS_LOG` 是唯一必须绕过 `handleTraced` 的特例。若日志管道自身生成 Span 并触发日志，将导致“日志触发遥测、遥测触发日志”的递归自噪。
 - **高频成功轮询可关闭成功 Span 写入**：
   - 心跳或高频轮询可在 `IpcCallOptions` 传入 `recordSuccess: false`，仅在 `state.status === 'ERROR'` 或抛出异常时调用 `manualSpan.end` 写入 `traces.ndjson`。
-- **页面职责边界**：
-  - **本页负责**：W3C `traceparent` 跨进程传播、`AsyncLocalStorage` 上下文维持、Span 生命周期与启动耗时追踪。
-  - **本页不负责**：日志文件轮转与限流机制见 [本地日志](/main/logging)；使用 `traceId` 进行三文件联查排障的实操步骤见 [日志与链路排查](/dx/log-troubleshooting)。
+
+## 延伸阅读
+
+- 想看主进程、渲染窗口和追踪日志如何分文件落盘、轮转以及限流防刷爆 → 见 [本地日志](/main/logging)
+- 想看拿到报错返回的 `traceId` 后如何联查日志文件来定位问题 → 见 [日志与链路排查](/dx/log-troubleshooting)

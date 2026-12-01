@@ -8,7 +8,9 @@ description: 用户偏好落在 userData/config.json，Zod schema 唯一真源�
 
 > **TL;DR**：用户偏好存于 `userData/config.json`，由 `@app/shared` 的 schema 单一真源驱动——写坏即回默认、字段漂移不崩；新增一个配置项要同时改契约、副作用、消费、测试与词条，漏一层就是「能写进去但不生效」。
 
-## 1. 选型理由
+不确定某个配置项该写进环境变量、构建配置还是 userData？直接看 [配置项归属（Configuration-map）](/dx/configuration-map)。
+
+## 1. 为什么选 electron-store + Zod
 
 三条硬需求决定了选型：
 
@@ -136,6 +138,9 @@ export const DEFAULT_CONFIG: AppConfig = configSchema.parse({});
   - 业务 Service 需要配置时必须在方法内懒加载 `getAppConfigStore()`，切勿在模块顶层 `new Service()` 的构造期读取，避免与主进程模块装配时序冲突。
 - **不该放进 `config.json` 的东西**：
   - 密钥与令牌（属于系统钥匙串或环境变量注入）、大体积缓存（走 cache 目录）、构建期常量（`build/` 与 `.env`）、已有专门存储的状态（窗口几何由 Electron `windowStatePersistence` 存 Chromium `Local State`，见 [窗口位置与尺寸](/ui/window-state)）。
-- **页面职责边界**：
-  - **本页负责**：用户偏好配置（`userData/config.json`）的 schema 派生、同步读写、损坏自愈与新增配置项全链路。
-  - **本页不负责**：配置项跨层归属判定见 [配置项归属](/dx/configuration-map)；窗口几何持久化见 [窗口位置与尺寸](/ui/window-state)；开机自启启动顺序与登录项写入资格见 [托盘常驻、单实例与开机自启](/main/tray-single-instance)。
+
+## 延伸阅读
+
+- 想看某个配置项该写进环境变量、构建配置还是用户数据目录 → 见 [配置项归属](/dx/configuration-map)
+- 想看窗口大小、位置和最大化状态如何单独持久化和恢复 → 见 [窗口位置与尺寸](/ui/window-state)
+- 想看开机自启的启动顺序以及免安装副本的写入限制 → 见 [托盘常驻、单实例与开机自启](/main/tray-single-instance)

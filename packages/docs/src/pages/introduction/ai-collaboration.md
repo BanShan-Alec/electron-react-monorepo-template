@@ -8,11 +8,9 @@ description: 基于三层规则路由、@app/shared 单一契约与静态门禁�
 
 > **TL;DR**：AI 协作者按「根 `AGENTS.md` 任务路由 → 包级 `AGENTS.md` → `.agents/rules/` 专项细则」逐级读取规则，跨端接口以 `@app/shared` 为唯一事实源，交付前必须通过对应机器门禁。
 
-**边界声明**：本页负责说明人机协作的三层规则组织原则与接手步骤；不负责代码逐项验收标准（见 [AI 产出验收清单](/ai/friendly-conventions)）、四步编码流水线（见 [全栈端到端功能开发](/ai/fullstack-sop)）或 PR 自动化评审工具链（见 [AI 评审闭环](/ai/review-loop)）。
+## 1. 分层规则如何让 AI 稳准交付
 
-## 1. 选型理由与规则设计准则
-
-大型 Monorepo 若把所有架构细则堆在单一提示词或分散在 README 中，会导致上下文膨胀与规则漂移。本仓库结合注意力经济与单一真源原则建立分层治理体系：
+大型 Monorepo 若把所有架构细则堆在单一提示词或分散在 README 中，会导致上下文膨胀与规则漂移——AI 往往顾头不顾尾，写出能编译却违反进程隔离或依赖边界的代码。本仓库结合注意力经济与单一真源原则建立分层治理体系，用最短上下文路径指引协作者一次写对：
 
 - **控制入口篇幅，按路由按需加载**：根 [AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/AGENTS.md) 仅维护全局红线、机器门禁矩阵与任务路由表；各包 `AGENTS.md` 保持精炼篇幅（约 150 行左右，其中 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md) 为 153 行），长篇专项流程由入口指针链接到 `.agents/rules/`（如 [main-domain-sop.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/rules/main-domain-sop.md)），而非依赖外部工具的 `globs` 配置。
 - **契约先行与单向依赖**：跨端入参模型与通道常量统一在 [packages/shared/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/AGENTS.md) 约束下定义，主进程与渲染层保持单向流动、严禁逆向依赖或互引。
@@ -54,3 +52,9 @@ flowchart TB
 - **勿将提示词当成硬门禁**：`AGENTS.md` 与 `.agents/rules/` 负责对齐语义与上下文，真正阻断非法导入、循环依赖或沙箱越权仍依赖 TypeScript、`Biome`、`verify:prebuild` 与 CI 门禁。
 - **勿遗漏孤岛测试入口**：根 `pnpm test` 刻意排除了 `packages/pr-review` 与性能基准测试（见 [.config/vitest.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.config/vitest.config.ts)），改动该包后不可仅凭根测试绿灯就判定通过。
 - **严守进程隔离边界**：在渲染层不得引入 `node:fs`、`__dirname` 或 `process`（`tsconfig` 仅靠白名单约定未做硬报错，见根 `AGENTS.md` §7），原生系统能力必须经由 `preload` 安全桥接暴露。
+
+## 延伸阅读
+
+- 想看提交代码前如何逐项核对架构边界与校验命令 → 见 [AI 产出验收清单](/ai/friendly-conventions)
+- 想看新增跨端功能从契约到界面的四步标准开发顺序 → 见 [全栈端到端功能开发](/ai/fullstack-sop)
+- 想看自动化代码评审看板与本地命令行协作闭环 → 见 [AI 评审闭环](/ai/review-loop)

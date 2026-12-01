@@ -8,7 +8,9 @@ description: 主进程与渲染窗口日志分文件落盘与独立归档，克�
 
 > **TL;DR**：主进程日志（`main.log`）、渲染窗口日志（`renderer-<name>.log`）与遥测拓扑（`traces.ndjson`）分文件独立落盘与轮转；Preload 提供克隆安全的日志桥，主进程施加滑窗限流防止刷爆磁盘。
 
-## 1. 选型理由
+线上或本地出问题了，想查日志放哪、怎么拿 traceId 联查排障？直接看 [日志与链路排查（Usage）](/dx/log-troubleshooting)。
+
+## 1. 为什么需要分文件落盘与限流
 
 生产环境没有 Chrome DevTools，原生 `console.log` 随着进程销毁荡然无存：
 1. **进程时序混淆**：若所有窗口和主进程的日志混在一个文件里，并发异步调用会让日志穿插错乱。
@@ -120,6 +122,8 @@ void ipcRenderer.invoke(IPC_CHANNELS.DIAGNOSTICS_LOG, payload).catch(() => {
   - 生产打包后原生 `console` 不落盘。页面业务日志统一调用 `window.logger.info()` / `logger.error()`（或 `logger.withTrace(traceId)`）。
 - **日志管道自身绝不抛出异常**：
   - 日志管道属于辅助可观测性基座，写入与 IPC 上报失败必须由内部吞掉，严禁向业务调用方抛错中断主流程。
-- **页面职责边界**：
-  - **本页负责**：主进程与渲染端日志的分文件存储、常量阈值真源、归档清理、脱敏克隆与滑窗限流机制。
-  - **本页不负责**：W3C `traceparent` 传播与 `AsyncLocalStorage` 上下文追踪见 [全链路追踪](/main/tracing)；日常排障检索步骤与实战样本见 [日志与链路排查](/dx/log-troubleshooting)。
+
+## 延伸阅读
+
+- 想看跨进程调用如何传递链路上下文并在日志里自动带上 `traceId` → 见 [全链路追踪](/main/tracing)
+- 想看线上或本地报错后如何定位日志目录并用 `traceId` 联查排障 → 见 [日志与链路排查](/dx/log-troubleshooting)

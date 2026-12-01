@@ -8,9 +8,9 @@ description: 梳理环境变量从哪里生成、在哪里消费、固定 EL_ �
 
 > **TL;DR**：全仓只在仓库根维护 `.env`（共享默认）与 `.env.local`（本地覆盖），外部 Shell/CI 始终最高优先；固定 `EL_` 前缀划定「防 OS 冲突 + 进客户端运行时」边界，打包态在主进程入口内存回填 `process.env` 空位，dev 与 packed 统一直接读 `process.env.EL_* ?? ''`。
 
-## 1. 哪里生成：文件分层与优先级
+## 1. 为什么要分层管控环境变量
 
-本页负责环境变量的文件分层与覆盖优先级、生成源到 4 类消费面的流向、按消费面新增变量清单与安全红线。本页不负责全仓六层配置归属总览（见 [配置项归属](/dx/configuration-map)）、`additionalArguments` / `--app-meta=` 传参与 Preload 解包实现（见 [窗口初始传参](/architecture/window-params)），也不负责 CI 发布矩阵编排（见 [发版流水线](/delivery/release-pipeline)）。
+如果各子包私自维护 `.env` 文件，或渲染层直接读取编译期写死的 `import.meta.env.VITE_*`，不仅会导致同一变量多处冲突、测试与生产环境切换必须重新打包，还可能把云端构建密钥意外打进客户端产物。将 `.env` 统一收拢至仓库根目录并用 `EL_` 前缀划定运行时白名单，既能防配置漂移，又能守住客户端安全边界。
 
 环境变量只允许来自以下 4 层生成源，优先级**自上而下严格递减**（高优先级永远不被低优先级反向覆盖）：
 
@@ -83,3 +83,9 @@ export function hydrateBundledRuntimeEnv(
 - **免重打包验证判据**：`pnpm typecheck` 通过后，设置环境变量 `EL_API_BASE_URL=https://staging.example.com` 启动应用，在渲染层控制台核验 `Object.isFrozen(window.__APP_ENV__) === true` 且 `window.__APP_ENV__.apiBaseUrl === 'https://staging.example.com'`。
 - **严禁将 Secret 冠以 `EL_` 或写入 `.env`**：`--app-meta=` 位于 `additionalArguments`，在系统任务管理器与进程命令行中明文可见；签名证书、`SENTRY_AUTH_TOKEN`、`OCR_LLM_TOKEN` 与业务密钥严禁进入客户端打包或运行时快照。
 - **不该放进 `.env` 的东西**：用户运行时可改偏好归 `userData/config.json`（见 [配置持久化](/main/config-persistence)），随代码库走的产品身份与发布源归根 `package.json`（见 [配置项归属](/dx/configuration-map)）。
+
+## 延伸阅读
+
+- 想看应用身份、构建脚本与用户偏好分别该改哪份文件 → 见 [配置项归属](/dx/configuration-map)
+- 想看主进程如何在创建窗口时把运行快照只读传给渲染层 → 见 [窗口初始传参](/architecture/window-params)
+- 想看自动发版时云端如何注入签名证书与发布密钥 → 见 [发版流水线](/delivery/release-pipeline)

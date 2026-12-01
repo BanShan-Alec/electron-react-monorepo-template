@@ -8,7 +8,7 @@ description: 通道、入参与返回值在 @app/shared 统一定义，Zod 边�
 
 > **TL;DR**：通信通道、入参校验与统一响应结构全部收敛在 `@app/shared`；Zod Schema 在主进程 Controller 边界执行 `safeParse`，Preload 只通过 `contextBridge` 暴露白名单 `apiBridge` 与只写日志的 `loggerBridge`，绝不向渲染端泄露原生 `ipcRenderer`。
 
-## 1. 选型理由
+## 1. 为什么默认 IPC 需要强契约与边界校验
 
 Electron 默认的 IPC 通信缺少端到端约束：
 1. **字符串硬编码**：通道名手拼字符串，改动一处容易漏改且无编译报错。
@@ -118,6 +118,9 @@ contextBridge.exposeInMainWorld('logger', loggerBridge);
   - Service 只接收通过校验的数据，保持无 Electron/IPC 耦合，便于 Node 环境下直接做纯单元测试（详见 [分层架构](/architecture/layering)）。
 - **严禁暴露原始 `ipcRenderer` 或绕过 `Result<T>`**：
   - 禁止 `exposeInMainWorld('ipcRenderer', ipcRenderer)`；所有请求-响应通道统一经 `invokeTraced` 与 `handleTraced` 返回 `Promise<Result<T>>`（`DIAGNOSTICS_LOG` 作为静默日志管道除外，详见 [本地日志](/main/logging) 与 [全链路追踪](/main/tracing)）。
-- **页面职责边界**：
-  - **本页负责**：`@app/shared` 跨端契约、Preload `contextBridge` 白名单转发与 Controller 边界 Zod 校验。
-  - **本页不负责**：W3C `traceparent` 传播与 `AsyncLocalStorage` 细节见 [全链路追踪](/main/tracing)；进程沙箱参数见 [渲染进程沙箱](/security/sandbox)；新增跨端功能四步流水线见 [全栈端到端功能开发](/ai/fullstack-sop)。
+
+## 延伸阅读
+
+- 想看一次跨进程调用如何传递链路上下文并串联起日志记录 → 见 [全链路追踪](/main/tracing)
+- 想看窗口的沙箱四件套隔离策略以及 Preload 脚本的权限边界 → 见 [渲染进程沙箱](/security/sandbox)
+- 想看新增一个跨端业务功能时四层代码该按什么顺序一步步落地 → 见 [全栈端到端功能开发](/ai/fullstack-sop)

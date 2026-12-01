@@ -8,7 +8,7 @@ description: 生产态收紧主框架 CSP 响应头并放行文档站 frame-src�
 
 > **TL;DR**：生产环境剔除 `'unsafe-eval'` 与通配 `https:`，仅对 `mainFrame` 注入 CSP 并显式放行 `PROJECT_DOCS_ORIGIN` 的 `frame-src`；开发态按需放行 Vite HMR 的 `ws:`；窗口外链与页内导航均由主进程白名单裁决。
 
-## 1. 选型理由
+## 1. 桌面端为什么也要上强 CSP
 
 Electron 默认未开启严格安全策略时，渲染进程面临两类高危攻击面：
 1. **XSS 穿透与动态代码执行**：一旦页面存在注入漏洞，恶意脚本可加载外部远程脚本或通过 `eval()` 执行任意逻辑。
@@ -99,6 +99,8 @@ contents.setWindowOpenHandler(({ url }) => {
   - 首屏启动协调器内联在 `index.html` 中，若生产态移除 `script-src` 的 `'unsafe-inline'`，Chromium 会静默拦截内联脚本执行，导致 `body.app-startup-ready` 缺失并引发 E2E / 冒烟超时。
 - **动态放行 `EL_API_BASE_URL` 与追加叠加语义**：
   - 生产态通过 `getValidOrigin(process.env.EL_API_BASE_URL ?? '')` 将网关 Origin 注入 `connect-src`，切勿恢复 `https:` 通配。`onHeadersReceived` 对已有 `Content-Security-Policy` 响应头做数组追加（叠加收紧而非覆盖）。
-- **页面职责边界**：
-  - **本页负责**：主进程分环境 CSP 注入、`mainFrame` 门控、`frame-src` 放行，以及 `setWindowOpenHandler` / `will-navigate` 外链与导航拦截。
-  - **本页不负责**：文档站 iframe 的 Service Worker 缓存策略与 `offline.html` 回退见 [文档站离线缓存](/ui/docs-tab-offline)；`BrowserWindow` 沙箱参数见 [渲染进程沙箱](/security/sandbox)。
+
+## 延伸阅读
+
+- 想看内嵌文档站页面如何通过 Service Worker 实现离线缓存与断网兜底 → 见 [文档站离线缓存](/ui/docs-tab-offline)
+- 想看应用窗口的沙箱、上下文隔离与禁用 Node 集成等基础安全配置 → 见 [渲染进程沙箱](/security/sandbox)

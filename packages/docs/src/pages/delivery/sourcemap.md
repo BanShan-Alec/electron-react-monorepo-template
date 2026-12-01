@@ -8,13 +8,15 @@ description: 生产环境使用 hidden 模式生成 SourceMap，Sentry 上传后
 
 > **TL;DR**：线上排障需要 SourceMap 还原压缩堆栈，但绝不能将 `.map` 与类型声明带入最终安装包。仓库通过「`hidden` 生成模式 + `sentryVitePlugin` 上传后物理销毁 + `electron-builder` 文件白名单兜底排除」三道独立防线，彻底阻断源码泄露。
 
-> **本页职责边界**：本页负责生产 `.map` 与 `.d.ts` 文件的三层防泄露隔离策略；不负责 `electron-builder` 完整打包配置、产物命名与 Fuses 熔丝开关（见 [应用打包（Electron-builder）](/delivery/packaging)），也不负责 Sentry 运行时崩溃采集与 OTA 标签打点（见 [崩溃上报（Sentry）](/main/crash-reporting)）。
+## 1. 为什么必须三道防线隔离 SourceMap
 
-## 1. 选型理由
+Electron 应用会把前端和主进程代码一起打包进用户本地的 `app.asar`，任何人都能轻易解包查看产物内容。构建配置一旦踩偏，就会在「源码裸奔」和「线上无法定位崩溃」之间两头失守：如果按常规方式开启 `sourcemap: true`，不仅 `.map` 文件会随包分发，JS 末尾的 `//# sourceMappingURL=...` 也会直接暴露源码映射；如果干脆设为 `false`，线上 Sentry 收到的崩溃堆栈全是被压缩混淆后的行列号，根本无从排查。
 
-- **杜绝 `sourceMappingURL` 注释暴露**：若生产构建开启 `sourcemap: true`，产物末尾会自动追加 `//# sourceMappingURL=...` 并随包下发，用户解包 `app.asar` 即可还原完整 TypeScript 源码。
-- **保障生产堆栈可反解**：若直接关闭 `sourcemap: false`，Sentry 收集到的崩溃堆栈只有混淆压缩后的行号列号，无法定位线上疑难故障。
-- **三层冗余免疫失误**：即便本地打包未注入 `SENTRY_AUTH_TOKEN` 或 CI 上传失败，第三道打包过滤规则依然确保没有任何 `.map` 文件能混进 `app.asar`。
+因此本仓库设计了层层兜底的三道隔离防线，把可调试性与防泄露同时闭环：
+
+- **杜绝 `sourceMappingURL` 注释暴露**：生产态统一采用 `'hidden'` 模式，Vite 仍会产 `.map` 供符号上传，但产物末尾不写映射注释。
+- **上传即删不留磁盘隐患**：在配置凭证后，由 `sentryVitePlugin` 自动上传符号表并立即物理删除 `dist/**/*.map`。
+- **三层冗余免疫本地与 CI 失误**：即便本地打包未注入 `SENTRY_AUTH_TOKEN` 或上传环节跳过，第三道 `electron-builder` 过滤规则依然会拦截全部 `.map` 与类型声明文件，保证不会混进 `app.asar`。
 
 ## 2. 核心机制
 
@@ -92,3 +94,8 @@ sentryVitePlugin({
 | **本地未配 Token 残留 `.map` 入包** | 本地调试打包未配 `SENTRY_AUTH_TOKEN`，插件跳过上传与删盘导致 `.map` 留在 `dist/`。 | `build/electron-builder.ts` 在根 `files` 与子包 `filter` 两处均附加 `'!**/*.map'` 兜底排除。 |
 | **缺少 AuthToken 阻断本地打包**     | 未配置 Sentry 环境变量时构建器直接报错退出，开发者无法本地出包验证。               | 显式设置 `disable: !sentryOptions.sentryAuthToken`，无凭证时安全降级跳过上传。               |
 | **`.d.ts` 声明暴露内部接口结构**    | 第三方或内部类型定义文件大量进入 `app.asar`，既浪费体积又便于逆向推测接口结构。    | `files` 同步排除 `**/*.d.ts`、`**/*.d.cts` 与 `**/*.d.mts`。                                 |
+
+## 延伸阅读
+
+- 想看完整的三平台打包配置、安装包命名规则与二进制安全熔丝设置 → 见 [应用打包（Electron-builder）](/delivery/packaging)
+- 想看上线后主进程与渲染进程如何捕获并上报崩溃异常 → 见 [崩溃上报（Sentry）](/main/crash-reporting)

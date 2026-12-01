@@ -8,13 +8,13 @@ description: 启动开发或预览会话前先探测单实例锁与端口冲突�
 
 > **TL;DR**：`pnpm dev` 按「先单实例、后端口」顺序探测后台残留应用与端口占用，`pnpm preview` 仅执行单实例预检；TTY 下交互确认并按进程树强杀释放，非 TTY（CI/无交互脚本）直接抛错阻断。
 
-## 1. 选型理由
+## 1. 解决什么启动卡点
 
-Electron 本地启动常出现两类隐蔽的「假死」问题：
+Electron 本地启动常出现两类隐蔽的「假死」问题，不前置拦截就会浪费大量排查时间：
 1. **单实例锁静默退出**：上次开发会话未清理干净，或本地安装的打包版在系统托盘常驻时，新拉起的 Electron 抢锁失败会瞬间静默退出，看似闪退却毫无构建报错。
 2. **端口占用导致连接错位**：若 5173 等端口被残留进程占用，未清理或顺延地址未透传都会让窗口连向错误服务或直接白屏超时。
 
-本页负责启动开发/预览命令前的单实例锁冲突与端口占用预检；三路构建与热重载编排见 [开发编排](/dx/dev-orchestration)，调试端口开关见 [远程调试端口](/dx/debug-port)，运行态 Electron 单实例锁与托盘唤醒逻辑见 [托盘常驻、单实例与开机自启](/main/tray-single-instance)。
+通过在启动构建前按「先单实例、后端口」自动探测冲突，交互终端确认后定向清树、无交互环境直接报错阻断，即可消除反复重启仍白屏或静默退出的卡点。
 
 ## 2. 核心机制
 
@@ -84,3 +84,9 @@ if (shouldKill) {
 - **非 TTY 环境严禁挂起等待输入**：在 CI 或无交互管道中，`promptUserToKill` 与 `promptUserToKillInstances` 会在创建 `readline` 前检查 `process.stdin.isTTY`，不满足立即抛错并提示先从托盘右键退出残留实例。
 - **精准隔离其他工作区与项目**：Windows 按本仓路径前缀过滤 `electron` 进程，POSIX 匹配 `${repoRoot}/node_modules/electron/dist/electron`，避免误杀同时打开的其他仓库或平行 worktree 开发实例。
 - **强杀后的复检差异**：`ensureNoAppInstanceRunning` 在等待 300ms 后会再次调用 `findRunningAppInstances` 复检，若遇到高权限进程残留会输出红色告警提示手动退出；`ensureSinglePortAvailable` 则直接等待 300ms 释放套接字。
+
+## 延伸阅读
+
+- 想看预检通过后如何联动拉起前端开发服务与主进程构建 → 见 [开发编排](/dx/dev-orchestration)
+- 想看开发环境端口变量在哪里开关与组装启动参数 → 见 [远程调试端口](/dx/debug-port)
+- 想看打包态应用在系统托盘常驻与单实例唤醒时的运行时逻辑 → 见 [托盘常驻、单实例与开机自启](/main/tray-single-instance)

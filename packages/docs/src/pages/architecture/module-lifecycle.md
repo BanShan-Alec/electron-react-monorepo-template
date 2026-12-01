@@ -8,14 +8,11 @@ description: 采用 ModuleRunner 微内核将系统能力解耦为可插拔模�
 
 > **TL;DR**：主进程横向系统能力一律实现 `AppModule` 接口（仅包含 `enable()` 方法），由微内核 `ModuleRunner` 串成顺序 Promise 链执行；系统能力可插拔，入口删一行即可整体卸载。
 
-**本页负责**：`AppModule` 协议、`ModuleRunner` 链式驱动机制与 `initApp` 主进程装配时序。
-**本页不负责**：业务域 Controller / Service 分层（见 [分层架构（Controller / Service）](/architecture/layering)）、托盘与单实例内部实现（见 [托盘常驻、单实例与开机自启（Tray + Single-instance + Auto-launch）](/main/tray-single-instance)）、CSP 与来源白名单策略（见 [内容安全策略（CSP）](/security/csp)）、首屏启动壳门禁（见 [首屏体验（Startup-orchestration）](/ui/first-screen)）。
-
-## 1. 选型理由
+## 1. 为什么需要声明式模块装配
 
 传统 Electron 项目极易演化为数千行的“巨石 `main.js`”：窗口创建、系统托盘、自动更新、CSP 设置、单实例锁等逻辑全部混杂在 `app.whenReady()` 的嵌套回调中，初始化时序无从厘清，删除或重构某项能力往往牵一发而动全身。
 
-项目采用微内核架构将原生生命周期事件垂直切片：每个能力是一个模块，装配顺序显式写在入口，关注点与依赖关系同时可见。
+项目采用微内核架构将原生生命周期事件垂直切片：每个系统能力实现统一的 `AppModule` 接口，在入口声明式链式装配。这样虽然要求开发者显式维护入口处的模块先后顺序，但换来了依赖关系一目了然，以及增删系统能力只需在入口增减一行的低耦合收益。
 
 ## 2. 核心机制
 
@@ -153,3 +150,10 @@ startupSpan.end('OK');
 - **职责边界隔离（`modules/` vs `services/`）**：`modules/` 仅承载横向基础设施与原生系统生命周期切片（如窗口、托盘、原生主题）；垂直业务逻辑一律归属于 `services/`，避免在 `modules/` 中混入业务分支。
 - **初始化异常阻断与 `app.exit(1)` 防僵尸驻留**：若前置模块在 `enable()` 中抛出 Rejected Promise，`initApp().catch()` 必须在记入日志后显式调用 `app.exit(1)`。切勿只打日志而不退出，否则会留下无窗口却占着单实例锁的后台僵尸进程。
 - **模块注销与资源清理**：若模块持有长时间监听（如 `process.on` 或原生句柄），应在模块内部配合主进程退出信号主动注销，避免造成进程退出挂死。
+
+## 延伸阅读
+
+- 想看业务功能如何按控制器与服务层拆分，避免混进系统模块 → 见 [分层架构（Controller / Service）](/architecture/layering)
+- 想看系统托盘常驻后台、单实例锁与开机自启动的具体实现 → 见 [托盘常驻、单实例与开机自启（Tray + Single-instance + Auto-launch）](/main/tray-single-instance)
+- 想看主进程如何配置网页内容安全策略与限制外部链接跳转 → 见 [内容安全策略（CSP）](/security/csp)
+- 想看窗口冷启动时如何协调加载动画与界面首帧显示 → 见 [首屏体验（Startup-orchestration）](/ui/first-screen)

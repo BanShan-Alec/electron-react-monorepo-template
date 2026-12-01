@@ -8,11 +8,11 @@ description: 单一所有者速查表：明确应用身份、构建脚手架、�
 
 > **TL;DR**：每个配置项只允许一个所有者（Single Owner）——应用身份在根 `package.json`、构建入口在 `scripts/build.ts` 与 `build/`、环境差异与开发端口在根 `.env`（由 `scripts/dev.ts` 编排）、共享常量在 `packages/shared`、用户偏好在 `userData/config.json`。
 
-## 1. 边界与六层配置归属法则
+想看用户偏好落盘、损坏自愈与新增配置项的完整代码链路？直接看 [配置持久化（Electron-store）](/main/config-persistence)。
 
-本页负责回答「某个配置项该改哪份文件、何时生效、联动哪些侧面」，是全仓配置修改的索引清单。本页不展开各层的内部实现细节：环境变量分层管理与白名单透传见 [环境变量管理](/engineering/env-vars)，开发编排与端口开关见 [开发编排](/dx/dev-orchestration) 与 [远程调试端口](/dx/debug-port)，配置持久化与窗口恢复机制见 [配置持久化](/main/config-persistence) 与 [窗口位置与尺寸](/ui/window-state)。
+## 1. 为什么先查配置归属（六层所有权法则）
 
-在新增配置前，先按三条原则判定归属：
+如果把应用展示名写进 `.env`、把运行期偏好硬编码在构建脚本，或者同一变量在多处各自保留默认值，很快就会出现「改了不生效」「打包后环境漂移」「用户数据目录突然丢失」等连锁故障。动手修改前先用下面三条原则锁定唯一所有者，能避免绝大多数跨层配置冲突：
 - **随代码仓库走的产品身份与安全阈值**（如 `productName`、外链域名白名单、窗口几何常数）写入根 `package.json` 或 `packages/shared`，禁止下放 `.env` 造成环境漂移。
 - **随部署或构建环境变化的开关与地址**（如 `EL_API_BASE_URL`、`MAX_ASAR_SIZE_MB`、`EL_SENTRY_DSN`）写入根 `.env`，其中 `EL_*` 经 [环境变量管理](/engineering/env-vars) 入口回填 `process.env` 并白名单透传。
 - **用户在桌面端运行时可自由修改的偏好**（如主题、语言、托盘驻留）统一归入 `userData/config.json`，并经过 Zod 契约校验（见 [类型安全的 IPC 契约](/security/ipc-contract) 与 [托盘常驻、单实例与开机自启](/main/tray-single-instance)）。
@@ -59,3 +59,11 @@ description: 单一所有者速查表：明确应用身份、构建脚手架、�
 - **跨包契约变更同步文档**：若增删配置层级、IPC 通道或构建入口脚本，须按根规则在同一 PR 内同步更新对应包 `AGENTS.md` 与本速查表。
 - **本地开发与打包命令入口区分**：`pnpm dev` 与 `pnpm preview` 均经由 `scripts/dev.ts` 执行单实例与环境加载，而 `pnpm build:*` 统一经由 `scripts/build.ts` 串联前置门禁、`electron-builder` 打包与后置冒烟校验。
 - **用户偏好重置边界**：若需清空本地测试状态，可删除系统 `userData` 目录下的 `config.json` 或由 Chromium 管理的 `Local State`，切勿通过修改源码默认值来充当用户偏好重置。
+
+## 延伸阅读
+
+- 想看环境变量如何分级加载、过滤并安全透传到渲染层 → 见 [环境变量管理](/engineering/env-vars)
+- 想看本地开发三路构建联动与生产预览退出清理机制 → 见 [开发编排](/dx/dev-orchestration)
+- 想看渲染层远程调试与主进程源码断点端口的开关方式 → 见 [远程调试端口](/dx/debug-port)
+- 想看用户偏好文件的校验重置与六处联动修改步骤 → 见 [配置持久化](/main/config-persistence)
+- 想看应用重启后如何自动恢复窗口位置与屏幕尺寸 → 见 [窗口位置与尺寸](/ui/window-state)

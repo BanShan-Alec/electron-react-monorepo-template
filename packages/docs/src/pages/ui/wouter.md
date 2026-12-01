@@ -8,9 +8,6 @@ description: 采用轻量级 Wouter 驱动，useHashLocation 深度适配本地 
 
 > **TL;DR**：采用轻量级 Wouter 替代 React Router；在 Electron 桌面端使用 `useHashLocation`（Hash 路由）适配本地 `file://` 加载协议，未知路径用 `replace` 兜底重定向，路由切换轨迹自动写入系统日志。
 
-- **本页负责**：主窗口前端路由选型（Wouter + `useHashLocation`）、`file://` 协议适配、未知路径 `replace` 兜底及路由切换日志记录。
-- **本页不负责**：多窗口物理入口（MPA）拆分见 [多窗口入口](/architecture/multi-window)；功能域内部组件划分见 [功能域组织](/architecture/feature-domains)；文档站 iframe 的离线缓存与 keep-alive 策略见 [文档站离线缓存](/ui/docs-tab-offline)。
-
 ## 1. 选型理由
 
 桌面客户端内部的页面切换面临两大特定约束：
@@ -89,3 +86,9 @@ const MainRoutes = () => (
 - **生产打包严禁切回 Browser History API**：切勿在主窗口或多窗口中使用 HTML5 History 路由；一旦在 `file://` 本地路径下触发刷新或路径跳转，Chromium 会报 `ERR_FILE_NOT_FOUND` 导致白屏。
 - **未知路径必须带 `replace` 属性**：兜底路由必须写 `<Redirect to="/dashboard" replace />`，防止把非法路径压入 Hash 历史栈导致用户后退时陷入重定向死循环。
 - **MPA 辅助窗口不引入主路由树**：更新窗口（Updater）等独立物理窗口拥有各自独立的 HTML 入口（见 [多窗口入口](/architecture/multi-window)），不要把主应用的 Wouter 路由树引到辅助窗口中。
+
+## 延伸阅读
+
+- 想看主窗口和更新窗口为什么拆成多个独立页面入口而不是全塞在一个单页里 → 见 [多窗口入口](/architecture/multi-window)
+- 想看每个路由对应的页面目录和业务代码是怎么拆分的 → 见 [功能域组织](/architecture/feature-domains)
+- 想看文档页签在离线时怎么继续阅读、切走后再切回来为什么不刷新 → 见 [文档站离线缓存](/ui/docs-tab-offline)

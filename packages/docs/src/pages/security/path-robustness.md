@@ -8,7 +8,7 @@ description: 分层锚定构建期仓库根、运行期包入口与打包态原�
 
 > **TL;DR**：构建期通过 `findRepoRoot` 从脚本物理位置向上锚定仓库根；运行期 JS/HTML 入口沿 `require.resolve` 包图解析；托盘等原生资源优先读取 `process.resourcesPath/buildResources`，三层均不依赖 `process.cwd()`。
 
-## 1. 选型理由
+## 1. 为什么打包后路径总找不到
 
 桌面客户端的启动工作目录与普通后端服务有本质差异：
 - **快捷方式与自启拉起的工作目录偏移**：用户双击桌面快捷方式、系统开机自启或通过文件关联打开时，`process.cwd()` 往往落在 `C:\Windows\System32`、用户桌面或 `/` 目录。
@@ -18,7 +18,7 @@ description: 分层锚定构建期仓库根、运行期包入口与打包态原�
 
 → 官方文档：[Electron process.resourcesPath](https://www.electronjs.org/docs/latest/api/process#processresourcespath-readonly)（读它能了解打包前后 `process.resourcesPath` 与 `app.getAppPath()` 的指向差异及 ASAR 外置资源的寻址规则）。
 
-## 2. 核心机制（三层职责边界）
+## 2. 核心机制
 
 ```mermaid
 flowchart LR
@@ -97,6 +97,8 @@ export function findRepoRoot(fromDir: string): string {
   - 全仓源码为 ESM，Vite 配置等直接运行场景优先使用 `import.meta.dirname`（Node >= 20 原生支持）；由构建器/执行器注入 CJS 语义的脚本中可使用 `__dirname`。
 - **原生二进制与图标须置于 ASAR 外部**：
   - `.node` 原生插件通过 `asarUnpack: ['**/*.node']` 解包，托盘图标通过 `extraResources` 外置到 `process.resourcesPath/buildResources`，确保操作系统底层 API 可直接读取物理文件路径。
-- **页面职责边界**：
-  - **本页负责**：构建期根目录探测、运行期 `require.resolve` 模块寻址与托盘等外置原生资源锚点解析。
-  - **本页不负责**：`extraResources` 与 `asarUnpack` 打包配置见 [应用打包](/delivery/packaging)；托盘菜单多语言与图标缩放策略见 [托盘常驻、单实例与开机自启](/main/tray-single-instance)。
+
+## 延伸阅读
+
+- 想看打包配置如何声明原生依赖解包与外置资源目录拷贝 → 见 [应用打包](/delivery/packaging)
+- 想看托盘图标在不同平台下的选图缩放与托盘菜单多语言实现 → 见 [托盘常驻、单实例与开机自启](/main/tray-single-instance)

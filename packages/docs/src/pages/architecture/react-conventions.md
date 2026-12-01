@@ -8,14 +8,11 @@ description: 说明 React Compiler 下的组件目录、七段式分区、manual
 
 > **TL;DR**：React Compiler 在编译期接管常规依赖记忆化；组件按「一组件一文件夹（`Xxx/index.tsx`）」组织，内部遵循七段式线性骨架，异步请求强制 `manual-only`（单通道用 `useIpc`，多通道编排用 `useManualRequest`），IPC 订阅必须在 `useEffect` cleanup 中成对释放。
 
-**本页负责**：React Compiler 工程配置约束、一组件一文件夹目录形态、七段式组件骨架、`manual-only` 请求与 IPC 订阅清理。
-**本页不负责**：全局 Biome 门禁与桶文件规则明细（见 [代码规范与风格（Biome）](/engineering/code-style)）、功能域纵向划分（见 [功能域组织（Features）](/architecture/feature-domains)）、主进程推送事件分类契约（见 [窗口初始传参（Window-params）](/architecture/window-params)）。
-
-## 1. 选型理由
+## 1. 为什么约定 Hooks 与组件七段式
 
 桌面客户端常驻运行且跨进程事件密集，手动在每个计算与回调上包裹 `useMemo` / `useCallback` 既增加样板代码，也容易因漏写依赖引发闭包陈旧；同时若允许组件或 Hook 自动轮询，后台常驻时会导致 IPC 频发。
 
-工程采用三项互锁约束：
+工程采用三项互锁约束以换取可预测的运行行为与低审查成本：
 1. **编译期自动记忆化**：在 [Vite 配置](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/vite.config.ts) 中通过 `@vitejs/plugin-react` 开启 `react({ compiler: true })`（底层走基于 Rust 的 `oxc-transform-react`，不引入 Babel）；在 [Biome 配置](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.config/biome.json) 中启用 `nursery.useReactCompiler: "error"`，在 lint 阶段拦截违反 React 纯度规则的写法（如 render 期间读写 `ref.current`）。
 2. **一组件一文件夹与七段式骨架**：目录即组件实体，组件内部职责自上而下单向排列，降低人机阅读与审查成本。
 3. **显式触发异步请求**：禁用隐式轮询与自动重取，所有 IPC 均需用户操作或挂载 `useEffect` 显式触发。
@@ -114,3 +111,9 @@ useEffect(() => {
 - **IPC 订阅防陈旧闭包**：`useEffect` 监听回调读取最新状态时，应优先使用函数式更新 `setSnapshot((prev) => ...)` 或 `useRef` 镜像（如 `latestEventRef`），避免捕获挂载期旧值。
 - **Props 命名与导出一致性**：新写组件统一声明具名 `export interface <ComponentName>Props`（禁止 `I` 前缀与行内类型），展示组件统一采用 `export const Xxx = memo(_Xxx)` 具名导出。
 - **禁止在组件中裸写 `console.log`**：生产构建不会将 renderer `console` 落盘，业务与异常叙事应统一走全局 `logger`。
+
+## 延伸阅读
+
+- 想看全仓代码格式化、导入限制与禁止桶文件的检查规则 → 见 [代码规范与风格（Biome）](/engineering/code-style)
+- 想看渲染层如何按业务功能域划分目录并隔离域间依赖 → 见 [功能域组织（Features）](/architecture/feature-domains)
+- 想看主进程推向窗口的初始参数与事件重放机制怎么配合组件消费 → 见 [窗口初始传参（Window-params）](/architecture/window-params)

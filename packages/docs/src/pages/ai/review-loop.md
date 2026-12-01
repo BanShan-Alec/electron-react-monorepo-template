@@ -8,9 +8,9 @@ description: 解释 PR 自动审查的评论治理与安全触发边界，配合
 
 > **TL;DR**：通过 GitHub Actions 集成 `open-code-review` 实现「单看板原地更新 + 旧线程自动关闭 + 仅增量审查」，本地统一经 `pnpm pr-review <cmd>` 拉取看板、触发复查与校验合并。
 
-**边界声明**：本页负责解释自动化评审工作流的触发安全边界、评论治理参数设计原因与常见故障排查；`pnpm pr-review` 各子命令的详细参数与 Agent 操作 SOP 以 [.agents/skills/pr-review/SKILL.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/skills/pr-review/SKILL.md) 为唯一真源。
+## 1. 为什么要收敛评审看板与触发边界
 
-## 1. 选型理由
+如果放任代码评审机器人每次推送都在行内重复发评论、旧线程不自动关闭且任意评论都能触发工作流，几轮修改后评审讨论会被刷屏淹没，还会暴露云端密钥与费用风险。通过单一置顶看板原地刷新、修复后自动消解旧线程并严格收口触发权限，能把评审流程变成可控的工程闭环：
 
 - **治理论坛式评论刷屏**：传统评审机器人每推一次提交就在行内重新发表全量评论，多轮迭代后重要人工讨论被淹没。通过置顶单一 Summary 看板并启用 `sticky_summary` 原地更新，保持 PR 页面可读性。
 - **自动清理已修复线程**：开发按建议修复并推送后，开启 `resolve_outdated` 由 CI 自动将对应旧 review threads 标为 Resolved，无需手工逐条点关闭。
@@ -77,3 +77,9 @@ jobs:
 | **评论 `/review` 无任何反应**  | PR 非 `open` 状态、评论未以 `/review` 或 `/ocr` 开头，或评论者无协作者权限。          | 对照 `if` 条件确认 PR 状态与账号权限（`OWNER / MEMBER / COLLABORATOR`）。                         |
 | **LLM 429 限流导致部分失败**   | PR 变动文件较多时并发请求突破供应商每 Key 并发上限。                                  | 工作流显式设置 `review_concurrency: "4"` 削峰，必要时可再次评论 `/review` 补跑。                  |
 | **`pr-review merge` 被拒绝**   | 仓库启用 `strict: true` 分支保护，分支落后于 `main` 或 5 项必选门禁未全绿。           | 先执行 `git merge origin/main` 同步主干并推送，等 CI 全绿后再合并。                               |
+
+## 延伸阅读
+
+- 想看提交代码后云端自动运行的五项并发检查详情 → 见 [CI 并行门禁](/delivery/ci-gates)
+- 想看提交信息中文校验与自动生成更新日志的格式规范 → 见 [提交信息规范](/engineering/commit-convention)
+- 想看本地命令行拉取评审看板与合并分支的完整操作规程 → 见 [pr-review SKILL.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/skills/pr-review/SKILL.md)

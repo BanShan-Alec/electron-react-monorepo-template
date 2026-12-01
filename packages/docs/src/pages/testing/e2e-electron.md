@@ -8,7 +8,7 @@ description: Playwright 原生 `_electron` 真实拉起应用产物，采用 Wor
 
 > **TL;DR**：通过 Playwright 原生 `_electron` 驱动真实构建产物，用 Worker 级单次冷启动复用压低耗时，并配合隔离 `userDataDir`、全局 `shell` 安全桩与 5 秒强杀进程树防卡死。
 
-想查用例内的 `dialog`/`shell` 局部打桩与容差断言写法？直接看 [端到端断言策略（Shell-stub + Tolerance）](/testing/e2e-assertions)。
+想看具体测试里怎么 mock 系统弹窗、断言窗口尺寸与异步日志？直接看 [端到端断言策略（Shell-stub + Tolerance）](/testing/e2e-assertions)。
 
 ## 1. 解决什么工程瓶颈
 
@@ -134,5 +134,5 @@ export default defineConfig({
 
 ## 延伸阅读
 
-- 想看用例内的 `dialog`/`shell` 局部打桩与容差断言写法 → 见 [端到端断言策略（Shell-stub + Tolerance）](/testing/e2e-assertions)
+- 想看具体测试里怎么 mock 系统弹窗、给窗口尺寸留误差容忍以及轮询异步日志 → 见 [端到端断言策略（Shell-stub + Tolerance）](/testing/e2e-assertions)
 - 想看打包解包后的首屏就绪与 ASAR 体积门禁 → 见 [产物冒烟测试（Dist-smoke）](/testing/artifact-smoke)

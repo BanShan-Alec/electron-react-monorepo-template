@@ -8,13 +8,15 @@ description: 5 大工作流并行校验，结合前置命名与样式静态扫�
 
 > **TL;DR**：GitHub Actions 在每次 PR 与 `main` 推送时并行触发 `typecheck`、`lint`、`test`、`e2e`、`docs` 5 个 Required Checks；其中 `lint` 串联 `verify:prebuild`（根配置与渲染层设计系统扫描）与 `i18n:check`，`e2e` 预装二进制并先构建再跑 Electron 测试，全绿方可合入主干。
 
-> **本页职责边界**：本页负责 GitHub Actions 5 路并行门禁编排、`ci.yml` 关键前置步骤与 `verify:prebuild` 静态拦截链路；不负责根目录 `dependencies` 白名单规则细节（见 [依赖管理（Monorepo）](/engineering/dependency-management)）、本地打包与后置产物冒烟（见 [应用打包（Electron-builder）](/delivery/packaging)），以及 `v*` tag 发版矩阵（见 [发版流水线（Changelogen）](/delivery/release-pipeline)）。
+## 1. 为什么设计并行 CI 门禁
 
-## 1. 选型理由
+桌面端仓库同时包含主进程、预加载脚本、React 界面、文档站和真实 Electron 窗口端到端测试。如果把所有检查串成一条长流水线，每次提交都要等上十几分钟才能发现类型报错或文案漏译；如果缺少硬性门禁，打包命名违规、越界依赖或文档死链就会顺着合并请求直接流进主干。
 
-- **5 路解耦并行压低反馈耗时**：类型检查、规范扫描、纯 Node 单测、真实 Electron E2E 与 Vocs 文档构建互不阻塞并行执行，总耗时收敛在最慢的 `e2e` 任务内。
+本仓库用「5 路并行 + 前置秒级拦截 + 强制全绿」形成发布前的自动化质量闭环：
+
+- **5 路解耦并行压低反馈耗时**：类型检查、规范扫描、纯 Node 单测、真实 Electron 端到端测试与 Vocs 文档构建互不阻塞并行执行，总耗时收敛在最慢的 `e2e` 任务内。
 - **分支保护强门禁（Required Checks）**：5 个 Job 均在仓库规则中列为必过检查项，工作流显式声明最小只读权限 `permissions: contents: read`，任一门禁失败即阻断合并。
-- **0ms 静态拦截前置暴露问题**：在进入耗时的全仓编译和 Electron 测试前，`lint` Job 即通过 `verify:prebuild` 与 `i18n:check` 拦截包名违规、非法根依赖、离阶样式与英文缺译。
+- **前置静态拦截早暴露问题**：在进入耗时的全仓编译和 Electron 测试前，`lint` Job 即通过 `verify:prebuild` 与 `i18n:check` 拦截包名违规、非法根依赖、离阶样式与英文缺译。
 
 ## 2. 核心机制
 
@@ -97,3 +99,9 @@ if (designProblems.length > 0) {
 | **CI 队列被旧提交占满**       | 短时间内连续 push 同一 PR 分支，旧 Runner 继续占用配额且结果覆盖新状态。                 | 启用 `concurrency: cancel-in-progress: true`，同一 PR 新提交自动取消旧工作流。                    |
 
 - **环境一致性基线**：所有工作流统一通过复合 Action `.github/actions/setup-env` 安装 Node 与 pnpm 依赖，确保 Runner 与本地工具链版本对齐。
+
+## 延伸阅读
+
+- 想看根目录 `dependencies` 白名单的完整判定规则与包级依赖划分 → 见 [依赖管理（Monorepo）](/engineering/dependency-management)
+- 想看本地如何构建并打包各平台安装包及安全配置 → 见 [应用打包（Electron-builder）](/delivery/packaging)
+- 想看打 `v*` 标签后如何自动触发三平台构建并聚合成正式 Release → 见 [发版流水线（Changelogen）](/delivery/release-pipeline)

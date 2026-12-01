@@ -8,13 +8,11 @@ description: 打包后真实拉起解包二进制产物，断言启动协调器�
 
 > **TL;DR**：`electron-builder` 构建成功不代表安装包可正常运行。`scripts/verify-postbuild.ts` 在打包后自动跨平台定位解包二进制，结合发布配置校验、Playwright 拉起真实 exe/app/binary、等待 `body.app-startup-ready` 揭幕并去重捕获 `pageerror`，将白屏与运行时崩溃拦在发版前。
 
-> **本页职责边界**：本页负责打包后产物的跨平台发现、真实二进制启动、`body.app-startup-ready` 揭幕门禁与 `pageerror` 去重捕获；不负责 `app.asar` 体积上限（`MAX_ASAR_SIZE_MB`）与模块构成分析（见 [分包与体积门禁（Chunk + Asar）](/security/bundle-budget)）、源码态功能 E2E（见 [端到端测试（Playwright）](/testing/e2e-electron)），以及打包配置本身（见 [应用打包（Electron-builder）](/delivery/packaging)）。
+## 1. 为什么打包后还要跑产物冒烟
 
-## 1. 选型理由
+开发态测试全部通过、`electron-builder` 退出码为 `0`，依然挡不住原生模块架构错配或打包路径缺失导致的用户端启动白屏；如果仅检查 DOM 中的 `#root` 节点，React 启动期抛错挂死时节点仍存在，极易产生假阳性误判。另一方面，跨平台交叉编译或无桌面显示服务的 CI 容器若硬拉 GUI 进程，又会引发流水线误报失败。
 
-- **打包成功不等于运行期健康**：`electron-builder` 退出码为 0 只说明资源打包结束；若原生 `.node` 模块架构错配、ASAR 路径缺失或构建期引入运行时异常，客户端会在用户侧直接白屏。
-- **杜绝 `#root` 静态假阳性**：HTML 模板本身自带 `<div id="root"></div>`，即使 React 运行时报错挂死，DOM 仍存在 `#root`。必须等待 React 首帧 commit 与主进程双门禁共同解锁的 `body.app-startup-ready` 类名。
-- **跨平台宿主机安全降级**：在 Linux 交叉构建 Windows 产物或无图形界面的纯命令行容器下，自动跳过二进制拉起测试并保留静态检查，避免误报失败。
+为此，仓库在打包后置入一道真机产物冒烟闭环：在 `30000ms` 拉起超时与 `15000ms` 首屏揭幕门禁内实测解包产物，用 `body.app-startup-ready`（React 首帧 commit 与主进程双门禁共同解锁）替代 `#root` 静态检查并去重收集 `pageerror`，同时对跨平台或无 `DISPLAY` 环境安全降级退出，零误报守住发版前最后一道关口。
 
 ## 2. 核心机制
 
@@ -115,3 +113,9 @@ if (!values['skip-verify']) {
 | **首窗与多窗异常重复计数**   | `app.on('window')` 错失首窗或与 `firstWindow()` 重复绑定监听，同一异常计数翻倍。              | 同时挂载 `window` 与 `firstWindow()`，并用 `WeakSet<Page>` 与指纹集合幂等去重。                     |
 | **单实例锁拦截冒烟进程**     | 未传独立目录时，打包产物会激活本地已开启的开发态进程后立即退出，导致等待超时。                | 每次启动前 `fs.mkdtempSync` 建隔离目录并在 `finally` 强制删除。                                     |
 | **`--skip-verify` 逃生边界** | 若发版流水线误带 `--skip-verify` 参数，将绕过 `app-update.yml`、ASAR 体积与启动冒烟全部防线。 | `--skip-verify` 仅限本地调试打包脚本使用，CI 与发版流禁止携带该参数。                               |
+
+## 延伸阅读
+
+- 想看打包后的核心资源包体积上限与依赖分包检查规则 → 见 [分包与体积门禁（Chunk + Asar）](/security/bundle-budget)
+- 想看源码态下用 Playwright 驱动 Electron 窗口做完整功能验证 → 见 [端到端测试（Playwright）](/testing/e2e-electron)
+- 想看跨平台安装包构建流程、产物目录结构与发布配置 → 见 [应用打包（Electron-builder）](/delivery/packaging)

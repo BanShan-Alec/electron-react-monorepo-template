@@ -8,14 +8,13 @@ description: 借助 Vitest 原生 ESM 与别名推导秒级执行全仓单元测
 
 > **TL;DR**：全仓采用 Vitest 统一驱动单元测试。配置文件收敛至 `.config/vitest.config.ts`，在纯 Node 环境下并行覆盖 `main`、`preload`、`renderer`、`shared` 四包及 `build/` 构建底座的纯逻辑与契约校验，通过源码单一真源常量驱动边界断言，DOM 交互交给 Playwright E2E。
 
-> **本页职责边界**：本页负责全仓 Vitest 单测矩阵、运行命令、路径别名与编译期常量对齐；不负责主进程构造器注入与 `EventEmitter` 打桩技巧（见 [主进程单元测试（EventEmitter）](/testing/main-process-tests)）、`BENCHMARK=true` 性能基线采样（见 [性能基线（Benchmark）](/testing/performance-baseline)），以及真实 Electron 窗口测试（见 [端到端测试（Playwright）](/testing/e2e-electron)）。
+想看主进程脱离真实 Electron 环境、用 EventEmitter 与依赖注入写单测的套路？直接看 [主进程单元测试（EventEmitter）](/testing/main-process-tests)。
 
-## 1. 选型理由
+## 1. 为什么选 Vitest 统一全仓单测
 
-- **原生 ESM 与 Vite 共享生态**：直接复用 Vite 8 的 `tsconfigPaths` 别名推导与构建期常量定义，无需像 Jest 那样维护 Babel/ts-jest 转译链路，单测与构建保持同构。
-- **纯 Node 环境极致轻量**：全仓单测严格锁定 `environment: 'node'`，不引入 jsdom/happy-dom 模拟浏览器环境；主进程算法、Preload 粘性通道、Renderer 状态映射与 Shared 编解码全部脱壳验证，渲染样式链路通过 `renderToString` 校验。
-- **独立工具包隔离**：`packages/pr-review` 作为独立 CLI 工具包拥有自己的测试集，从根测试矩阵中排除并由专属命令驱动，避免工具链回归拖慢日常业务单测。
-- **单一事实源驱动断言**：测试文件直接导入源码阈值与枚举常量，拒绝手写魔数导致实现调整后测试假绿。
+在多包 Electron Monorepo 中，若测试工具链与 Vite 8 割裂（例如维护另一套 Babel / ts-jest 转译配置），路径别名与编译期宏极易漂移；如果再给所有单测挂载 jsdom 或 happy-dom 模拟浏览器环境，内存开销与执行耗时都会成倍膨胀，而测试里手写的阈值字面量也会在源码常量调整后沦为假绿断言。
+
+统一采用 Vitest 后，全仓测试直接共享 Vite 8 原生 ESM 与 `tsconfigPaths` 解析，并将四包及 `build/` 的执行环境锁定在极轻量的 `environment: 'node'`（渲染主题变量走 `renderToString` 校验，独立 CLI 工具包 `packages/pr-review` 单独拆出 `pnpm test:pr-review`），同时直接导入源码常量驱动断言，在秒级闭环内维持单测与构建产物的同构一致性。
 
 ## 2. 核心机制
 
@@ -106,3 +105,9 @@ describe('truncateRenderedLine', () => {
 | **编译期全局常量未定义**   | 单测引入引用 `__APP_INFO__` 的 `@app/shared` 常量文件时抛出 `ReferenceError`。        | `.config/vitest.config.ts` 的 `define` 与渲染层同步注入 `__APP_INFO__`，新增全局宏须两边对齐。     |
 | **测试硬编码破坏单一真源** | 在测试中手写阈值字面量（如 `2000`），源码常量变更后断言与实现脱节。                   | 测试文件直接 `import` 源码常量（如 `RENDERER_LINE_MAX_LENGTH`）做边界断言，保持真源联动。          |
 | **工作目录漂移与环境膨胀** | 在子包目录执行命令或引入 jsdom 导致路径失效与内存开销翻倍。                           | 配置文件收口 `.config/` 并用 `findRepoRoot` 定位；单测严守 `node` 环境，真实 DOM 交由 Playwright。 |
+
+## 延伸阅读
+
+- 想看主进程如何用构造器依赖注入与事件模拟脱离真实 Electron 运行单测 → 见 [主进程单元测试（EventEmitter）](/testing/main-process-tests)
+- 想看开启基准模式后如何执行遥测性能采样与耗时回归检查 → 见 [性能基线（Benchmark）](/testing/performance-baseline)
+- 想看真实渲染窗口、系统弹窗与跨进程交互的端到端测试 → 见 [端到端测试（Playwright）](/testing/e2e-electron)

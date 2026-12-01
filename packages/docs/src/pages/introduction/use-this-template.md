@@ -8,7 +8,9 @@ description: 把模板转为自己项目的八组原子任务，提供引导 Age
 
 > **TL;DR**：通过模板创建独立仓库之后、写第一行业务之前，按 §2 八组任务完成「转为己有」。每组只给目标与判据，建议先用文首 Prompt 委派给 AI 协作者按序推进，人再对照判据逐项验收。
 
-## 1. 委托 Agent 执行 Prompt 与前置条件
+## 1. 为什么先改造成自有仓库（附委托 Prompt）
+
+基于模板新建仓库后，若直接开始写业务代码，打包产物名、应用数据目录、自动更新地址与校验正则仍绑定模板身份，后期改名不仅易漏网，还会直接改变系统 `userData` 路径。写第一行业务代码前一次性跑完下面八组原子任务，能以最小成本把工程坐标彻底切换为你的产品。
 
 ### 1.1 给 Agent 的委托执行 Prompt
 
@@ -27,8 +29,7 @@ description: 把模板转为自己项目的八组原子任务，提供引导 Age
 ### 1.2 执行时机与前置条件
 
 - **何时执行**：建议在 GitHub 点击「Use this template」创建不带模板提交历史的独立仓库之后、编写第一行业务代码之前执行；官方操作步骤见 [Creating a repository from a template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)（读它能确认如何从模板生成全新提交历史而非带上游记录的 Fork）。
-- **边界声明**：本页负责将模板初始化为自有产品仓库的八组清理与改名任务；不负责本地环境启动（见 [快速上手](/introduction/getting-started)）或各字段在运行时的消费细节（见 [配置项归属](/dx/configuration-map)），演示业务域随实际需求自行删改。
-- **执行方式**：使用上方 Prompt 委托 AI 协作者逐任务执行，或人工照做；每个任务均有命令或人工验收判据，逐条通过后再进入下一步。
+- **执行方式**：使用上方 Prompt 委托 AI 协作者逐任务执行，或人工照做；每个任务均有命令或人工验收判据，逐条通过后再进入下一步，仓库内置的演示业务域随实际产品需求自行删改。
 
 ## 2. 核心机制
 
@@ -127,3 +128,8 @@ grep -rin "banshan-alec\|electron-react-monorepo-template\|packages/docs\|@app/d
 ## 3. 桌面端避坑注意事项
 
 - **`productName` 决定 `userData` 路径**：改动后旧版本的持久化数据与日志不会自动迁移，用户会表现为「设置全丢」。确需变更时在主进程显式 `app.setPath('userData', ...)`，详见 [配置项归属](/dx/configuration-map)。
+
+## 延伸阅读
+
+- 想看首次克隆后如何在本地对齐环境、安装依赖并启动窗口 → 见 [快速上手](/introduction/getting-started)
+- 想看应用身份、环境变量与用户偏好的完整修改位置对照 → 见 [配置项归属](/dx/configuration-map)

@@ -8,9 +8,9 @@ description: "@app/tsconfig 提供 base/node/react 三档模板，根 tsconfig �
 
 > **TL;DR**：全仓通过 `@app/tsconfig` 私有包集中维护 `base.json`、`node.json`、`react.json` 三档基座，根 `tsconfig.json` 以 `references` 串联 9 个工程配置，路径别名统一指向源码 `src/*` 并被 Vite / Vitest 原生复用。
 
-## 1. 边界与继承矩阵
+## 1. 为什么需要集中继承与源码级引用
 
-本页负责 `@app/tsconfig` 三档配置继承关系、根 Project References 编排与跨包源码别名真源规范。本页不负责 Biome 代码风格与导入排序（见 [代码规范与风格](/engineering/code-style)），也不负责渲染进程 Node 能力的运行时沙箱隔离实现（见 [渲染进程沙箱](/security/sandbox)）。
+多包项目如果各自手写 `tsconfig.json` 并在 Vite、Vitest 中重复维护路径别名，很快会出现编译严格度不一、修改共享包后必须先重编 `dist` 类型才生效，甚至把 Node 或 DOM 全局类型误漏进错误进程。通过三档基座集中继承、根 `references` 串联校验以及源码级 `paths` 别名复用，可以让全仓一次扫描到底并实时同步跨端类型。
 
 根 `tsconfig.json` 配置 `"files": []` 与 `references` 数组驱动全仓增量校验，其机制与 `tsc -b` 行为可参考 [TypeScript Project References 官方文档](https://www.typescriptlang.org/docs/handbook/project-references.html)。
 
@@ -100,3 +100,8 @@ description: "@app/tsconfig 提供 base/node/react 三档模板，根 tsconfig �
 - **子包与脚本类型隔离**：`packages/pr-review` 继承 `node.json` 并开启 `composite: true`（`ES2022`），而 `scripts/`、`build/`、`e2e/` 直接继承 `base.json` 并按需补充 `node` / `DOM` 类型，避免把 Vite 客户端全局类型带入非 Vite 脚本。
 - **别名直指源码且 Vite 原生同源**：`paths` 统一映射至 `../<pkg>/src/*` 而非 `dist/`，修改 `@app/shared` 后类型变更实时跨包生效；[packages/renderer/vite.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/vite.config.ts) 与 [.config/vitest.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.config/vitest.config.ts) 已通过原生 `resolve: { tsconfigPaths: true }` 直接读取根 `tsconfig.json`，切勿再手工维护第二份 Vite `resolve.alias`。
 - **渲染层 Node 类型传递边界**：`packages/renderer/tsconfig.json` 虽以 `types: ["vite/client"]` 限制全局类型，但 `vite.config.ts` 与 `src` 同属一个 TS program，Node 类型仍可能经 `vite` 传递进来；渲染层源码严禁 `import 'node:fs'` 或访问 `process`、`__dirname`。
+
+## 延伸阅读
+
+- 想看代码格式化、导入排序与禁止桶文件等静态检查规则 → 见 [代码规范与风格](/engineering/code-style)
+- 想看渲染进程在运行期如何隔离系统原生权限与访问边界 → 见 [渲染进程沙箱](/security/sandbox)

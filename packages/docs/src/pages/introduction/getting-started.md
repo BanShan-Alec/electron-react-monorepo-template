@@ -8,11 +8,9 @@ description: 对齐 Node 24 与 pnpm 12 环境基线，通过三步命令启动�
 
 > **TL;DR**：通过 `nvm use` 与 `corepack enable` 对齐版本基线后，执行 `pnpm install`、`pnpm dev` 与 `pnpm preview` 即可在本地跑通开发态与生产预览态。
 
-**边界声明**：本页负责本地宿主机环境准备、首次启动流程与常用入口命令指引；不负责开发编排内部机制（见 [开发编排](/dx/dev-orchestration)）、打包配置细节（见 [应用打包](/delivery/packaging)）或全量 CI 门禁说明（见 [CI 并行门禁](/delivery/ci-gates)）。
-
 ## 环境基线与激活命令
 
-启动前请确认本地宿主环境满足 [package.json](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/package.json) 约束，并执行前置激活命令：
+先对齐本地 Node.js 与包管理器版本再拉起应用，可避免原生二进制下载失败、锁文件格式冲突或开发脚本行为不一致；启动前请确认本地宿主环境满足 [package.json](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/package.json) 约束，并执行前置激活命令：
 
 - **Node.js `>= 24.0.0`**：根目录 `.nvmrc` 钉死主版本 `24`，可执行 `nvm use` 自动切换并用 `node -v` 核对。
 - **pnpm `^12.0.0`**：根 `packageManager` 指定 `pnpm@12.15.0`，可执行 `corepack enable` 激活匹配版本并用 `pnpm -v` 核对。
@@ -68,3 +66,9 @@ pnpm preview
 | `pnpm test:e2e:build`          | 全量构建后通过 Playwright 真实窗口运行端到端断言          | [端到端测试（Playwright）](/testing/e2e-electron) |
 | `pnpm build:win\|mac\|linux`   | 构建对应桌面平台安装包（NSIS / DMG / DEB）                | [应用打包](/delivery/packaging)                   |
 | `pnpm docs:dev` / `docs:build` | 本地 `5174` 端口预览文档站 / 执行静态构建与死链检测       | —                                                 |
+
+## 延伸阅读
+
+- 想看本地开发时渲染层、预加载与主进程如何联动热重载 → 见 [开发编排](/dx/dev-orchestration)
+- 想看桌面端安装包构建参数、签名与各平台产物输出 → 见 [应用打包](/delivery/packaging)
+- 想看提交代码后云端自动运行的五项并发检查流程 → 见 [CI 并行门禁](/delivery/ci-gates)

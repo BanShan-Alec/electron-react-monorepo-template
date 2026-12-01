@@ -8,7 +8,7 @@ description: 渲染层按稳定性分块，构建前后分别守住根依赖边�
 
 > **TL;DR**：渲染端第三方依赖按稳定性拆分为 `vendor-react` 与 `vendor-antd`；打包前由静态门禁拦截根目录非法依赖（见依赖管理页），打包后实测 `app.asar` 体积（默认上限 10MB）并输出模块占比与 Top 5 文件。
 
-## 1. 选型理由
+## 1. 为什么桌面端必须严控分包与 ASAR 体积
 
 桌面客户端体积极易悄悄膨胀失控：
 1. **依赖链污染**：在根目录误装运行时库或引入重型调试包，打包工具会将大量无关 `node_modules` 卷入 `app.asar`。
@@ -88,6 +88,9 @@ if (asarSizeMb > maxAsarSizeMb) {
   - `scripts/build.ts` 支持传入 `--skip-verify`（如 `pnpm build:win -- --skip-verify`）跳过后置体积门禁与冒烟测试，仅用于排查打包器自身问题，发版流水线严禁开启。
 - **静态大文件与原生插件勿打入 ASAR**：
   - 原生 `.node` 依赖走 `asarUnpack`，独立静态大文件走 `extraResources`，避免 ASAR 归档膨胀拖慢读取性能。
-- **页面职责边界**：
-  - **本页负责**：渲染层 `manualChunks` 拆分策略与打包后 `app.asar` 体积门禁及构成剖析。
-  - **本页不负责**：根依赖白名单门禁规则与判据见 [依赖管理（Monorepo）](/engineering/dependency-management)；`electron-builder` 文件排除清单见 [应用打包](/delivery/packaging)；打包产物启动与 Playwright 冒烟测试见 [产物冒烟测试](/testing/artifact-smoke)。
+
+## 延伸阅读
+
+- 想看根目录与各子包的依赖归属规则以及前置白名单校验判据 → 见 [依赖管理（Monorepo）](/engineering/dependency-management)
+- 想看打包配置如何排除无用文件和源码映射来控制产物构成 → 见 [应用打包](/delivery/packaging)
+- 想看打包产物如何通过真实启动与界面就绪冒烟测试 → 见 [产物冒烟测试](/testing/artifact-smoke)
