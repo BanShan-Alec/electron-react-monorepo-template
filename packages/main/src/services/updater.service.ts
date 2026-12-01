@@ -476,11 +476,19 @@ export class UpdaterService {
       .replace(/<li\b[^>]*>/gi, '\n- ')
       .replace(/<\/(?:li|ul|ol|p|div|blockquote)>/gi, '\n')
       .replace(/<br\s*\/?>/gi, '\n');
-    return this.decodeHtmlEntities(this.stripHtmlTags(out));
+    // 先解实体再剥标签：反过来会让 &lt;script&gt; 绕过标签正则、以 <script> 形态存活
+    return this.stripHtmlTags(this.decodeHtmlEntities(out));
   }
 
+  /**
+   * 剥壳后残余的尖括号一律删除。
+   *
+   * 单遍标签正则无法证明输出不含标签构造（嵌套与实体两种绕过方式），而下游只把这段
+   * 文本当纯文本渲染（React 转义），尖括号本身没有保留价值 —— 与 CodeQL
+   * js/incomplete-multi-character-sanitization 的既有修法一致。
+   */
   private stripHtmlTags(input: string): string {
-    return input.replace(/<\/?[a-z][^>]*>/gi, '');
+    return input.replace(/<\/?[a-z][^>]*>/gi, '').replace(/[<>]/g, '');
   }
 
   private decodeHtmlEntities(input: string): string {

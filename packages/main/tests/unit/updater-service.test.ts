@@ -503,6 +503,22 @@ ${items}
     expect(JSON.stringify(changelog)).not.toContain('@BanShan-Alec');
   });
 
+  it('release notes 中的实体化标签不会以尖括号形态存活', async () => {
+    const updater = createMockUpdater();
+    const service = createService(updater, { fetchChangelog: vi.fn().mockResolvedValue(null) });
+
+    emitAvailable(
+      updater,
+      '1.15.0',
+      "<p>标题 &lt;script&gt;alert(1)&lt;/script&gt; 尾巴</p><h2>What's Changed</h2><ul><li>fix: 修复渲染</li></ul>",
+    );
+    await vi.waitFor(() => expect(service.getSnapshot().changelog).toBeTruthy());
+
+    const serialized = JSON.stringify(service.getSnapshot().changelog);
+    expect(serialized).not.toContain('<');
+    expect(service.getSnapshot().changelog?.sections[0].items).toEqual(['fix: 修复渲染']);
+  });
+
   it('两源都不可用时 changelog 保持 undefined，交给渲染端兜底文案', async () => {
     const updater = createMockUpdater();
     const service = createService(updater, {
