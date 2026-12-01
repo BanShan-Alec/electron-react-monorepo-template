@@ -197,6 +197,10 @@ msgstr "保存失败: {detail}"
 msgid "保存路径已选定: {filePath}"
 msgstr "保存路径已选定: {filePath}"
 
+#: src/features/updater/status-mapping.ts
+msgid "保持最新"
+msgstr "保持最新"
+
 #: src/features/updater/components/HeaderActions/index.tsx
 msgid "关闭"
 msgstr "关闭"
@@ -273,6 +277,15 @@ msgstr "另存为"
 msgid "另存为示例"
 msgstr "另存为示例"
 
+#. placeholder {0}: changelog.truncatedCount
+#: src/features/updater/components/ChangelogCard/index.tsx
+msgid "另有 {0} 项未在此显示。"
+msgstr "另有 {0} 项未在此显示。"
+
+#: src/features/updater/components/ChangelogCard/index.tsx
+msgid "另有 {hiddenCount} 项文档与重构变更"
+msgstr "另有 {hiddenCount} 项文档与重构变更"
+
 #: src/features/system-info/components/SystemInfoCard/index.tsx
 msgid "可用内存 / 总内存"
 msgstr "可用内存 / 总内存"
@@ -280,6 +293,10 @@ msgstr "可用内存 / 总内存"
 #: src/features/updater/components/HeaderActions/index.tsx
 msgid "启动时自动检查更新"
 msgstr "启动时自动检查更新"
+
+#: src/features/updater/components/ChangelogCard/index.tsx
+msgid "在 GitHub 查看完整日志"
+msgstr "在 GitHub 查看完整日志"
 
 #: src/features/docs/components/DocsView/index.tsx
 msgid "在浏览器中打开"
@@ -404,10 +421,6 @@ msgstr "开源仓库"
 #: src/features/updater/status-mapping.ts
 msgid "当前安装的应用已包含全部最新功能。"
 msgstr "当前安装的应用已包含全部最新功能。"
-
-#: src/features/updater/status-mapping.ts
-msgid "当前安装的是版本 v{currentVersion}。立即检查，或让应用在启动时自动检查。"
-msgstr "当前安装的是版本 v{currentVersion}。立即检查，或让应用在启动时自动检查。"
 
 #: src/features/settings/components/SettingsCard/index.tsx
 msgid "当前平台不支持开机自启"
@@ -539,6 +552,10 @@ msgstr "更新服务未配置。"
 msgid "更新过程中出现未知错误，请稍后重试。"
 msgstr "更新过程中出现未知错误，请稍后重试。"
 
+#: src/features/updater/status-mapping.ts
+msgid "有新版本时，这里会显示更新内容。"
+msgstr "有新版本时，这里会显示更新内容。"
+
 #: src/features/usb/components/UsbCard/index.tsx
 msgid "未检测到连接的 USB 设备"
 msgstr "未检测到连接的 USB 设备"
@@ -583,6 +600,10 @@ msgstr "正在检查…"
 #: src/features/updater/status-mapping.ts
 msgid "正在检查更新…"
 msgstr "正在检查更新…"
+
+#: src/features/updater/components/ChangelogCard/index.tsx
+msgid "正在获取更新日志…"
+msgstr "正在获取更新日志…"
 
 #: src/features/settings/components/SettingsCard/index.tsx
 msgid "正在读取偏好设置..."
@@ -665,10 +686,6 @@ msgstr "留在托盘"
 msgid "相关资源"
 msgstr "相关资源"
 
-#: src/features/updater/status-mapping.ts
-msgid "立即检查，或让应用在启动时自动检查。"
-msgstr "立即检查，或让应用在启动时自动检查。"
-
 #: src/features/ping/components/PingCard/index.tsx
 msgid "端到端链路耗时分解"
 msgstr "端到端链路耗时分解"
@@ -742,10 +759,6 @@ msgid "计算结果:"
 msgstr "计算结果:"
 
 #: src/features/updater/status-mapping.ts
-msgid "让 {appName} 保持最新"
-msgstr "让 {appName} 保持最新"
-
-#: src/features/updater/status-mapping.ts
 msgid "请稍后重试。"
 msgstr "请稍后重试。"
 
@@ -804,6 +817,10 @@ msgstr "递减 (-1)"
 #: src/features/counter/components/CounterCard/index.tsx
 msgid "递增 (+1)"
 msgstr "递增 (+1)"
+
+#: src/features/updater/components/StatusSection/index.tsx
+msgid "通常几秒内完成"
+msgstr "通常几秒内完成"
 
 #: src/features/architecture/components/ArchitectureView/index.tsx
 msgid "遵循 specs-electron-fullstack 规范：Controller -> Service -> Result 契约"
