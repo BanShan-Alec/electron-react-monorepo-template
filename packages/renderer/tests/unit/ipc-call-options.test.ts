@@ -207,12 +207,17 @@ describe('subscribeIpc event seam', () => {
     expect(unsub).toHaveBeenCalledTimes(1);
   });
 
-  it('returns a safe no-op unsubscribe when window.api is absent (non-Electron preview)', () => {
+  it('warns and returns a safe no-op unsubscribe when window.api is absent (non-Electron preview)', () => {
     const windowState = window as Window & { api?: any };
     windowState.api = undefined;
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     const dispose = subscribeIpc('config.onChanged', vi.fn());
+    expect(warnSpy).toHaveBeenCalledWith(
+      '[subscribeIpc] window.api not available, subscription for "config.onChanged" will be a no-op',
+    );
     expect(() => dispose()).not.toThrow();
+    warnSpy.mockRestore();
   });
 
   it('throws when path format is invalid or subscriber is missing on window.api', () => {

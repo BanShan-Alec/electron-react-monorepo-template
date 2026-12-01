@@ -66,6 +66,12 @@ function defaultResolveWindow(event: IpcMainInvokeEvent): {
   };
 }
 
+function formatWindowTag(windowName?: string, windowId?: number): string {
+  if (windowName) return `[${windowName}] `;
+  if (windowId !== undefined) return `[win#${windowId}] `;
+  return '';
+}
+
 function toFailureResult(err: unknown): { success: false; error: string; code: string } {
   if (err instanceof AppError) {
     return { success: false, error: err.message, code: err.code };
@@ -181,11 +187,7 @@ export function handleTraced<TInput = unknown, R = unknown>(
           },
         },
         async (span): Promise<Result<R>> => {
-          const winTag = windowName
-            ? `[${windowName}] `
-            : windowId !== undefined
-              ? `[win#${windowId}] `
-              : '';
+          const winTag = formatWindowTag(windowName, windowId);
           // 成功记录关闭时，跳过轮询的调试行；失败仍由下面的错误日志记录。
           if (recordSuccess) logger.debug(`${winTag}Handling ${channel}`);
           const startedAt = performance.now();

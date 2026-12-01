@@ -213,6 +213,9 @@ export function subscribeIpc<P extends IpcEventPath>(
 ): Unsubscribe {
   const [domain, method] = parseDotPath(path, 'subscribeIpc', 'event');
   if (!window.api) {
+    console.warn(
+      `[subscribeIpc] window.api not available, subscription for "${path}" will be a no-op`,
+    );
     return () => {};
   }
   const { domainApi, fn: subscriber } = resolveWindowApiMember<
