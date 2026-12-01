@@ -4,7 +4,7 @@ import type { AppConfig, UpdateConfigInput } from '../schemas/config';
 import type { StepInput } from '../schemas/counter';
 import type { LogInput, PerformActionInput } from '../schemas/diagnostics';
 import type { OpenDirectoryInput, OpenFileInput, SaveFileInput } from '../schemas/dialog';
-import type { ShowItemInFolderInput } from '../schemas/shell';
+import type { OpenExternalInput, ShowItemInFolderInput } from '../schemas/shell';
 import type { CalculateResult } from './calculator';
 import type { CounterResult } from './counter';
 import type { ActionResult, OpenLogFolderResult } from './diagnostics';
@@ -14,6 +14,27 @@ import type { AutoLaunchStatus, PingResult, SystemInfo } from './system';
 import type { IpcCallOptions } from './telemetry';
 import type { UpdaterProgress, UpdaterSnapshot } from './updater';
 import type { UsbDeviceItem } from './usb';
+
+export type Unsubscribe = () => void;
+
+declare const STICKY_EVENT_BRAND: unique symbol;
+declare const TRANSIENT_EVENT_BRAND: unique symbol;
+
+/**
+ * 粘性状态推送通道：常驻监听 + 微任务缓存重放，挂载即得最新状态（须由 preload createStickyChannel 创建）。
+ */
+export type StickyEventSubscriber<T> = ((cb: (data: T) => void) => Unsubscribe) & {
+  readonly [STICKY_EVENT_BRAND]: 'sticky';
+};
+
+/**
+ * 瞬态通知推送通道：错过即错过，订阅必须成对释放（须由 preload createTransientChannel 创建）。
+ */
+export type TransientEventSubscriber<T = void> = ([T] extends [void]
+  ? (cb: () => void) => Unsubscribe
+  : (cb: (data: T) => void) => Unsubscribe) & {
+  readonly [TRANSIENT_EVENT_BRAND]: 'transient';
+};
 
 /**
  * Window.api 跨端统一契约接口 (ElectronApi)
@@ -44,7 +65,7 @@ export interface ElectronApi {
     ) => Promise<Result<CalculateResult>>;
   };
   window: {
-    onCloseRequested: (cb: () => void) => () => void;
+    onCloseRequested: TransientEventSubscriber;
     closeReady: (
       _payload?: void,
       options?: IpcCallOptions,
@@ -58,7 +79,7 @@ export interface ElectronApi {
     get: (_payload?: void, options?: IpcCallOptions) => Promise<Result<AppConfig>>;
     update: (input: UpdateConfigInput, options?: IpcCallOptions) => Promise<Result<AppConfig>>;
     reset: (_payload?: void, options?: IpcCallOptions) => Promise<Result<AppConfig>>;
-    onChanged?: (cb: (config: AppConfig) => void) => () => void;
+    onChanged: StickyEventSubscriber<AppConfig>;
   };
   diagnostics: {
     log: (input: LogInput, options?: IpcCallOptions) => Promise<Result<{ success: boolean }>>;
@@ -90,7 +111,10 @@ export interface ElectronApi {
       input: ShowItemInFolderInput,
       options?: IpcCallOptions,
     ) => Promise<Result<{ success: boolean }>>;
-    openExternal: (url: string, options?: IpcCallOptions) => Promise<Result<{ success: boolean }>>;
+    openExternal: (
+      url: OpenExternalInput,
+      options?: IpcCallOptions,
+    ) => Promise<Result<{ success: boolean }>>;
   };
   updater: {
     getState: (_payload?: void, options?: IpcCallOptions) => Promise<Result<UpdaterSnapshot>>;
@@ -106,15 +130,9 @@ export interface ElectronApi {
       _payload?: void,
       options?: IpcCallOptions,
     ) => Promise<Result<{ success: boolean }>>;
-    /** 返回取消订阅函数，渲染层必须在 useEffect cleanup 中调用 */
-    onStateChanged: (cb: (s: UpdaterSnapshot) => void) => () => void;
-    onProgressChanged: (cb: (p: UpdaterProgress) => void) => () => void;
+    onStateChanged: StickyEventSubscriber<UpdaterSnapshot>;
+    onProgressChanged: TransientEventSubscriber<UpdaterProgress>;
   };
   // 遵循 specs-electron-fullstack / renderer/ipc-consumption.md 安全规范
   getPathForFile: (file: File) => string;
-  invokeTraced?: <R = unknown, T = unknown>(
-    channel: string,
-    data?: T,
-    options?: IpcCallOptions,
-  ) => Promise<R>;
 }

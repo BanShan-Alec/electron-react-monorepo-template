@@ -6,7 +6,7 @@ description: IPC 事件收敛于 Controller，核心业务封装在 Service，�
 
 # 分层架构（Controller / Service）
 
-> **TL;DR**：主进程通信遵循 `IPC 事件 → Controller → Service` 单向链路。Controller 在 `try` 外先用 Zod 校验入参、在 `try/catch` 内委托 Service 并统一返回 `Result<T>`；Service 保持无 IPC 感知与无状态单例，支持纯 Node 单测。
+> **TL;DR**：主进程通信遵循 `IPC 事件 → Controller → Service` 单向链路。Controller 通过 `handleTraced(channel, { schema }, handler)` 声明式挂载 Zod 校验并委托 Service，由 `handleTraced` 统一收敛 `Result<T>`；Service 保持无 IPC 感知与无状态单例，支持纯 Node 单测。
 
 ## 1. 为什么拆分 Controller 与 Service
 
@@ -20,34 +20,23 @@ description: IPC 事件收敛于 Controller，核心业务封装在 Service，�
 
 ```mermaid
 flowchart LR
-  IPC["IPC 事件<br/>(Preload invokeTraced)"] --> CTRL["Controller<br/>handleTraced 入口"]
-  CTRL -->|"safeParse 失败"| FAIL["failResult(..., VALIDATION_ERROR)"]
-  CTRL -->|"safeParse 通过 → try/catch"| SVC["Service 单例<br/>纯 TS 数据进出"]
-  SVC -->|"正常返回"| OK["successResult(data)"]
-  SVC -->|"抛出 AppError / Error"| CATCH["catchToResult(err)"]
+  IPC["IPC 事件<br/>(Preload invokeTraced)"] --> CTRL["Controller<br/>handleTraced(channel, { schema })"]
+  CTRL -->|"Schema 校验失败"| FAIL["Result { success: false, VALIDATION_ERROR }"]
+  CTRL -->|"Schema 校验通过"| SVC["Service 单例<br/>纯 TS 数据进出"]
+  SVC -->|"正常返回"| OK["Result { success: true, data }"]
+  SVC -->|"抛出 AppError / Error"| CATCH["Result { success: false, code }"]
 ```
 
-### Controller 层：校验在 `try` 外，异常收敛在 `try/catch`
+### Controller 层：声明式 Schema 校验与 `handleTraced` 异常收敛
 
-Controller 通过 `handleTraced` 挂载通道并接入 W3C 链路追踪。入参先在 `try` 块外部经 `@app/shared/schemas` 的 `.safeParse()` 校验，非法请求在进入业务逻辑前直接通过 `failResult` 返回语义化 `ErrorCode.VALIDATION_ERROR`；通过后再进入 `try/catch` 调用 Service，将 `AppError` 或未知异常统一收敛为 `Result<T>`：
+Controller 通过 `handleTraced(channel, { schema }, handler)` 挂载通道、接入 W3C 链路追踪并声明 `@app/shared/schemas` 校验模型。非法请求在进入 Service 前由 `handleTraced` 直接以 `ErrorCode.VALIDATION_ERROR` 拦截；业务执行中抛出的 `AppError` 或未知异常同样由 `handleTraced` 统一收敛为 `Result<T>`：
 
 → 源码：[packages/main/src/controllers/counter.controller.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/controllers/counter.controller.ts)
 
 ```ts
-// 节选：Zod 校验置于 try 外快速失败，Service 执行包裹在 try/catch 内
-handleTraced(
-  IPC_CHANNELS.COUNTER_INCREMENT,
-  async (_event, rawInput: unknown): Promise<Result<CounterResult>> => {
-    const parseResult = stepInputSchema.safeParse(rawInput ?? {});
-    if (!parseResult.success) {
-      return failResult(parseResult.error.issues[0].message, ErrorCode.VALIDATION_ERROR);
-    }
-    try {
-      return successResult(counterService.increment(parseResult.data.step));
-    } catch (err) {
-      return catchToResult(err);
-    }
-  },
+// 节选：handleTraced 统一承载解包、Zod 校验与 Result<T> 异常兜底
+handleTraced(IPC_CHANNELS.COUNTER_INCREMENT, { schema: stepInputSchema }, (data) =>
+  counterService.increment(data.step),
 );
 ```
 
@@ -100,7 +89,7 @@ export function registerAllControllers(): void {
 - **`modules/` 与 `services/` 的职责分界**：系统横切能力（窗口、托盘、CSP、单实例锁）属于 `modules/`，由 `ModuleRunner` 在启动流水线管理；垂直业务状态与计算属于 `services/`。二者不可混写，但如 `config.controller` 可在 Service 更新配置后调用窗口注册表 `broadcast()` 同步多窗口。
 - **配置 Store 必须方法内延迟读取**：`initApp` 启动前全局单例尚未初始化，若在 `new XxxService()` 构造函数里立即调用 `getAppConfigStore()`，会破坏模块装配时序并在启动阶段报错；必须在业务方法执行时再读取。
 - **以构造函数注入替代拆分微型文件**：需要隔离 Electron 原生依赖（如 `autoUpdater`）进行单元测试时，应在 Service 构造函数保留可选依赖注入接缝（见 [主进程单元测试（EventEmitter）](/testing/main-process-tests)），而非把私有映射函数生硬拆成零散文件。
-- **跨进程链路追踪豁免边界**：除 `DIAGNOSTICS_LOG`（见 [全链路追踪（W3C-trace）](/main/tracing)）外，新增 Controller 必须使用 `handleTraced` 包装，否则主进程无法继承渲染端发起的 W3C Trace 上下文。
+- **跨进程链路追踪豁免边界**：所有 Controller 必须通过 `handleTraced` 注册；`DIAGNOSTICS_LOG`（见 [全链路追踪（W3C-trace）](/main/tracing)）传 `{ trace: false }` 豁免 Span 创建，其余业务通道默认继承渲染端发起的 W3C Trace 上下文。
 
 ## 延伸阅读
 

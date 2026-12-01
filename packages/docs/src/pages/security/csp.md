@@ -67,24 +67,15 @@ function shouldInjectCsp(resourceType: string | undefined): boolean {
 → 源码：[packages/main/src/modules/security/external-urls.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/modules/security/external-urls.ts)
 
 ```ts
-// 节选：ExternalUrls.enable 恒拒绝应用内新开窗口，仅白名单域名转交系统浏览器
+// 节选：ExternalUrls.enable 恒拒绝应用内新开窗口，白名单与协议校验统一收口在 openExternalUrl
 contents.setWindowOpenHandler(({ url }) => {
-  try {
-    const parsedUrl = new URL(url);
-    if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
-      this.logger.warn(`Blocked non-http(s) protocol navigation: ${url}`);
-      return { action: 'deny' };
-    }
-    if (this.externalUrls.has(parsedUrl.origin)) {
-      shell.openExternal(url).catch((err) => {
-        this.logger.error('Failed to open external URL:', err);
-      });
+  openExternalUrl(url, { allowedOrigins: this.externalUrls }).catch((err) => {
+    if (err instanceof AppError) {
+      logger.warn(err.message);
     } else {
-      this.logger.warn(`Blocked opening of a disallowed external origin: ${parsedUrl.origin}`);
+      logger.error('Failed to open external URL:', err);
     }
-  } catch (err) {
-    this.logger.warn(`Malformed or invalid URL received: ${url}`, err);
-  }
+  });
   return { action: 'deny' };
 });
 ```

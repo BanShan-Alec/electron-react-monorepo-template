@@ -70,7 +70,7 @@ browserWindow.on('close', (event) => {
 
 ### 渲染端就绪握手与决策回传
 
-渲染端挂载 `CloseBehaviorDialog` 时订阅 `window.api.window.onCloseRequested`，并主动发送 `callIpc('window.closeReady')`——若用户手速极快在 React 挂载前就点过关闭，主进程 `markRendererReady()` 会立刻补发一次通知。点击按钮后通过 `callIpc('window.closeRespond', [choice])` 回传决策：
+渲染端挂载 `CloseBehaviorDialog` 时经 `subscribeIpc('window.onCloseRequested', showPrompt)` 订阅关闭请求，并主动发送 `callIpc('window.closeReady')`——若用户手速极快在 React 挂载前就点过关闭，主进程 `markRendererReady()` 会立刻补发一次通知。点击按钮后通过 `callIpc('window.closeRespond', [choice])` 回传决策：
 
 → 源码：[packages/renderer/src/components/close-behavior/CloseBehaviorDialog/index.tsx](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/components/close-behavior/CloseBehaviorDialog/index.tsx)
 
@@ -88,7 +88,7 @@ const respond = async (choice: CloseBehaviorChoice) => {
   }
 };
 
-const unsubscribe = window.api.window.onCloseRequested(showPrompt);
+const unsubscribe = subscribeIpc('window.onCloseRequested', showPrompt);
 void callIpc('window.closeReady').catch((error) => {
   logger.warn('Failed to register close prompt handler:', error);
 });

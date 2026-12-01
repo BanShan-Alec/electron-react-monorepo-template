@@ -132,3 +132,66 @@ describe('createStickyChannel (Preload 粘性事件通道)', () => {
     consoleSpy.mockRestore();
   });
 });
+
+describe('createTransientChannel (Preload 瞬态事件通道)', () => {
+  beforeEach(() => {
+    listenersMap.clear();
+    vi.clearAllMocks();
+  });
+
+  it('不重放订阅前到达的历史事件，仅接收订阅后的实时推送，并在取消订阅后释放监听', async () => {
+    const { createTransientChannel } = await import('../../src/sticky');
+    const subscribe = createTransientChannel<{ percent: number }>('test:progress');
+
+    // 订阅前到达的事件：瞬态通道错过即错过
+    emitIpc('test:progress', { percent: 10 });
+
+    const received: number[] = [];
+    const unsubscribe = subscribe((data) => {
+      received.push(data.percent);
+    });
+
+    await new Promise<void>((resolve) => queueMicrotask(() => resolve()));
+    expect(received).toEqual([]);
+
+    emitIpc('test:progress', { percent: 50 });
+    expect(received).toEqual([50]);
+
+    unsubscribe();
+    emitIpc('test:progress', { percent: 100 });
+    expect(received).toEqual([50]);
+    expect(listenersMap.get('test:progress')?.size ?? 0).toBe(0);
+  });
+
+  it('支持无载荷瞬态通知（void）', async () => {
+    const { createTransientChannel } = await import('../../src/sticky');
+    const subscribe = createTransientChannel('test:close-requested', { ignorePayload: true });
+
+    const onClose = vi.fn();
+    const unsubscribe = subscribe(onClose);
+
+    emitIpc('test:close-requested', null);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledWith();
+
+    unsubscribe();
+    emitIpc('test:close-requested', null);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('捕获瞬态回调异常，不向 ipcRenderer 分发栈冒泡', async () => {
+    const { createTransientChannel } = await import('../../src/sticky');
+    const subscribe = createTransientChannel<string>('test:transient-throw');
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const unsubscribe = subscribe(() => {
+      throw new Error('transient boom');
+    });
+
+    expect(() => emitIpc('test:transient-throw', 'payload')).not.toThrow();
+    expect(consoleSpy).toHaveBeenCalled();
+
+    unsubscribe();
+    consoleSpy.mockRestore();
+  });
+});
