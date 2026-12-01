@@ -29,14 +29,14 @@ sequenceDiagram
   participant S as Main Service
 
   R->>P: callIpc('counter.increment', [{ step }])
-  P->>C: invoke(IPC_CHANNELS.COUNTER_INCREMENT, { __trace_carrier, payload })
-  C->>C: stepInputSchema.safeParse(rawInput ?? {})
+  P->>C: invoke(IPC_CHANNELS.COUNTER_INCREMENT, { __trace_carrier, data })
+  C->>C: handleTraced 内置 stepInputSchema.safeParse
   alt 校验失败
-    C-->>R: failResult(message, VALIDATION_ERROR)
+    C-->>R: Result { success: false, code: VALIDATION_ERROR }
   else 校验通过
     C->>S: counterService.increment(step)
     S-->>C: CounterResult
-    C-->>R: successResult(data) / catchToResult(err)
+    C-->>R: Result { success: true, data } / 捕获异常转为 Result
   end
 ```
 
@@ -51,9 +51,11 @@ sequenceDiagram
 → 源码：[packages/shared/src/schemas/counter.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/src/schemas/counter.ts) · [types/api.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/src/types/api.ts)
 ```ts
 // schemas/counter.ts：入参契约与类型同源派生
-export const stepInputSchema = z.object({
-  step: z.number().int().min(1).max(100).default(1),
-});
+export const stepInputSchema = z
+  .object({
+    step: z.number().int().min(1).max(100).default(1),
+  })
+  .default({ step: 1 });
 export type StepInput = z.infer<typeof stepInputSchema>;
 
 // constants/ipc-channels.ts：COUNTER_INCREMENT: 'counter:increment'
@@ -67,37 +69,26 @@ export interface ElectronApi {
 
 ### Step 2：安全桥接层（`@app/preload`）
 
-在 [packages/preload/src/index.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/src/index.ts) 的 `apiBridge` 中挂载对应方法，统一经 `invokeTraced(IPC_CHANNELS.<KEY>, input, options)` 转发（第 0 位固定为业务载荷，无参传 `undefined`；第 1 位固定为可选 `IpcCallOptions`）。若需主进程主动推送，必须显式区分为粘性通道（`createStickyChannel`）或瞬态通道（返回取消函数）。
+在 [packages/preload/src/index.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/src/index.ts) 的 `apiBridge` 中挂载对应方法，统一经 `invokeTraced(IPC_CHANNELS.<KEY>, input, options)` 转发（第 0 位固定为业务载荷，无参传 `undefined`；第 1 位固定为可选 `IpcCallOptions`）。若需主进程主动推送，必须以品牌类型显式区分为粘性通道（`createStickyChannel`）或瞬态通道（`createTransientChannel`）。
 
 - **完成判据**：`apiBridge` 类型与 `ElectronApi` 100% 对齐，执行 `pnpm typecheck` 与 `pnpm --filter @app/preload run build` 无报错。
 
 ### Step 3：主进程服务与控制层（`@app/main`）
 
-在 `services/<domain>.service.ts` 编写零 IPC 感知的单例业务类（如 [counter.service.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/services/counter.service.ts)），在 `controllers/<domain>.controller.ts` 通过 `handleTraced` 校验入参并返回 `Result<T>`，并在 [controllers/index.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/controllers/index.ts) 的 `registerAllControllers()` 中显式登记（完整新域代码骨架见 [main-domain-sop.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/rules/main-domain-sop.md)）。
+在 `services/<domain>.service.ts` 编写零 IPC 感知的单例业务类（如 [counter.service.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/services/counter.service.ts)），在 `controllers/<domain>.controller.ts` 通过 `handleTraced(channel, { schema }, handler)` 声明式挂载校验并委托 Service，并在 [controllers/index.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/controllers/index.ts) 的 `registerAllControllers()` 中显式登记（完整新域代码骨架见 [main-domain-sop.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/rules/main-domain-sop.md)）。
 
-- **完成判据**：Controller 内不含业务逻辑，入参已 `.safeParse`，异常经 `catchToResult(err)` 兜底。
+- **完成判据**：Controller 内不含业务逻辑，入参已通过 `handleTraced` 的 `schema` 声明，异常由 `handleTraced` 统一兜底为 `Result<T>`。
 
 → 源码：[packages/main/src/controllers/counter.controller.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/controllers/counter.controller.ts)（节选）
 ```ts
-handleTraced(
-  IPC_CHANNELS.COUNTER_INCREMENT,
-  async (_event, rawInput: unknown): Promise<Result<CounterResult>> => {
-    const parseResult = stepInputSchema.safeParse(rawInput ?? {});
-    if (!parseResult.success) {
-      return failResult(parseResult.error.issues[0].message, ErrorCode.VALIDATION_ERROR);
-    }
-    try {
-      return successResult(counterService.increment(parseResult.data.step));
-    } catch (err) {
-      return catchToResult(err);
-    }
-  },
+handleTraced(IPC_CHANNELS.COUNTER_INCREMENT, { schema: stepInputSchema }, (data) =>
+  counterService.increment(data.step),
 );
 ```
 
 ### Step 4：渲染展示层（`@app/renderer`）
 
-在 `features/<domain>/hooks/` 下封装业务 Hook（单一通道优先用 `useIpc('domain.method')`，多通道编排使用 `useManualRequest` + `callIpc`），在 `features/<domain>/components/<Xxx>/index.tsx` 按七段式纯展示渲染，并仅通过 `features/<domain>/index.tsx` 向外导出入口组件（规则见 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md)）。
+在 `features/<domain>/hooks/` 下封装业务 Hook（单一通道优先用 `useIpc('domain.method')`，多通道编排使用 `useManualRequest` + `callIpc`，推送事件统一经 `subscribeIpc` 订阅并在 cleanup 释放），在 `features/<domain>/components/<Xxx>/index.tsx` 按七段式纯展示渲染，并仅通过 `features/<domain>/index.tsx` 向外导出入口组件（规则见 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md)）。
 
 - **完成判据**：组件内不碰 `window.api`，请求均为 `manual: true` 显式触发，全仓执行 `pnpm typecheck && pnpm lint && pnpm test` 全绿。
 
@@ -117,11 +108,11 @@ async function runCounterAction(action: CounterAction, step: number): Promise<Co
 
 ## 3. 桌面端避坑注意事项
 
-| 避坑要点                       | 事故表现与原因                                                                                 | 本仓库对齐方案                                                            |
-| :----------------------------- | :--------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------ |
-| **Controller 遗漏集中登记**    | 主进程写了 Controller 却未在 `controllers/index.ts` 中注册，调用抛出 `No handler registered`。 | 必须在 `registerAllControllers()` 中显式挂载，严禁裸写分散监听。          |
-| **IPC 返回裸 Error 对象**      | 未捕获 Promise rejection 跨进程传递，渲染端收到空对象 `{}` 导致调试困难与白屏崩溃。            | 必须使用 `catchToResult(err)` 统一包装为带 `ErrorCode` 的 `Result<T>`。   |
-| **渲染层异步未走 manual-only** | 使用第三方库默认轮询或自动防抖，桌面端后台常驻时疯狂空转消耗 CPU 与电量。                      | 统一采用 `useManualRequest` 或 `useIpc`，显式由用户交互或特定 Hook 触发。 |
+| 避坑要点                       | 事故表现与原因                                                                                 | 本仓库对齐方案                                                                                |
+| :----------------------------- | :--------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
+| **Controller 遗漏集中登记**    | 主进程写了 Controller 却未在 `controllers/index.ts` 中注册，调用抛出 `No handler registered`。 | 必须在 `registerAllControllers()` 中显式挂载，严禁裸写分散监听。                              |
+| **IPC 返回裸 Error 对象**      | 未捕获 Promise rejection 跨进程传递，渲染端收到空对象 `{}` 导致调试困难与白屏崩溃。            | 统一经 `handleTraced` 注册，自动将 `AppError` 或未知异常收敛为带 `ErrorCode` 的 `Result<T>`。 |
+| **渲染层异步未走 manual-only** | 使用第三方库默认轮询或自动防抖，桌面端后台常驻时疯狂空转消耗 CPU 与电量。                      | 统一采用 `useManualRequest` 或 `useIpc`，显式由用户交互或特定 Hook 触发。                     |
 
 ## 延伸阅读
 

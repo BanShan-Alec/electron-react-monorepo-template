@@ -36,14 +36,14 @@ export const closeBehaviorChoiceSchema = z.enum(['window', 'quit', 'cancel']);
 export type CloseBehaviorChoice = z.infer<typeof closeBehaviorChoiceSchema>;
 ```
 
-- **安全桥接（`@app/preload`）**：`apiBridge` 必须显式标注为 `ElectronApi`；所有调用走 `invokeTraced`，禁止裸调 `ipcRenderer.invoke` 或在模块顶层缓存启动快照 Promise；新增推送通道需明确粘性（`createStickyChannel`）或瞬态（返回取消函数），见 [packages/preload/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/AGENTS.md)。
-- **主进程分层（`@app/main`）**：Service 保持纯业务逻辑、零 `ipcMain` 感知；Controller 经 `handleTraced` 注册、入参用 `.safeParse` 校验、异常经 `catchToResult` 统一返回 `Result<T>` 并在 `controllers/index.ts` 集中挂载（唯一追踪豁免为 `IPC_CHANNELS.DIAGNOSTICS_LOG`），见 [packages/main/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/AGENTS.md)。
+- **安全桥接（`@app/preload`）**：`apiBridge` 必须显式标注为 `ElectronApi`；所有调用走 `invokeTraced`，禁止裸调 `ipcRenderer.invoke` 或在模块顶层缓存启动快照 Promise；新增推送通道须以品牌类型显式区分粘性（`createStickyChannel`）或瞬态（`createTransientChannel`），见 [packages/preload/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/AGENTS.md)。
+- **主进程分层（`@app/main`）**：Service 保持纯业务逻辑、零 `ipcMain` 感知；Controller 经 `handleTraced(channel, { schema }, handler)` 声明式挂载校验并自动收敛为 `Result<T>`，统一在 `controllers/index.ts` 集中登记（`IPC_CHANNELS.DIAGNOSTICS_LOG` 传 `{ trace: false }` 豁免 span 追踪），见 [packages/main/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/AGENTS.md)。
 
 ## 3. 渲染层与提交规范核查
 
 对照 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md) §5–6 与 [React 组件编写规范](/architecture/react-conventions) 逐项排查：
 
-- **Feature 边界与请求纪律**：外部只能从 `features/<domain>/index.tsx` 导入入口组件；异步通信必须通过 `useIpc('domain.method')` 或 `useManualRequest`（强制 `manual: true`），严禁在组件内裸写 `window.api.*` 解构；仅 `useManualRequest.ts` 本身在 Biome 配置中获得 `noRestrictedImports` 豁免。
+- **Feature 边界与请求纪律**：外部只能从 `features/<domain>/index.tsx` 导入入口组件；异步请求必须通过 `useIpc('domain.method')` 或 `useManualRequest`（强制 `manual: true`），推送事件必须通过 `subscribeIpc('domain.onEvent', cb)` 订阅，严禁在组件或 Hook 内裸写 `window.api.*`；仅 `useManualRequest.ts` 本身在 Biome 配置中获得 `noRestrictedImports` 豁免。
 - **组件结构与七段式顺序**：组件采用一组件一文件夹 `Xxx/index.tsx`、具名 `export interface XxxProps` 与 `export const Xxx = memo(_Xxx)`；函数体严格保持「解构 ➔ State ➔ IO ➔ 派生 ➔ Handlers ➔ Effect ➔ JSX」单向顺序，不倒置；常量与纯函数提取至组件外部。
 - **React Compiler 与 Ant Design 优先**：禁止 AI 机械套用样板式 `useMemo` / `useCallback`，严禁在 render 期读写 `ref.current`；优先复用 Ant Design 与仓库封装组件（状态点用 `<Badge>`、标签用 `<StatusTag>`、按钮加载用 `<Button loading>`），无边框拖拽区上方浮层根节点须挂 `.no-drag`。
 - **提交信息含简体中文**：Commit subject 必须含简体中文且匹配 Conventional Commits 类型枚举（见 [提交信息规范](/engineering/commit-convention)）。

@@ -8,15 +8,15 @@ import type { AppConfig, UpdateConfigInput } from '@app/shared/schemas/config';
 import type { StepInput } from '@app/shared/schemas/counter';
 import type { LogInput, PerformActionInput } from '@app/shared/schemas/diagnostics';
 import type { OpenDirectoryInput, OpenFileInput, SaveFileInput } from '@app/shared/schemas/dialog';
-import type { ShowItemInFolderInput } from '@app/shared/schemas/shell';
+import type { OpenExternalInput, ShowItemInFolderInput } from '@app/shared/schemas/shell';
 import type { ElectronApi } from '@app/shared/types/api';
 import type { AppRuntimeEnv } from '@app/shared/types/env';
 import type { IpcCallOptions } from '@app/shared/types/telemetry';
 import type { UpdaterProgress, UpdaterSnapshot } from '@app/shared/types/updater';
 import { APP_ENV_ARG_PREFIX, unpackRuntimeEnv } from '@app/shared/utils/env-packer';
-import { contextBridge, ipcRenderer, webUtils } from 'electron';
+import { contextBridge, webUtils } from 'electron';
 import { loggerBridge } from './logger';
-import { createStickyChannel } from './sticky';
+import { createStickyChannel, createTransientChannel } from './sticky';
 import { invokeTraced } from './telemetry/ipc-tracer';
 
 // 运行时环境基座同步挂载：在页面执行任何脚本前从 argv 快速解包并深度冻结暴露
@@ -57,13 +57,9 @@ export const apiBridge: ElectronApi = {
       invokeTraced(IPC_CHANNELS.CALCULATOR_CALCULATE, input, options),
   },
   window: {
-    onCloseRequested: (cb: () => void) => {
-      const listener = () => cb();
-      ipcRenderer.on(IPC_CHANNELS.WINDOW_CLOSE_REQUESTED, listener);
-      return () => {
-        ipcRenderer.removeListener(IPC_CHANNELS.WINDOW_CLOSE_REQUESTED, listener);
-      };
-    },
+    onCloseRequested: createTransientChannel(IPC_CHANNELS.WINDOW_CLOSE_REQUESTED, {
+      ignorePayload: true,
+    }),
     closeReady: (_payload, options) =>
       invokeTraced(IPC_CHANNELS.WINDOW_CLOSE_READY, undefined, options),
     closeRespond: (choice: CloseBehaviorChoice, options) =>
@@ -74,13 +70,7 @@ export const apiBridge: ElectronApi = {
     update: (input: UpdateConfigInput, options) =>
       invokeTraced(IPC_CHANNELS.CONFIG_UPDATE, input, options),
     reset: (_payload, options) => invokeTraced(IPC_CHANNELS.CONFIG_RESET, undefined, options),
-    onChanged: (cb: (config: AppConfig) => void) => {
-      const listener = (_event: Electron.IpcRendererEvent, config: AppConfig) => cb(config);
-      ipcRenderer.on(IPC_CHANNELS.CONFIG_EVENT_CHANGED, listener);
-      return () => {
-        ipcRenderer.removeListener(IPC_CHANNELS.CONFIG_EVENT_CHANGED, listener);
-      };
-    },
+    onChanged: createStickyChannel<AppConfig>(IPC_CHANNELS.CONFIG_EVENT_CHANGED),
   },
   diagnostics: {
     log: (input: LogInput, options) => invokeTraced(IPC_CHANNELS.DIAGNOSTICS_LOG, input, options),
@@ -100,7 +90,7 @@ export const apiBridge: ElectronApi = {
   shell: {
     showItemInFolder: (input: ShowItemInFolderInput, options) =>
       invokeTraced(IPC_CHANNELS.SHELL_SHOW_ITEM_IN_FOLDER, input, options),
-    openExternal: (url: string, options) =>
+    openExternal: (url: OpenExternalInput, options) =>
       invokeTraced(IPC_CHANNELS.SHELL_OPEN_EXTERNAL, url, options),
   },
   updater: {
@@ -116,17 +106,10 @@ export const apiBridge: ElectronApi = {
     closeWindow: (_payload, options) =>
       invokeTraced(IPC_CHANNELS.UPDATER_CLOSE_WINDOW, undefined, options),
     onStateChanged: createStickyChannel<UpdaterSnapshot>(IPC_CHANNELS.UPDATER_EVENT_STATE),
-    onProgressChanged: (cb: (p: UpdaterProgress) => void) => {
-      const listener = (_event: Electron.IpcRendererEvent, p: UpdaterProgress) => cb(p);
-      ipcRenderer.on(IPC_CHANNELS.UPDATER_EVENT_PROGRESS, listener);
-      return () => {
-        ipcRenderer.removeListener(IPC_CHANNELS.UPDATER_EVENT_PROGRESS, listener);
-      };
-    },
+    onProgressChanged: createTransientChannel<UpdaterProgress>(IPC_CHANNELS.UPDATER_EVENT_PROGRESS),
   },
   // 遵循 specs-electron-fullstack / renderer/ipc-consumption.md 安全规范
   getPathForFile: (file: File) => webUtils.getPathForFile(file),
-  invokeTraced,
 };
 
 contextBridge.exposeInMainWorld('api', apiBridge);

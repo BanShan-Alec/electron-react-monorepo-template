@@ -37,14 +37,14 @@ sequenceDiagram
         participant T as traces.ndjson
     end
 
-    R->>P: invokeTraced(channel, data)
-    P->>M: ipcRenderer.invoke(channel, { __trace_carrier, data })
+    R->>P: callIpc('domain.method') → window.api.*
+    P->>M: invokeTraced → ipcRenderer.invoke(channel, { __trace_carrier, data })
     M->>M: isTracedIpcPayload 守卫 → 解包并 extract 父上下文
     M->>ALS: startActiveSpan → storage.run(context, fn)
     ALS-->>M: getActiveContext() 返回当前 SpanContext
     M->>L: injectTraceHook 前缀 [trace_id:… span_id:…]
     M->>T: onSpanEnd 追加 SpanRecord（NDJSON）
-    M-->>P: Result 浅克隆注入 traceId
+    M-->>P: handleTraced 统一包装 Result 并注入 traceId
     P-->>R: 返回 Result
 ```
 
@@ -119,7 +119,7 @@ export async function invokeTraced<R = unknown, T = unknown>(
 
 1. **主进程日志前缀**：活跃上下文存在时，`LogManager` 的 `injectTraceHook` 从 `getActiveContext()` 取值，`main.log` 自动前缀 `[trace_id:xxxx span_id:yyyy]`。
 2. **遥测落盘**：Span 结束时 `onSpanEnd` 监听器将 `SpanRecord` 以单行 JSON 写入 `traces.ndjson`。
-3. **结果回注**：业务返回带 `success` 字段的 `Result` 时，`handleTraced` 浅克隆注入 `traceId`（不改原对象），渲染层请求层在报错时提取并写进日志。
+3. **结果包装与回注**：`handleTraced` 统一将处理器返回值与捕获异常包装为 `Result<T>`，并在追踪开启时注入 `traceId`，渲染层请求层在报错时提取并写进日志。
 
 ### 启动耗时 span 速查
 
@@ -134,8 +134,8 @@ export async function invokeTraced<R = unknown, T = unknown>(
 
 ## 3. 桌面端避坑注意事项
 
-- **日志管道本身严禁套用 traceparent**：
-  - `IPC_CHANNELS.DIAGNOSTICS_LOG` 是唯一必须绕过 `handleTraced` 的特例。若日志管道自身生成 Span 并触发日志，将导致“日志触发遥测、遥测触发日志”的递归自噪。
+- **日志管道本身严禁生成 Span**：
+  - `IPC_CHANNELS.DIAGNOSTICS_LOG` 必须传 `{ trace: false }` 给 `handleTraced` 豁免 Span 与 IPC 调试日志（同时仍统一解包 `TracedIpcPayload`、校验入参并包装 `Result`）。若日志管道自身生成 Span 并触发日志，将导致“日志触发遥测、遥测触发日志”的递归自噪。
 - **高频成功轮询可关闭成功 Span 写入**：
   - 心跳或高频轮询可在 `IpcCallOptions` 传入 `recordSuccess: false`，仅在 `state.status === 'ERROR'` 或抛出异常时调用 `manualSpan.end` 写入 `traces.ndjson`。
 

@@ -4,6 +4,7 @@ import type { OpenDirectoryInput, OpenFileInput, SaveFileInput } from '@app/shar
 import type { FileDialogResult, SaveFileDialogResult } from '@app/shared/types/dialog';
 import { app, BrowserWindow, dialog, shell } from 'electron';
 import { AppError } from '../errors/AppError';
+import { openExternalUrl } from '../modules/security/external-urls';
 
 export class DialogService {
   async openFile(input?: OpenFileInput): Promise<FileDialogResult> {
@@ -62,6 +63,10 @@ export class DialogService {
       throw new AppError(`Target path does not exist: ${path}`, ErrorCode.NOT_FOUND);
     }
     shell.showItemInFolder(path);
+  }
+
+  async openExternal(url: string): Promise<void> {
+    await openExternalUrl(url);
   }
 }
 

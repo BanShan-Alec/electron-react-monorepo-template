@@ -34,11 +34,9 @@ flowchart LR
     TRACE["invokeTraced<br/>注入 W3C traceparent"]
   end
   subgraph main["主进程（Main，可信）"]
-    HANDLE["handleTraced<br/>ipcMain.handle 包装"]
-    ZOD["stepInputSchema.safeParse<br/>Zod 校验点"]
+    HANDLE["handleTraced<br/>解包 · 追踪 · 异常兜底"]
+    ZOD["stepInputSchema.safeParse<br/>内置 Zod 校验"]
     SVC["counterService.increment"]
-    OK["successResult"]
-    FAIL["failResult"]
     RESULT["Result&lt;CounterResult&gt;"]
   end
   UI -->|"callIpc"| API
@@ -47,10 +45,8 @@ flowchart LR
   TRACE -->|"ipcRenderer.invoke"| HANDLE
   HANDLE --> ZOD
   ZOD -->|"校验通过"| SVC
-  SVC --> OK
-  OK --> RESULT
-  ZOD -->|"校验失败"| FAIL
-  FAIL --> RESULT
+  SVC -->|"包装 success / error"| RESULT
+  ZOD -->|"VALIDATION_ERROR"| RESULT
 ```
 
 ### 契约集中收拢（单一事实源）
@@ -67,25 +63,14 @@ export type Result<T> =
 
 ### Controller 边界 Zod 校验
 
-主进程 Controller 在 `handleTraced` 入口将入参标为 `unknown`，经 `safeParse` 校验通过后才解构数据交给纯业务 Service：
+主进程 Controller 通过 `handleTraced(channel, { schema }, handler)` 声明入参 Schema，由 `handleTraced` 统一完成封包解包、Zod 校验与 `Result<T>` 异常兜底，通过后才将类型安全的入参交给纯业务 Service：
 
 → 源码：[packages/main/src/controllers/counter.controller.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/controllers/counter.controller.ts)
 
 ```ts
-// 节选：registerCounterControllers 中 COUNTER_INCREMENT 的边界校验
-handleTraced(
-  IPC_CHANNELS.COUNTER_INCREMENT,
-  async (_event, rawInput: unknown): Promise<Result<CounterResult>> => {
-    const parseResult = stepInputSchema.safeParse(rawInput ?? {});
-    if (!parseResult.success) {
-      return failResult(parseResult.error.issues[0].message, ErrorCode.VALIDATION_ERROR);
-    }
-    try {
-      return successResult(counterService.increment(parseResult.data.step));
-    } catch (err) {
-      return catchToResult(err);
-    }
-  },
+// 节选：registerCounterControllers 中 COUNTER_INCREMENT 的声明式校验与委托
+handleTraced(IPC_CHANNELS.COUNTER_INCREMENT, { schema: stepInputSchema }, (data) =>
+  counterService.increment(data.step),
 );
 ```
 
@@ -116,8 +101,8 @@ contextBridge.exposeInMainWorld('logger', loggerBridge);
   - TypeScript 类型直接从 Zod Schema 派生（如 `StepInput`），不在 `types/` 中手工抄写第二份接口，防止编译类型与运行时校验漂移。
 - **校验必须发生在 Controller 边界**：
   - Service 只接收通过校验的数据，保持无 Electron/IPC 耦合，便于 Node 环境下直接做纯单元测试（详见 [分层架构](/architecture/layering)）。
-- **严禁暴露原始 `ipcRenderer` 或绕过 `Result<T>`**：
-  - 禁止 `exposeInMainWorld('ipcRenderer', ipcRenderer)`；所有请求-响应通道统一经 `invokeTraced` 与 `handleTraced` 返回 `Promise<Result<T>>`（`DIAGNOSTICS_LOG` 作为静默日志管道除外，详见 [本地日志](/main/logging) 与 [全链路追踪](/main/tracing)）。
+- **严禁暴露原始 `ipcRenderer` / `invokeTraced` 或绕过 `Result<T>`**：
+  - 禁止 `exposeInMainWorld('ipcRenderer', ipcRenderer)`，也不向 `window.api` 暴露裸 `invokeTraced`；所有请求-响应通道统一经 `invokeTraced` 与 `handleTraced` 返回 `Promise<Result<T>>`（`DIAGNOSTICS_LOG` 通过 `handleTraced(..., { schema: logInputSchema, trace: false })` 豁免 span 追踪但同样统一解包校验并返回 `Result<T>`，详见 [本地日志](/main/logging) 与 [全链路追踪](/main/tracing)）。
 
 ## 延伸阅读
 
