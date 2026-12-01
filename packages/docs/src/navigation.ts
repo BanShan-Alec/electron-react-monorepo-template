@@ -14,7 +14,7 @@ export const SIDEBAR_GROUPS: NavigationGroup[] = [
     text: '前言',
     collapsed: false,
     items: [
-      { text: '什么是解决方案合集（Introduction）', link: '/introduction/what-is-this' },
+      { text: '桌面端前端工程化全景（Introduction）', link: '/introduction/what-is-this' },
       { text: '快速上手（Getting Started）', link: '/introduction/getting-started' },
       { text: '与 AI 协作（Agent-ready）', link: '/introduction/ai-collaboration' },
       { text: '使用此模板（Use-this-template）', link: '/introduction/use-this-template' },
