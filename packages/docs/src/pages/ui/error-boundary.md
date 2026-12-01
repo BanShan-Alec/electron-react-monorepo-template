@@ -8,10 +8,7 @@ description: 接住渲染异常，兜底 UI + 三路上报 + 一键恢复。
 
 > **TL;DR**：接住渲染异常，兜底 UI + 三路上报 + 一键恢复。
 
-- **本页负责**：渲染层 `ErrorBoundary` 子树捕获、三路上报（Sentry / 本地日志 / `onError`）与 `FallbackView` 带 `skip_animation=1` 的重载恢复。
-- **本页不负责**：Sentry 初始化与采样开关见 [崩溃上报（Sentry）](/main/crash-reporting)；本地日志轮转与目录见 [本地日志](/main/logging)；跳过动画参数消费见 [首屏体验](/ui/first-screen)；Provider 嵌套见 [组件库（Antd）](/ui/antd)。
-
-## 1. 选型理由
+## 1. 为什么需要渲染边界与分进程兜底
 
 React 组件在渲染或生命周期中抛错若无边界接住，整棵树会被卸载导致 Electron 窗口白屏，且渲染异常未落盘时排查毫无依据；而 `render-process-gone` / `unresponsive` 等进程级故障则位于组件树管辖之外，必须由主进程代报。
 
@@ -117,3 +114,10 @@ const handleReload = (): void => {
 - **进程级故障由主进程 `SentryModule` 独立监听**：`SentryModule.enable` 仅在 `isSentryEnabled()`（已打包且存在 DSN）时注册 `render-process-gone`（`fatal`）与 `unresponsive`（`error`），dev 环境不挂载；`render-process-gone` 会先写 `logger.error`，遇到 `appLifecycle.isQuitting` 或 `clean-exit` 再跳过上报（见 [崩溃上报](/main/crash-reporting)）。
 - **Sentry 未激活时依赖本地日志排障**：dev 或无 DSN 环境下组件异常只留在 `renderer-<window>.log`，主进程未捕获异常由 `LogManager` 的 `errorHandler.startCatching({ showDialog: false })` 静默落盘（见 [本地日志](/main/logging)）。
 - **必须挂在 `AntdApp` 与 `I18nProvider` 之内**：否则 `FallbackView` 内的 `Empty`、`Button` 与 `t` 宏拿不到主题与语言上下文；全局边界已由 `AppProviders` 统一挂载，局部页面隔离可直接套用 `<ErrorBoundary onError={...}>`（修改兜底文案后需执行 `pnpm i18n:extract`）。
+
+## 延伸阅读
+
+- 想看崩溃上报服务怎么初始化、何时启用采样以及哪些错误会被过滤 → 见 [崩溃上报（Sentry）](/main/crash-reporting)
+- 想看客户端本地日志存在哪个目录、如何按大小自动轮转清理 → 见 [本地日志](/main/logging)
+- 想看重试重载时 URL 上的跳过动画参数是怎么在首屏阶段生效的 → 见 [首屏体验](/ui/first-screen)
+- 想看错误边界为什么必须包在主题与多语言上下文里面 → 见 [组件库（Antd）](/ui/antd)

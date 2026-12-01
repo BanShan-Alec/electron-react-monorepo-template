@@ -8,9 +8,9 @@ description: Commitlint 强制 Conventional Commits 与中文 subject 约束，�
 
 > **TL;DR**：每次提交必须满足 Conventional Commits 格式且 `subject` 包含简体中文，由 Husky `commit-msg` 钩子强制拦截；`changelogen` 会按提交 `type` 自动归类生成对应小节并判定 SemVer 修订级别。
 
-## 1. 边界与格式原则
+## 1. 为什么要定提交规范
 
-本页负责 Git 提交信息的格式校验、`subject-chinese` 自定义插件规则以及提交类型到 `CHANGELOG.md` 小节的映射约定。版本 Tag 推进、GitHub Release 创建与发版工作流编排见 [发版流水线](/delivery/release-pipeline)。
+没有提交信息约束时，历史记录很快会被无意义的 `update`、`fix bug` 填满，自动化变更日志工具也无法准确区分新特性与缺陷修复，最终版本号升降级只能靠人工拍脑袋。把格式校验绑定到 Git 本地钩子并与更新日志配置共享同一份类型映射后，人机提交记录都能保持清晰可读且直接驱动确定性发版。
 
 标准的 `type(scope): subject` 语法与 Breaking Change 标记规范详见 [Conventional Commits 规范](https://www.conventionalcommits.org/)。
 
@@ -90,3 +90,7 @@ export default {
   - 拦截：`feat: add system tray`（缺中文，触发 `subject-chinese`）、`修复闪退问题`（缺标准前缀，触发 `type-empty`）
 - **保持提交说明面向上下游可读**：由于 `docs`、`chore`、`refactor`、`ci` 等提交都会直接进入对应发版小节并写入 `CHANGELOG.md`，撰写 `subject` 时应避免无意义的 `update` 或调试碎词。
 - **发版脚本消费同一真源**：`pnpm changelog` 与 `pnpm release:*` 会直接读取 `.config/changelog.config.ts` 的 `semver` 映射决定版本号步进；`type-enum` 中仅 `revert` 未在 `changelog.config.ts` 配置独立小节。
+
+## 延伸阅读
+
+- 想看版本标签推进、更新日志生成与自动发版工作流编排 → 见 [发版流水线](/delivery/release-pipeline)

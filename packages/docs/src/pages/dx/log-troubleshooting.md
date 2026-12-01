@@ -8,13 +8,15 @@ description: 通过诊断卡片唤起日志目录，利用 W3C trace_id 串联 r
 
 > **TL;DR**：通过应用内「打开日志目录」一键定位平台日志文件夹，先从 `renderer-<window>.log` 提取报错行的 `trace_id`，再到 `main.log` 与 `traces.ndjson` 检索同 ID，即可拼出完整跨端调用证据链。
 
-## 1. 选型理由
+想看日志分文件轮转、脱敏与限流的底层实现？直接看 [本地日志（Electron-log）](/main/logging)。
 
-桌面端排障存在两道天然屏障：
+## 1. 为什么这样排查桌面端日志
+
+桌面端排障存在两道天然屏障，靠传统终端输出根本行不通：
 1. **控制台不留痕**：打包交付给用户后没有 DevTools 终端，原生 `console.log` 随进程关闭消失，且渲染端受沙箱隔离无法直接写盘。
-2. **双端文件孤立**：前端只看到 IPC 调用失败，主进程日志按异步并发交错落盘，缺少共同索引就无法定位是哪一次请求触发了底层错误。
+2. **双端文件孤立**：前端只看到跨进程调用失败，主进程日志按异步并发交错落盘，缺少共同索引就无法定位是哪一次请求触发了底层错误。
 
-本页负责运行态日志定位与跨进程 `trace_id` 排查方法；日志分文件轮转、脱敏与滑窗限流原理见 [本地日志](/main/logging)，W3C `traceparent` 注入、`AsyncLocalStorage` 续接与 Span 采集机制见 [全链路追踪](/main/tracing)。
+因此仓库把渲染层错误经桥接统一落盘，并在每次跨端请求自动注入同一个追踪 ID，排障时只需按「打开目录 → 取 ID → 跨三份文件对齐」即可形成完整证据链。
 
 ## 2. 核心机制
 
@@ -99,3 +101,8 @@ if (traceMarker) {
 - **严禁裸写 `console.log` 替代 `window.logger`**：只有通过 Preload 暴露的 `logger.info` / `logger.error` 才会经 `DIAGNOSTICS_LOG` 通道落盘；开发态调试日志若未走 `logger`，生产排障时将完全丢失。
 - **警惕 `Dropped N renderer log line(s)` 限流告警**：如果在 `main.log` 发现该 `warn`（来自 `DiagnosticsService` 滑窗节流器，详见 [本地日志](/main/logging)），说明渲染端存在每秒超过限流阈值的高频刷屏（常见于 `useEffect` 依赖死循环）。
 - **勿在代码中写死日志路径**：不同系统日志目录位置各异，统一依赖 `LogManager.getLogDirectory()` 与 `shell.openPath(dir)` 定位与打开，并按 `trace_id` 而非毫秒时间戳对齐跨端日志。
+
+## 延伸阅读
+
+- 想看日志如何按文件大小自动轮转、过滤敏感字段并限流保护 → 见 [本地日志](/main/logging)
+- 想看跨进程调用上下文如何注入、续接并记录耗时跨度 → 见 [全链路追踪](/main/tracing)

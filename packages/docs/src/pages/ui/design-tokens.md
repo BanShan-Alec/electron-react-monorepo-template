@@ -8,10 +8,9 @@ description: 品牌种子经 Ant Design 官方算法派生全套色阶：算法�
 
 > **TL;DR**：全仓色彩源于唯一种子 `BRAND_PRIMARY`，经 Ant Design 官方算法派生 `--ant-*` 变量，映射为语义别名 `--color-*` 后由 Tailwind `@theme inline` 生成工具类；`applyColorScheme` 把 cssVar 作用域挂上 `<html>`，Portal 浮层才不脱色。
 
-- **本页负责**：品牌种子 `BRAND_PRIMARY`、cssVar 作用域挂载（`CSS_VAR_KEY`）、`:root` 与 `@theme inline` 三层静态映射，以及样式令牌门禁规则。
-- **本页不负责**：Provider 装配与 `@layer` 层序兼容见 [组件库（Antd）](/ui/antd)；主题切换跨进程传播与首帧防闪烁见 [主题链路](/ui/theme-pipeline)。
+想看明暗主题切换怎么跨进程同步到窗口与原生标题栏？直接看 [主题链路（Theme Pipeline）](/ui/theme-pipeline)。
 
-## 1. 选型理由
+## 1. 为什么建三层 Token 映射
 
 桌面端界面在维护中最容易遇到四类样式退化：**硬编码色值散落**（切深色模式时半边页面失控）、**Portal 浮层掉色**（下拉与 Modal 挂载在 `document.body` 脱离局部作用域）、**`.ant-*` 覆盖补丁脆弱**、以及**业务侧另维护一套色板导致明暗漂移**。
 
@@ -99,3 +98,8 @@ export function applyColorScheme(mode: ResolvedTheme): void {
 - **业务代码禁止直读 `--ant-*` 或写死 hex 颜色**：统一消费 Tailwind 语义类或 `--color-*`；`pnpm verify:prebuild` 会静态扫描 `packages/renderer/src` 拦截违规字号（`text-[Npx]`）、`var(--ant-*)` 与种子外 hex 色值。
 - **`@theme inline` 必须带 `inline` 且不写硬编码 Fallback**：无 `inline` 时 `var()` 会形成自引用死循环；不写 Fallback 让断链立刻透明显形（配合单元测试第一时间暴露）。
 - **禁止 `dark:` 业务类堆砌**：明暗差异由 `data-theme` 与官方算法全自动派发，逐元素写 `dark:*` 违反单一真源。
+
+## 延伸阅读
+
+- 想看五层组件库上下文怎么装配，以及样式层序怎么让工具类稳定覆盖默认样式 → 见 [组件库（Antd）](/ui/antd)
+- 想看明暗主题切换怎么跨进程同步，以及冷启动首帧怎么避免闪白 → 见 [主题链路](/ui/theme-pipeline)

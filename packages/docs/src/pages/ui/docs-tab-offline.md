@@ -8,12 +8,9 @@ description: HTTP 缓存只能 best-effort，Service Worker 用显式 Cache Stor
 
 > **TL;DR**：HTTP 缓存的离线能力取决于浏览器是否愿意用 stale，过期就是错误页；Service Worker 用显式 Cache Storage 保存访问过的页面与资源，导航 network-first、`assets/` cache-first，未缓存页面回退到跟随系统主题的 `offline.html`。
 
-- **本页负责**：文档站 Service Worker（`sw.js`）运行时缓存策略、首访补缓存握手、`offline.html` 离线兜底及嵌入态自感知。
-- **本页不负责**：应用侧对文档站 iframe 的 `frame-src` 放行与「CSP 仅注主框架」策略见 [内容安全策略（CSP）](/security/csp)；文档站 iframe 的加载状态与超时遮罩见 [功能域组织](/architecture/feature-domains)。
+## 1. 为什么需要离线缓存与 Tab 保活
 
-## 1. 选型理由
-
-文档站同时部署在公开 GitHub Pages 与应用内嵌 iframe 中，目标是「访问过一次，之后离线仍可读」。单纯依赖浏览器 HTTP 缓存无法达标：
+文档站同时部署在公开 GitHub Pages 与应用内嵌 iframe 中，目标是「访问过一次，之后离线仍可读」，且应用内切换页签时不丢失浏览位置。单纯依赖浏览器 HTTP 缓存无法达标：
 
 1. **HTTP 缓存只是 best-effort**：GitHub Pages 仅下发 `Cache-Control: max-age=600`，过期或被淘汰后离线就会落入 Chromium 错误页。
 2. **不做全量 precache**：对整站静态产物做预缓存会带来高昂首访成本与每次部署全量重算，因此只在运行时按访问动态缓存。
@@ -21,7 +18,7 @@ description: HTTP 缓存只能 best-effort，Service Worker 用显式 Cache Stor
 
 官方参考：[MDN Service Worker API](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)（读它能厘清 `install`/`activate`/`fetch` 生命周期、`registration.scope` 同源范围限制以及 `CacheStorage` 与 HTTP 缓存的层级关系）。
 
-## 2. 核心机制：两条缓存链路
+## 2. 核心机制
 
 ```mermaid
 flowchart TB
@@ -92,4 +89,9 @@ self.addEventListener('fetch', (event) => {
 | **坏 SW 的恢复**               | SW 持久化在 Electron session 中，线上修好后客户端仍可能跑旧 SW     | 升级 `VERSION` 配合 `skipWaiting()` + `clients.claim()` 覆盖；必要时清理站点数据                |
 | **iframe 嵌入宿主解耦**        | 依赖宿主向 URL 拼接 `?embed=true` 易产生跨进程参数与时序耦合       | `vocs.config.ts` 通过 `window.self !== window.top` 自感知嵌入并加 `.is-embedded` 类隐藏冗余顶栏 |
 
-- **跨源 iframe 的安全与沙箱前提不在本页展开**：文档站能在 Electron 内嵌 iframe 正常注册 SW，依赖宿主侧保留 `allow-same-origin` 以及主进程只向 `mainFrame` 注入 CSP 并放行文档站 `frame-src`，策略配置见 [内容安全策略（CSP）](/security/csp)。
+- **跨源 iframe 的安全与沙箱前提**：文档站能在 Electron 内嵌 iframe 正常注册 SW，依赖宿主侧保留 `allow-same-origin` 以及主进程只向 `mainFrame` 注入 CSP 并放行文档站 `frame-src`，策略配置见 [内容安全策略（CSP）](/security/csp)。
+
+## 延伸阅读
+
+- 想看主进程怎么放行内嵌文档页面的来源地址，避免安全策略把子页面拦掉 → 见 [内容安全策略（CSP）](/security/csp)
+- 想看应用内文档页签的加载状态、超时遮罩和容器代码是怎么组织的 → 见 [功能域组织](/architecture/feature-domains)

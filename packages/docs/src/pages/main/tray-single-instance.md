@@ -8,7 +8,7 @@ description: 单实例锁防多开与二次唤起，关闭分流串联首次询�
 
 > **TL;DR**：主进程通过 `requestSingleInstanceLock()` 拦截重复启动，`HomeWindowModule` 监听 `second-instance` 唤醒现有窗口；点击关闭先判 `isQuitting` 与首次询问，确认后退守托盘自然销毁窗口释放内存；开机自启仅对安装版副本开放，按 `--hidden` / `login-item` 与 `minimizeToTray` 协同决定启动后是否静默入盘。
 
-## 1. 选型理由
+## 1. 桌面端常驻与单实例的痛点
 
 桌面客户端具有常驻与后台伴随特性：
 1. **多实例冲突**：多次双击图标拉起独立进程，会争抢本地配置文件或调试端口。
@@ -161,6 +161,9 @@ this.contextMenu = Menu.buildFromTemplate([
   - Windows 向 `new Tray(iconPath)` 传入含多尺寸 DPI 的 `.ico` 路径，由系统按缩放比选图；macOS 保留全彩图标（不设 template image）并 `resize` 至 16×16。
 - **开机自启不要交给免安装副本**：
   - 在 `dist/win-unpacked` 联调时自启开关会提示就地副本不可管理；验证系统登录项需使用真实安装包。
-- **页面职责边界**：
-  - **本页负责**：主进程单实例抢锁与唤醒、窗口关闭分流、托盘菜单与开机自启全链路。
-  - **本页不负责**：首次关闭确认的渲染端弹窗与状态回传见 [首次关闭确认](/ui/close-confirmation)；开发态 CLI 单实例与端口预检见 [启动预检](/dx/startup-preflight)；配置持久化机制见 [配置持久化](/main/config-persistence)。
+
+## 延伸阅读
+
+- 想看用户首次点击关闭按钮时，页面弹窗如何询问并记住用户的选择 → 见 [首次关闭确认](/ui/close-confirmation)
+- 想看本地开发启动时如何检查端口占用并避免重复拉起开发实例 → 见 [启动预检](/dx/startup-preflight)
+- 想看托盘常驻、开机自启等用户偏好如何做校验与磁盘持久化 → 见 [配置持久化](/main/config-persistence)

@@ -1,6 +1,6 @@
 ---
 title: Electron React Template
-description: 常见 Electron 坑位的解法目录：每个解法都有本仓库经过发版验证的真实实现可抄
+description: 写 Electron 最耗人的不是业务页面，而是沙箱、IPC 契约、原生标题栏、多平台打包和 E2E 这些工程硬骨头——这里把跑通发版的工程解法按前端工程化脉络摊开，整仓拿去用或只抄你需要的那一页。
 layout: minimal
 showAskAi: false
 showLogo: false
@@ -29,11 +29,11 @@ import { PageDirectory } from '../components/PageDirectory';
 
   <h1 className="m-0 mb-[18px] text-[clamp(38px,5.6vw,64px)] font-semibold leading-[1.05] tracking-[-0.02em] text-heading">
     <span className="block">Electron 桌面端</span>
-    <em className="block font-semibold not-italic text-heading">坑位解法合集。</em>
+    <em className="block font-semibold not-italic text-heading">工程化解法合集。</em>
   </h1>
 
   <div className="m-0 mb-8 max-w-[620px] text-xl leading-[1.6] text-secondary max-[700px]:text-[17px]">
-    <p>类型安全 · 契约先行的 Electron 单仓模板：每个解法都对应本仓库经过发版验证的真实实现<br/>模板使用者按维度索引查决策依据，踩坑的人按问题检索解法与对应源码。</p>
+    <p>写 Electron 最耗人的从来不是业务页面，而是沙箱、IPC 契约、原生标题栏、多平台打包和 E2E 这些工程硬骨头。<br/>这里把本仓真实跑通、过 CI 发版的工程解法按前端工程化脉络摊开——整仓拿去起项目，或只抄你需要的那一页。</p>
   </div>
 
   <div className="mb-10 flex flex-wrap gap-3">
@@ -51,25 +51,40 @@ import { PageDirectory } from '../components/PageDirectory';
     </Link>
   </div>
 
-  <details className="mb-12 w-[min(100%,620px)] overflow-hidden rounded-lg border border-solid border-primary bg-surface">
-    <summary className="cursor-pointer px-5 py-3 text-[13px] font-medium text-secondary">
-      复制 AI 协作者指令
-    </summary>
-    <div className="border-t border-solid border-primary px-5 py-4">
+  <div className="mb-12 flex w-[min(100%,620px)] flex-col gap-2.5">
+    <details className="overflow-hidden rounded-lg border border-solid border-primary bg-surface">
+      <summary className="cursor-pointer px-5 py-3 text-[13px] font-medium text-secondary">
+        复制 AI 指令：在自有项目参考本站（llms.txt）
+      </summary>
+      <div className="border-t border-solid border-primary px-5 py-4">
 
 ```text
-本仓库是一套 Electron 桌面端模板（electron-react-monorepo-template），
-附带一份解法文档站（packages/docs）。
+请先读取 https://banshan-alec.github.io/electron-react-monorepo-template/llms.txt 目录索引，
+针对我的需求定位对应解法页，并拉取页面内指向 GitHub 的真实源码后再给方案。
+禁止凭记忆编造 Electron API；先对比我当前项目与参考实现的差异，再给出最小改动步骤。
 
-请先读根目录 AGENTS.md 与所在包的 AGENTS.md 再动手；
-涉及工程决策时，到 packages/docs/src/pages/ 下按维度找对应解法页，
-解法页里的源码链接指向仓库真实实现，修改前先对照。
-
-文档与代码不一致时，以代码为准，并提示我更新文档。
+我的需求：[例如：接入 WCO 自定义标题栏 / 给 IPC 加上 Zod 校验 / 配置 Playwright E2E]
 ```
 
-    </div>
-  </details>
+      </div>
+    </details>
+
+    <details className="overflow-hidden rounded-lg border border-solid border-primary bg-surface">
+      <summary className="cursor-pointer px-5 py-3 text-[13px] font-medium text-secondary">
+        复制 AI 指令：基于本模板开发（AGENTS.md）
+      </summary>
+      <div className="border-t border-solid border-primary px-5 py-4">
+
+```text
+先读根目录 AGENTS.md 的任务路由，再按触及的包读取对应 packages/*/AGENTS.md 与关联规则，禁止自建桶文件或越界导入。
+新增跨端能力严格按 @app/shared → preload → main → renderer 顺序落地；改完必须执行 pnpm typecheck && pnpm lint && pnpm test && pnpm verify:prebuild 并汇报结果。
+
+本次任务：[描述要新增或修改的功能]
+```
+
+      </div>
+    </details>
+  </div>
 
 </section>
 

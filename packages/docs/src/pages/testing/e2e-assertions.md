@@ -8,13 +8,13 @@ description: 用例内隔离打桩原生对话框与 shell 接口并及时恢复
 
 > **TL;DR**：E2E 断言严禁穿透操作系统原生 UI 或依赖脆弱的像素/毫秒级瞬时值。系统级 `shell` 启动打桩由公共启动器兜底，单个 spec 覆盖 `dialog`/`shell` 时须保存并在结束后恢复原实现；窗口几何断言保留物理舍入容差（10px / 2px）；异步状态与落盘日志使用 Web-First 断言与 `expect.poll` 收敛到最终态。
 
-> **本页职责边界**：本页负责 E2E 测试内部的 `dialog`/`shell` 局部打桩恢复、窗口几何容差断言，以及状态机最终态与日志轮询验证策略；不负责 Playwright Worker 夹具复用、全局 `launchElectronApp` 启动桩与进程树清理机制（见 [端到端测试（Playwright）](/testing/e2e-electron)），也不负责打包后产物冒烟（见 [产物冒烟测试（Dist-smoke）](/testing/artifact-smoke)）。
+想看怎么用 Playwright 拉起 Electron、复用单个 Worker 实例并防止僵尸进程卡死？直接看 [端到端测试（Playwright）](/testing/e2e-electron)。
 
-## 1. 选型理由
+## 1. 为什么桌面端 E2E 不能写死绝对值
 
-- **防止原生阻塞与同 Worker 桩泄漏**：`dialog.showSaveDialog` 等系统原生弹窗会永久阻塞进程等待人工点击；由于全仓 E2E 共享单 Worker 实例，spec 内替换 `dialog`/`shell` 后若不恢复，会污染同进程内后续用例。
-- **抹平 High-DPI 与无边框窗口舍入误差**：Windows 无边框窗口的 `getBounds()` 包含不可见 resize 边框，跨进程恢复 `getNormalBounds()` 时也存在亚像素舍入，绝对等值断言必然在 CI 随机翻红。
-- **拒绝固定 `waitForTimeout` 猜时序**：CI 虚拟机 CPU 抢占会导致固定延迟偶发失效；通过锁定兜底超时上界与 `expect.poll` 轮询收敛，兼顾执行速度与稳定性。
+桌面端 E2E 在 CI 中最常见的翻红根因有三类：调用 `dialog.showSaveDialog` 等系统原生弹窗会永久阻塞进程等待人工点击（且单 Worker 模式下未恢复的打桩会污染后续用例）；Windows 无边框窗口自带不可见 resize 边框，加上 High-DPI 跨进程亚像素舍入，导致窗口尺寸绝对等值断言随机报错；固定 `waitForTimeout` 在 CI 虚拟机 CPU 抢占时更是极易超时失真。
+
+本套断言策略将上述不确定性收敛为可复现的工程闭环：原生边界在 `finally` 中必恢复、窗口几何统一按 `10px`（工作区适配）与 `2px`（跨重启恢复）物理容差判定，所有异步状态与日志落盘均采用 Web-First 断言与 `expect.poll`（如 `5000ms` 稳定性轮询与 `STARTUP_*` 兜底上界）稳定收口。
 
 ## 2. 核心机制
 
@@ -129,3 +129,8 @@ test('AC-2 壳物理退场：ready 后 ≤1000ms #loading 从 DOM 移除', async
 | **窗口几何绝对等值断言** | `expect(bounds.width).toBe(1024)` 在 Windows 无边框窗口下实测返回 `1032`（含 +8px resize 边框）。 | 统一使用 `Math.abs(actual - expected) <= tolerance`（工作区适配 `10px`，跨重启恢复 `2px`）。                                                                                                |
 | **过度断言动画中间帧**   | 断言 CSS 过渡第 160ms 时的 `opacity` 为 `0.45`，CI CPU 抢占抖动必挂。                             | 只断言最终稳定态（如 `#root` `opacity === '1'`、DOM 节点移除）与 `STARTUP_*` 常量上界。                                                                                                     |
 | **固定等待替代落盘轮询** | `setTimeout(500)` 等主进程写 `main.log` / `traces.ndjson`，I/O 慢时随机缺失日志行。               | 用 `expect.poll(() => readLog(...))` 轮询目标文本与 Span 名称（如 [telemetry.spec.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/telemetry.spec.ts)）。 |
+
+## 延伸阅读
+
+- 想看如何在测试夹具中拉起 Electron、复用进程实例并清理后台残留进程 → 见 [端到端测试（Playwright）](/testing/e2e-electron)
+- 想看应用打包完成后如何拉起真实安装包二进制做启动冒烟 → 见 [产物冒烟测试（Dist-smoke）](/testing/artifact-smoke)

@@ -8,9 +8,6 @@ description: Ant Design 五层 Provider 装配与 StyleProvider layer 层序配�
 
 > **TL;DR**：标准五层 Provider 链式装配；`StyleProvider layer` 把 antd 的 cssinjs 样式收进 `@layer antd`，与全局层序声明配对，让 Tailwind 工具类稳定覆盖组件样式；全局通知与弹窗统一经 `<AntdApp>` 上下文消费。
 
-- **本页负责**：Ant Design v6 的五层 Provider 装配顺序、`StyleProvider layer` 与 Tailwind v4 的 `@layer` 层序兼容，以及 `<AntdApp>` 上下文约定。
-- **本页不负责**：品牌种子与三层语义变量映射见 [设计规范与令牌](/ui/design-tokens)；跨进程主题切换与首帧同步链路见 [主题链路](/ui/theme-pipeline)；渲染层异常兜底见 [错误边界](/ui/error-boundary)。
-
 ## 1. 选型理由
 
 桌面应用需要成熟稳定的底层控件（表格、表单、Select、Modal），Ant Design 6 提供完整组件生态。本仓库的集成焦点只有两件事：
@@ -77,3 +74,9 @@ antd 默认以高特异性内联 `<style>` 注入样式，仅靠声明层序收�
 - **`<StyleProvider layer>` 与层序声明必须成对出现**：只声明 `@layer` 不开启 `layer`，antd 样式留在层外，`p-4` 等工具类因权重不足无法覆盖；只开 `layer` 不声明层序，`@layer antd` 无处锚定，覆盖关系退回注入顺序。
 - **全局通知与弹窗必须经 `<AntdApp>` 上下文**：严禁在 React 树外裸调 `message.success()` 或 `Modal.confirm()`，否则会丢失主题算法与语言包 Context；统一通过 `const { message, modal } = AntdApp.useApp()` 取用。
 - **不在业务组件里手写 `.ant-*` 样式补丁**：组件配色与密度通过 `getAntdThemeConfig` 与 Tailwind 语义类调整，避免版本升级或切换深色模式时失效（令牌规则见 [设计规范与令牌](/ui/design-tokens)）。
+
+## 延伸阅读
+
+- 想看品牌主色怎么一步步派生出明暗两套语义色与样式工具类 → 见 [设计规范与令牌](/ui/design-tokens)
+- 想看明暗主题切换怎么在主进程、窗口底色和前端界面之间同步 → 见 [主题链路](/ui/theme-pipeline)
+- 想看组件渲染报错后怎么接住异常、上报日志并提供一键恢复 → 见 [错误边界](/ui/error-boundary)

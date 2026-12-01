@@ -8,9 +8,9 @@ description: 明确根目录、主进程、渲染层、其他子包、包间拓�
 
 > **TL;DR**：根目录 `dependencies` 硬性仅允许 `@app/main`（`pnpm verify:prebuild` 唯一真源）；`@app/main` 按运行时是否从 `node_modules` 解析分流 `dependencies`（外部/原生包）与 `devDependencies`（Vite 内联纯 JS 库）；`@app/renderer` 静态打包；第三方 `.node` 需 `publicHoistPattern` + `allowBuilds`，自建 `.node` 需独立建包并加入打包白名单。
 
-## 1. 各包依赖归属规则
+## 1. 为什么这样管 Monorepo 依赖
 
-本页负责 Monorepo 各包依赖归属、`workspace:*` 包间拓扑、第三方/自建 `.node` 原生包接入规范，以及根目录依赖白名单门禁的唯一真源。本页不负责环境变量管理（见 [环境变量管理](/engineering/env-vars)）、ASAR 体积预算与产物扫描（见 [分包与体积门禁](/security/bundle-budget)）、打包参数与 Electron Fuses（见 [应用打包](/delivery/packaging)），也不负责 CI 多路调度（见 [CI 并行门禁](/delivery/ci-gates)）。
+在 Electron 多包仓库中，若将前端库或工程工具错装进根目录 `dependencies`，`electron-builder` 会递归把大量构建工具卷入 `app.asar` 导致安装包体积失控；反之若把原生二进制 `.node` 模块误放进 `devDependencies`，又会被打包器错误内联或遗漏。通过收紧根依赖白名单、明确各包依赖分流与单向拓扑，并在预构建阶段机器阻断越界，才能从源头避免「开发能跑、打包炸掉」：
 
 | 包 / 位置                  | `dependencies` 放什么                                                        | `devDependencies` 放什么                                                | 打包 / 构建归宿                                                             |
 | :------------------------- | :--------------------------------------------------------------------------- | :---------------------------------------------------------------------- | :-------------------------------------------------------------------------- |
@@ -89,3 +89,10 @@ files: [
 - **根目录门禁唯一真源**：[scripts/verify-prebuild.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/scripts/verify-prebuild.ts) 内的 `verifyPrebuild()` 硬性校验根 `package.json` 的 `dependencies` 仅含 `['@app/main']`；在根目录执行 `pnpm verify:prebuild` 退出码为 `0` 且输出 `根目录 dependencies 边界校验通过` 即达标。
 - **供应链冷静期与脚本审批**：[pnpm-workspace.yaml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/pnpm-workspace.yaml) 启用 `minimumReleaseAge: 1440`（禁止安装发布未满 24 小时的包）与 `allowBuilds` 白名单；遇阻断禁止直接改配置跳过，先审后批。
 - **切勿将 `ELECTRON_MIRROR` 写入 `.npmrc` 或全局环境变量**：`@electron/get` 会优先读取该变量，在打包 macOS DMG 时连带劫持 `dmgbuild` 等辅助工具下载地址导致 404 失败；镜像前缀仅限保留在根目录 [package.json](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/package.json) 的 `postinstall` 单行注入（Electron 42+ 二进制惰性拉取）。
+
+## 延伸阅读
+
+- 想看环境变量如何分级加载、过滤并安全透传到客户端 → 见 [环境变量管理](/engineering/env-vars)
+- 想看桌面端安装包体积上限检查与分包产物扫描规则 → 见 [分包与体积门禁](/security/bundle-budget)
+- 想看安装包构建参数、安全熔丝开关与各平台产物输出 → 见 [应用打包](/delivery/packaging)
+- 想看云端多平台构建与五项并发检查的自动化调度流程 → 见 [CI 并行门禁](/delivery/ci-gates)

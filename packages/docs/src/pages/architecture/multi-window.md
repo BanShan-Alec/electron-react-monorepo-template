@@ -8,16 +8,13 @@ description: 采用 MPA 架构隔离主窗口与更新弹窗，Vite 双物理入
 
 > **TL;DR**：拒绝将 SPA 单页思维硬套在 Electron 多窗口上；主应用（`home`）与更新弹窗（`updater`）各自拥有独立的 HTML 入口与编译产物，更新小窗无需背负主应用的路由与业务组件包袱。
 
-**本页负责**：Vite 双物理入口（MPA）划分、`@app/renderer` `exports` 映射与主进程多窗口路径解析。
-**本页不负责**：`manualChunks` 路径正则分包与 ASAR 体积门禁（见 [分包与体积门禁（Chunk + Asar）](/security/bundle-budget)）、窗口初始传参时序分层（见 [窗口初始传参（Window-params）](/architecture/window-params)）、窗口几何持久化与单实例唤醒（见 [窗口位置与尺寸（Window-state）](/ui/window-state) 与 [托盘常驻、单实例与开机自启（Tray + Single-instance + Auto-launch）](/main/tray-single-instance)）。
+## 1. 为什么拆成多物理入口
 
-## 1. 选型理由
-
-许多桌面应用习惯把 Web 的 SPA 单入口直接搬进 Electron：
+许多桌面应用习惯把 Web 的 SPA 单入口直接搬进 Electron，但在多窗口场景下会带来两类实质隐患：
 1. **轻量辅助窗背负冗余体积**：一个只负责展示进度条的更新弹窗，若共享同一 SPA 入口，不得不加载主应用完整的路由树、文档能力与业务卡片。
 2. **故障隔离能力弱**：主应用入口异常容易连带影响更新弹窗独立拉起，削弱用户修复或升级路径。
 
-项目采用多页面应用（MPA）架构，在构建期与进程运行时实现物理级隔离。
+项目采用多页面应用（MPA）架构在构建期与进程运行时实现物理级隔离；代价是各窗口拥有独立的浏览器堆内存，跨窗口状态需通过主进程广播同步，而非共享前端内存。
 
 → 官方文档：[构建多页面应用（vite.dev）](https://vite.dev/guide/build.html#multi-page-app)，读它可了解 Vite 多 HTML 入口的构建输入解析与产物输出机制。
 
@@ -86,3 +83,10 @@ initApp({
 - **辅助小窗口的按需销毁与模块自治**：更新弹窗等辅助性小窗应在关闭时释放渲染进程内存，不在后台空转；各窗口模块（`HomeWindowModule`、`UpdaterWindowModule`）仅管理自身生命周期，严禁跨模块越权销毁其他窗口。
 - **分包规则集中收敛**：`manualChunks` 路径正则过滤（隔离 `vendor-react` 与 `vendor-antd`）与体积门禁配置均以 [分包与体积门禁（Chunk + Asar）](/security/bundle-budget) 为准，避免多处改写导致匹配退化。
 - **开发态与生产态路径差异**：开发态主进程通过 `new URL(..., devServer)` 拼接相对路径走 HTTP 加载；生产态通过 `loadFile` 加载本地 `file://` 产物，辅助小窗内部不得引入依赖 History 路由的路径跳转（见 [路由（Wouter）](/ui/wouter)）。
+
+## 延伸阅读
+
+- 想看渲染层怎么按第三方库拆分构建产物并控制打包后的体积上限 → 见 [分包与体积门禁（Chunk + Asar）](/security/bundle-budget)
+- 想看主进程在创建窗口时如何按时机向页面传递初始参数 → 见 [窗口初始传参（Window-params）](/architecture/window-params)
+- 想看多屏幕环境下如何记住并安全恢复窗口位置与尺寸 → 见 [窗口位置与尺寸（Window-state）](/ui/window-state)
+- 想看托盘图标常驻与二次打开应用时如何唤醒已有窗口 → 见 [托盘常驻、单实例与开机自启（Tray + Single-instance + Auto-launch）](/main/tray-single-instance)

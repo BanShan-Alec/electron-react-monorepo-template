@@ -8,10 +8,7 @@ description: 拦截主窗口首次关闭事件，交互确认托盘常驻或彻�
 
 > **TL;DR**：主进程拦截主窗口首次关闭事件（`!closeBehaviorConfirmed`），通过 `closeReady` 握手与渲染端弹窗确认「留在托盘」或「退出应用」；决策写入 `ConfigStore` 后重放 `window.close()` 进入托盘/退出分流，设置页可随时更改。
 
-- **本页负责**：首次点击关闭按钮的拦截状态机（`closeBehaviorConfirmed` / `closeRequestPending` / `closeGuardBypass`）、`closeReady` 就绪握手、渲染端确认弹窗与设置页修改入口。
-- **本页不负责**：确认后的「关闭自然销毁退守托盘」与单实例唤醒机制见 [托盘常驻、单实例与开机自启](/main/tray-single-instance)；配置 schema 与落盘自愈见 [配置持久化](/main/config-persistence)。
-
-## 1. 选型理由
+## 1. 为什么不能一关窗口就弹窗或直接退出
 
 桌面应用点击右上角 `×` 存在预期分歧：后台常驻工具通常希望关闭窗口后留在系统托盘继续运行，但默认静默退守托盘会让习惯直接退出的用户误以为窗口关不掉或程序卡死。
 
@@ -103,3 +100,8 @@ void callIpc('window.closeReady').catch((error) => {
 - **焦点对齐与无超时策略**：弹窗禁用遮罩点击与 ESC 关窗（`mask: { enabled: true, closable: false }`、`keyboard: false`），点击右上角 `×` 走 `respond('cancel')` 放弃本次关闭；推荐按钮「留在托盘」同时用 `autoFocus`、`afterOpenChange` 与 `requestAnimationFrame` 三重保底聚焦，且永不设置超时自动关窗。
 - **选择退出时有界取消在途更新**：选择 `'quit'` 放行退出时，主进程通过 `quitAfterCancellingUpdate()` 在 `2000ms` 超时保护内取消正在进行的更新下载，再调 `app.quit()`。
 - **设置页反悔同时置位已确认标记**：用户在 [SettingsCard](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/features/settings/components/SettingsCard/index.tsx) 拨动「关闭后保留在托盘」开关时，会一并提交 `closeBehaviorConfirmed: true`，之后首次点 `×` 不再重复弹窗。
+
+## 延伸阅读
+
+- 想看用户确认偏好后，关闭窗口怎么退守到系统托盘以及二次打开怎么唤醒 → 见 [托盘常驻、单实例与开机自启](/main/tray-single-instance)
+- 想看用户偏好数据怎么校验结构、写入本地文件并在文件损坏时自动恢复 → 见 [配置持久化](/main/config-persistence)

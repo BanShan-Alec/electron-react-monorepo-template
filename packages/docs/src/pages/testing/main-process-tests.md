@@ -8,13 +8,13 @@ description: 将业务逻辑与系统依赖解耦，纯逻辑通过构造器依�
 
 > **TL;DR**：主进程单测无需拉起真实 Electron 运行时。Service 层通过 `UpdaterServiceDeps` 等构造器依赖注入实现脱壳测试；强依赖 `app` 事件的生命周期模块则用 Node 原生 `EventEmitter` 替代 `Electron.App`，配合 `vi.spyOn` 在模块边界打桩并及时复位，实现毫秒级稳定执行。
 
-> **本页职责边界**：本页负责主进程 Service 构造器注入测试与生命周期模块 `EventEmitter` 打桩模式；不负责全仓 Vitest 配置与四包测试命令矩阵（见 [单元测试（Vitest）](/testing/unit-tests)）、主进程遥测性能基准采样（见 [性能基线（Benchmark）](/testing/performance-baseline)），以及真实窗口与原生 IPC 交互（见 [端到端测试（Playwright）](/testing/e2e-electron)）。
+想看全仓 Vitest 工程配置、各包测试命令与渲染层单测约定？直接看 [单元测试（Vitest）](/testing/unit-tests)。
 
-## 1. 选型理由
+## 1. 怎么做到不拉起 Electron 窗口跑主进程单测
 
-- **摆脱 Electron 运行时冷启动开销**：若在单元测试中真实启动 `electron` 进程并创建 `BrowserWindow`，单次用例耗时将从毫秒级飙升至数秒，且无法在无图形栈的轻量 Node CI 节点直接运行。
-- **避免重型全局 Mock 库污染**：第三方 `electron-mock` 类库容易产生全局原型链污染与 Electron 版本滞后，导致单测假绿而生产崩坏。
-- **契合分层架构边界**：遵循 Controller / Service 分层后，错误分类、发布源回退、日志行截断等核心逻辑都收敛在无状态 Service 与纯函数中，可通过依赖注入精准验证。
+如果每次验证主进程业务都要启动真实 `electron` 进程和 `BrowserWindow`，单测耗时就会从毫秒级拉长到数秒，且在无图形界面的轻量 Node CI 节点上根本无法运行；而引入第三方重型 `electron-mock` 库，又容易污染全局原型链并与真实 Electron 版本行为脱节，造成单测假绿。
+
+借助 Controller / Service 分层边界，主进程把错误分类、发布源回退与生命周期响应全部收拢到无状态 Service 和独立模块中：有外部依赖的服务通过构造器参数（如 `UpdaterServiceDeps`）注入替身，监听 `app` 事件的模块则直接传入 Node 原生 `EventEmitter` 驱动事件并在 `afterEach` 复位全局状态与 Mock，无需拉起原生窗口即可在纯 Node 环境下毫秒级跑完并保持用例零污染。
 
 ## 2. 核心机制
 
@@ -122,3 +122,9 @@ pnpm exec vitest run -c .config/vitest.config.ts packages/main/tests/unit/update
 | **跨平台分支随宿主漂移** | CI 运行在 Linux 上而本地在 Windows，涉及 `process.platform` 差异的参数分支（如开机自启）出现断言不一致。 | 在 `beforeEach` 显式锁定 `process.platform`（如 [auto-launch.test.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/tests/unit/auto-launch.test.ts)），`afterEach` 恢复原值。 |
 | **单态与 Spy 状态泄漏**  | `appLifecycle.isQuitting` 或 `vi.spyOn` 未在 `afterEach` 复位，前一个用例失败拖垮后续所有用例。          | 在 `afterEach` 统一复位单态字段并执行 `vi.restoreAllMocks()`，保持用例绝对隔离。                                                                                                                                         |
 | **混淆单测与 E2E 边界**  | 在 Vitest 中模拟真实窗口尺寸、托盘图标点击或热键焦点切换，测试脆弱且失真。                               | 纯逻辑与生命周期状态流转归 Vitest；真实窗口几何、视觉与系统托盘交互交由 Playwright E2E。                                                                                                                                 |
+
+## 延伸阅读
+
+- 想看全仓单元测试配置文件、各子包测试范围与常用执行命令 → 见 [单元测试（Vitest）](/testing/unit-tests)
+- 想看主进程遥测链路追踪的性能预热采样与耗时基线门禁 → 见 [性能基线（Benchmark）](/testing/performance-baseline)
+- 想看需要真实窗口、托盘和系统级通信交互时的端到端测试方案 → 见 [端到端测试（Playwright）](/testing/e2e-electron)

@@ -8,9 +8,9 @@ description: 遵循 shared ➔ preload ➔ main ➔ renderer 单向流转闭环�
 
 > **TL;DR**：新增跨进程功能必须按「契约先行、单向穿透」四步推进：在 `shared` 声明 Zod Schema 与通道常量，经 `preload` 透明转发，在 `main` 校验并执行业务返回 `Result<T>`，最后由 `renderer` 的 `useIpc` / `useManualRequest` 消费展示。
 
-**边界声明**：本页负责跨端新功能串联落地的四步顺序与每步验收判据；不负责单层详细规范与豁免细则（见各包 `AGENTS.md`、主进程 [分层架构](/architecture/layering) 与 [类型安全的 IPC 契约](/security/ipc-contract)）及提交前验收清单（见 [AI 产出验收清单](/ai/friendly-conventions)）。
+## 1. 为什么需要全栈四步流水线
 
-## 1. 选型理由
+如果不统一跨进程开发顺序，前端和主进程各自手写类型，字段改名就会静默失效、异常变成空对象 `{}`、追踪链路在进程边界断掉。把流程固定为四步单向穿透，能同时拿到编译期防漂移、全链路自动追踪与纯业务单测三大收益：
 
 - **契约单一事实源（Contract-First）**：Electron 主进程（Node.js）与渲染进程（Chromium）分属不同运行时，若双方各自手写类型，字段变更会静默失效。由 `@app/shared` 统一派生入参类型与通道常量，可让 `tsc -b --noEmit` 在编译期拦截跨端漂移。
 - **全链路追踪无感注入**：Preload 经 `invokeTraced` 自动注入 `__trace_carrier`，Main 经 `handleTraced` 解包还原 W3C Trace Context，业务代码无需手动传递 `traceId`。
@@ -122,3 +122,9 @@ async function runCounterAction(action: CounterAction, step: number): Promise<Co
 | **Controller 遗漏集中登记**    | 主进程写了 Controller 却未在 `controllers/index.ts` 中注册，调用抛出 `No handler registered`。 | 必须在 `registerAllControllers()` 中显式挂载，严禁裸写分散监听。          |
 | **IPC 返回裸 Error 对象**      | 未捕获 Promise rejection 跨进程传递，渲染端收到空对象 `{}` 导致调试困难与白屏崩溃。            | 必须使用 `catchToResult(err)` 统一包装为带 `ErrorCode` 的 `Result<T>`。   |
 | **渲染层异步未走 manual-only** | 使用第三方库默认轮询或自动防抖，桌面端后台常驻时疯狂空转消耗 CPU 与电量。                      | 统一采用 `useManualRequest` 或 `useIpc`，显式由用户交互或特定 Hook 触发。 |
+
+## 延伸阅读
+
+- 想看主进程控制层与纯业务服务层的职责拆解与单测方式 → 见 [分层架构](/architecture/layering)
+- 想看跨进程通信如何用校验模型与安全桥接防止越权注入 → 见 [类型安全的 IPC 契约](/security/ipc-contract)
+- 想看功能写完后提交代码前的双层验收核对清单 → 见 [AI 产出验收清单](/ai/friendly-conventions)

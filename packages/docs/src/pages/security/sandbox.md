@@ -8,7 +8,7 @@ description: webPreferences 写死沙箱隔离四件套，主窗口与辅助弹�
 
 > **TL;DR**：所有 `BrowserWindow` 实例的 `webPreferences` 强制写死沙箱四件套（关闭 Node、开启上下文隔离、开启沙箱、禁用 Webview）；主窗口与更新弹窗各自就地声明同一组安全参数，渲染进程与操作系统完全物理隔离。
 
-## 1. 选型理由
+## 1. 为什么必须开启渲染沙箱四件套
 
 Electron 历史上最严重的安全漏洞多源于沙箱配置不严：
 - **`nodeIntegration: true` 的 RCE 风险**：一旦页面被注入任何第三方脚本或 XSS，攻击者可直接调用 Node 原生模块获取操作系统 Shell 权限。
@@ -69,6 +69,9 @@ flowchart LR
   - 通过 `contextBridge.exposeInMainWorld` 暴露的方法，入参与返回值都会经 Chromium 底层结构化克隆。禁止向渲染层传递主进程类实例或可变系统句柄，只暴露纯函数、基础数据及 `Object.freeze` 冻结后的运行时环境快照（`window.__APP_ENV__`）。
 - **沙箱环境下 Preload 的能力收敛**：
   - 开启 `sandbox: true` 后，Preload 脚本自身也无法随意加载完整 Node 模块（本仓 Preload 仅消费 `electron` 的 `contextBridge`、`ipcRenderer`、`webUtils` 与启动参数 `process.argv` / `process.platform`）。这是刻意为之的纵深防御设计，新增能力应放进主进程 Service 并通过 IPC 暴露。
-- **页面职责边界**：
-  - **本页负责**：`BrowserWindow` 的 `webPreferences` 沙箱四件套决策、多窗口隔离一致性与 Preload 沙箱边界。
-  - **本页不负责**：Preload 白名单通道与 Zod 入参校验见 [类型安全的 IPC 契约](/security/ipc-contract)；CSP 响应头与外链拦截见 [内容安全策略](/security/csp)；多窗口入口拆分见 [多窗口入口](/architecture/multi-window)。
+
+## 延伸阅读
+
+- 想看隔离桥如何通过白名单和入参校验把渲染层请求安全转发给主进程 → 见 [类型安全的 IPC 契约](/security/ipc-contract)
+- 想看如何通过内容安全策略限制外部脚本加载与外链跳转 → 见 [内容安全策略](/security/csp)
+- 想看主窗口与更新弹窗是如何分别拆分构建入口与独立页面的 → 见 [多窗口入口](/architecture/multi-window)

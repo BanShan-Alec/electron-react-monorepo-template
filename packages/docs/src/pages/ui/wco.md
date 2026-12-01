@@ -8,10 +8,7 @@ description: 采用 Window Controls Overlay，保留 Win11 贴靠与原生管理
 
 > **TL;DR**：采用 Window Controls Overlay（WCO）让内容延伸至标题栏同时保留系统窗口管理能力（Win11 贴靠、最大化动画与原生控制按钮）；窗口底色与 Overlay 同源配置杜绝白闪，win32 挂载低频重绘守护消除无边框黑边残影。
 
-- **本页负责**：WCO 跨平台配置分支、窗口底色与 Overlay 同源、拖拽区避让及 win32 重绘守护。
-- **本页不负责**：窗口尺寸计算与 `windowStatePersistence` 见 [窗口位置与尺寸](/ui/window-state)；关闭按钮拦截分流见 [首次关闭确认](/ui/close-confirmation) 与 [托盘常驻、单实例与开机自启](/main/tray-single-instance)；`nativeTheme` 运行时主题广播见 [主题链路](/ui/theme-pipeline)。
-
-## 1. 选型理由
+## 1. 为什么用 WCO 而不是彻底无边框自绘
 
 传统自定义标题栏往往只配**裸 `frame: false`** 而不启用 `titleBarOverlay`：
 
@@ -82,3 +79,10 @@ export function getTitleBarOverlayOptions(): { color: string; symbolColor: strin
 - **Windows 无边框重绘守护（`attachWindowsWindowRepaint`）**：win32 无边框 WCO 在跨多 DPI 屏幕拖拽、Snap 贴靠或锁屏唤醒后偶发合成器残影；[window-repaint.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/modules/window/window-repaint.ts) 仅监听低频 `'resized'` 与 `'show'` 事件，立即并延迟 `32ms` 调用 `win.webContents.invalidate()` 补绘双帧（严禁监听高频 `'resize'`）。
 - **可拖拽区与子控件避让**：[base.css](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/styles/base.css) 通过 `.drag-region`（`-webkit-app-region: drag`）与 `.no-drag`（`-webkit-app-region: no-drag`）划分拖拽区，并在 `.platform-darwin` / `.platform-win32` 按 `env(titlebar-area-*)` 预留左右安全区；拖拽区内的交互按钮必须带 `.no-drag` 或拆至第二层业务栏。
 - **macOS 与 Linux 参数边界**：macOS 传 `titleBarOverlay: true` 仅启用 CSS `env()` 变量，红绿灯外观由系统托管（传 `color` 会被忽略且 `setTitleBarOverlay` 仅限 win32 调用）；Linux 窗口管理器碎片化，保持原生边框不做 WCO 定制。
+
+## 延伸阅读
+
+- 想看窗口首次打开怎么自适应屏幕大小，以及再次启动怎么恢复上次位置 → 见 [窗口位置与尺寸](/ui/window-state)
+- 想看第一次点右上角关闭按钮怎么弹出确认框 → 见 [首次关闭确认](/ui/close-confirmation)
+- 想看确认偏好后关闭窗口怎么退守到系统托盘，以及怎么避免应用多开 → 见 [托盘常驻、单实例与开机自启](/main/tray-single-instance)
+- 想看切换浅深模式时原生标题栏颜色怎么跟着一起变化 → 见 [主题链路](/ui/theme-pipeline)

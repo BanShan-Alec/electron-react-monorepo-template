@@ -4,7 +4,7 @@
 
 # Electron React Template
 
-Electron 桌面端坑位解法合集：每个解法都对应本仓库经过发版验证的真实实现<br />
+Electron 桌面端工程化解法合集：按前端工程化 9 大维度组织，每个解法都对应本仓库经过发版验证的真实实现<br />
 仓库同时是一套可 clone 的模板——**类型安全 · 契约先行的 Electron 单仓模板**：[使用此模板](https://banshan-alec.github.io/electron-react-monorepo-template/introduction/use-this-template)，解法就是你的起步代码
 
 <p>
@@ -32,12 +32,12 @@ Electron 45 · React 19 · Vite 8 · TypeScript 6 · Antd 6 · TailwindCSS 4 · 
 > [!TIP]
 > **完整文档站**：[banshan-alec.github.io/electron-react-monorepo-template](https://banshan-alec.github.io/electron-react-monorepo-template/)
 >
-> 按 9 个维度组织的解法页，机制解法页采用「选型理由 → 核心机制 → 桌面端避坑」三段式（规范清单页按可执行清单组织），源码链接直达仓库真实文件。
+> 按前端工程化 9 个维度组织的解法页，解法与闭环页采用「痛点/瓶颈反推 → 核心机制 → 桌面端避坑」三段式（规范清单页按可执行清单组织），源码链接直达仓库真实文件。
 
 ## ✨ 为什么是这份合集？
 
 - **发版级，而非片段** —— 每个解法都随本仓库的安装包发出去、被真实更新过若干版本；不是开发态能跑就贴出来的 workaround
-- **源码可直接抄** —— 机制解法页统一「选型理由 → 核心机制 → 桌面端避坑」三段式，每段实现都链到仓库真实文件
+- **源码可直接抄** —— 解法与闭环页采用「痛点/瓶颈反推 → 核心机制 → 桌面端避坑」三段式，每段实现都链到仓库真实文件
 - **成体系，不是清单堆叠** —— 9 个维度覆盖从工程基座到交付门禁，坑与坑之间的关联写在同一个体系里
 - **模板即载体** —— 整份合集就是一个可 clone 的 Electron Monorepo 模板，照着解法改造即可起步
 
@@ -103,7 +103,7 @@ pnpm dev       # 开发模式：Vite DevServer + Electron 双进程热重载
 
 ## 📚 文档站
 
-完整内容在 **[banshan-alec.github.io/electron-react-monorepo-template](https://banshan-alec.github.io/electron-react-monorepo-template/)**。机制解法页采用「选型理由 → 核心机制 → 桌面端避坑」三段式（规范清单页按可执行清单组织），源码链接直达仓库真实文件；站点同时输出 `llms.txt` / `llms-full.txt` 与每页纯 Markdown 路由，支持精准结构化检索。
+完整内容在 **[banshan-alec.github.io/electron-react-monorepo-template](https://banshan-alec.github.io/electron-react-monorepo-template/)**。按前端工程化 9 个维度划分四类叙事结构（技术解法 / 效能闭环 / 规范契约 / 入口引导），源码链接直达仓库真实文件；站点同时输出 `llms.txt` / `llms-full.txt` 与每页纯 Markdown 路由，支持精准结构化检索。
 
 站点源码在 `packages/docs/`（Vocs 构建，GitHub Pages 部署），本地预览 `pnpm docs:dev`。
 

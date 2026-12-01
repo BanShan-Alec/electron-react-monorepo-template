@@ -8,11 +8,9 @@ description: 交付或审查 AI 生成代码前的机器门禁命令、架构边
 
 > **TL;DR**：AI 写出可编译的代码不等于符合本仓库架构。提交前先跑通根 `AGENTS.md` 门禁矩阵，再按本清单逐项核对「机器无法自动判定」的跨端边界、React 组件顺序与豁免条款。
 
-**边界声明**：本页负责 AI 生成代码提交前的双层验收核对；不负责规则分层原理（见 [与 AI 协作](/introduction/ai-collaboration)）、全栈四步编码顺序（见 [全栈端到端功能开发](/ai/fullstack-sop)）或 PR 工具链命令（见 [AI 评审闭环](/ai/review-loop)）。
+## 1. 为什么编译通过不等于验收过关（机器门禁清单）
 
-## 1. 机器门禁必跑清单
-
-AI 改动完任何代码后，必须按改动范围执行对应校验命令，并如实报告结果：
+AI 协作者产出代码时，常出现「类型检查能过，但跨端边界悄悄破洞」的情况——例如在组件里裸调 `window.api`、重复手写入参类型或漏跑独立子包单测。先用确定性命令拦住静态与单测问题，再用下方跨端与组件核查表兜住人工边界，能把返工消灭在提交前：
 
 ```bash
 pnpm typecheck && pnpm lint && pnpm test && pnpm verify:prebuild
@@ -83,3 +81,9 @@ const Configuration: UserConfig = {
 - **根目录依赖与配置归属**：根 `package.json` 的 `dependencies` 仅允许 `@app/main`；跨包工具配置必须落在 `.config/` 与根 `devDependencies`，包专属配置进对应包目录，禁止把 `*.config.*` 散放在根目录。
 - **Node 隔离与路径推导**：渲染层源码禁止引入 `node:fs`、`__dirname` 或 `process`（`tsconfig` 仅凭约定隔离）；Node 脚本与构建配置须通过 `findRepoRoot()` 或 `import.meta.dirname` 推导路径，不依赖 `process.cwd()`。
 - **文档与代码同 PR 同步**：凡新增或删除目录、模块、导出、脚本或依赖，必须在同一 PR 内更新对应包的 `AGENTS.md`（若触及文档站页面或路径，则同步更新 `packages/docs/src/navigation.ts`）。
+
+## 延伸阅读
+
+- 想看人机协作的三层规则路由与初始化提示词写法 → 见 [与 AI 协作](/introduction/ai-collaboration)
+- 想看新增跨端功能从契约到界面的四步标准开发顺序 → 见 [全栈端到端功能开发](/ai/fullstack-sop)
+- 想看自动化代码评审看板与本地命令行协作闭环 → 见 [AI 评审闭环](/ai/review-loop)

@@ -9,8 +9,8 @@ import { t } from '@lingui/core/macro';
  * 两处在不同尺寸下渲染（主窗口 12px 右对齐可两行、更新窗口 12px 单行），
  * 所以只共享文案、不共享组件。
  *
- * 文档站与 README 无法 import 本文件：那两处保留「坑位解法合集」大标题，
- * 把本句作为副段第一句，改动时须同步（登记于 docs 的《国际化文案规范》）。
+ * README 无法 import 本文件：README 在模板介绍行复用本句作为副标，改动时须同步
+ * （文档站首页独立使用「工程化解法合集」与面向同行的副标题，不强绑本句）。
  */
 export function appTagline(): string {
   return t`类型安全 · 契约先行的 Electron 单仓模板`;

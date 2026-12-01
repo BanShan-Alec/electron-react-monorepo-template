@@ -8,15 +8,13 @@ description: 单命令串联渲染层 dev server、preload 与主进程 watch �
 
 > **TL;DR**：`pnpm dev` 编程式拉起 Vite Dev Server，同时启动 Preload 与 Main 双路增量构建，实现「三路编排、分级重载」；`pnpm preview` 仅构建主/预加载/渲染三包后以生产行为启动，退出时按进程树彻底清场。
 
-## 1. 选型理由
+## 1. 解决什么工程瓶颈
 
-Electron 本地的开发回路远比普通 Web 应用复杂，核心面临两大难题：
+Electron 本地的开发回路远比普通 Web 应用复杂，如果只靠命令行串行拼接多个终端进程，很快会卡在两大工程瓶颈上：
 - **三路并发与时序依赖**：渲染层需要 Vite Dev Server（HMR），Preload 需要增量构建并触发页面刷新，主进程需要在重新打包后重启 Electron 进程，三者启动顺序与地址透传存在强依赖。
 - **孤儿僵尸进程**：直接杀死主进程 PID 往往会让 Chromium 渲染进程、GPU 进程或托盘实例残留在后台，继续霸占单实例锁与本地端口。
 
-本页负责 `pnpm dev` 与 `pnpm preview` 的构建编排、分级重载与进程树退出清理机制；启动前单实例与端口占用探测见 [启动预检](/dx/startup-preflight)，调试端口开关与参数拼装见 [远程调试端口](/dx/debug-port)。
-
-为什么使用 Vite 的编程式 API（`createServer` 与 `build`）而非串联多条 CLI 命令，可参考 [Vite JavaScript API 文档](https://vite.dev/guide/api-javascript.html)，它解释了如何直接获取 `resolvedUrls` 并通过 `server.ws.send` 广播刷新信号。
+通过编程式编排统一接管三路构建、动态读取真实服务地址并在退出时按进程树清场，才能实现改完代码自动分层重载、关掉终端干净释放锁的自动化闭环。为什么使用 Vite 的编程式 API（`createServer` 与 `build`）而非串联多条 CLI 命令，可参考 [Vite JavaScript API 文档](https://vite.dev/guide/api-javascript.html)，它解释了如何直接获取 `resolvedUrls` 并通过 `server.ws.send` 广播刷新信号。
 
 ## 2. 核心机制
 
@@ -102,3 +100,8 @@ if (process.platform === 'win32') {
 - **严禁在 `dev` 中用 CLI 串行代替编程式 `createServer`**：端口被占用或顺延后，只有从 `server.resolvedUrls` 读取真实地址注入 `VITE_DEV_SERVER_URL`，主进程窗口才不会连向错误端口导致白屏。
 - **`--skip-build` 仅在产物完整时使用**：改动过主进程、Preload 或共享常量后若带 `--skip-build` 启动 `pnpm preview`，会直接跑在旧产物上甚至触发入口文件缺失拦截。
 - **重启前必须先摘除 `exit` 监听**：`createElectronLauncherPlugin` 若漏掉 `removeListener('exit', process.exit)`，热重载杀掉旧 Electron 实例会连带把整个 watch 编排进程一起退出。
+
+## 延伸阅读
+
+- 想看启动前如何探测后台残留应用锁与端口占用冲突 → 见 [启动预检](/dx/startup-preflight)
+- 想看如何开关渲染层远程调试与主进程源码断点端口 → 见 [远程调试端口](/dx/debug-port)

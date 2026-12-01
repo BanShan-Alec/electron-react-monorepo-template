@@ -8,10 +8,7 @@ description: 首次启动自适应工作区居中，拔屏超屏保护回退，�
 
 > **TL;DR**：首次启动与多屏拔插超屏由纯函数 `resolveWindowBounds` 计算工作区自适应居中几何；再次启动交给 Electron 原生 `windowStatePersistence` 在窗口构造期从 Chromium `Local State` 直接恢复，彻底消灭二次尺寸抖动。
 
-- **本页负责**：主窗口首次启动自适应几何、多屏拔插超屏保护纯函数 `resolveWindowBounds`，以及 `windowStatePersistence` 构造期恢复机制。
-- **本页不负责**：窗口几何常量（含更新窗口 `UPDATER_WINDOW_*`）归属见 [配置项归属](/dx/configuration-map)；WCO 标题栏与 win32 重绘守护见 [原生窗口体验（WCO）](/ui/wco)；应用偏好配置存储 `config.json` 见 [配置持久化](/main/config-persistence)。
-
-## 1. 选型理由
+## 1. 为什么需要超屏保护与构造期恢复
 
 传统第三方状态库（如 `electron-window-state`）或自行落盘 `setBounds()` 存在两类顽疾：
 
@@ -97,3 +94,9 @@ Electron 在 C++ 构造阶段从 Chromium `Local State` 读取历史尺寸与最
 - **严禁在创建窗口后手动补调 `maximize()`**：`windowStatePersistence` 已接管最大化与全屏状态恢复，构造后再次手调会破坏原生恢复时序并产生闪烁。
 - **状态保存在 `userData/Local State` 而非 `window-state.json`**：工程不再另行维护独立 JSON 文件；如需重置某窗口的持久几何，可调用 `BrowserWindow.clearPersistedState(WINDOW_IDS.HOME)`。
 - **Windows 分数缩放存在上游 1–2px 漂移**：在 Windows 125% / 150% / 175% 非整数 DPI 缩放下，Chromium 底层坐标还原会有 1–2px 微小偏移（上游已知行为），编写 E2E 几何断言时务必保留容差（见 [端到端断言策略](/testing/e2e-assertions)）。
+
+## 延伸阅读
+
+- 想看窗口最小宽高、更新窗口尺寸等全局常量统一放在哪儿管理 → 见 [配置项归属](/dx/configuration-map)
+- 想看自定义标题栏怎么延伸内容区域、避开系统按钮以及消除无边框残影 → 见 [原生窗口体验（WCO）](/ui/wco)
+- 想看主题、语言等用户偏好配置怎么读写与校验 → 见 [配置持久化](/main/config-persistence)

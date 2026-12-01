@@ -8,15 +8,14 @@ description: 渲染层 CDP 端口与主进程断点端口集中配置在根 .env
 
 > **TL;DR**：渲染进程 CDP 端口（`DEV_RENDERER_CDP_PORT`，默认 `9222`）与主进程断点端口（`DEV_MAIN_INSPECT_PORT`，默认注释关闭）集中声明在根 `.env`；在 `.env` 中注释或留空即同步关闭启动参数、日志与端口预检。
 
-## 1. 选型理由
+## 1. 解决什么调试痛点
 
-Electron 同时嵌入 Chromium 渲染引擎与 Node.js 主进程运行时，本地排查问题通常需要两条独立调试通道：
-1. **渲染层 CDP 调试**：向 Electron 注入 `--remote-debugging-port`，供外部 Chrome DevTools（`chrome://inspect`）或自动化工具连接性能面板与内存快照。
+Electron 同时嵌入 Chromium 渲染引擎与 Node.js 主进程运行时，本地排查问题往往需要两条独立调试通道，但手动在命令行拼参数既容易遗忘、又常与后台残留调试端口撞车：
+
+1. **渲染层界面与性能调试**：向 Electron 注入 `--remote-debugging-port`，供外部 Chrome DevTools（`chrome://inspect`）或自动化工具连接性能面板与内存快照。
 2. **主进程 Node 断点**：向 Electron 注入 `--inspect-brk`，在启动第一时间暂停等待 VS Code 或 IDE 附加调试器。
 
-本页负责开发与预览态调试端口的集中配置、开关控制与参数组装；端口冲突的交互释放逻辑见 [启动预检](/dx/startup-preflight)，三路构建拉起流程见 [开发编排](/dx/dev-orchestration)，生产安装包对调试能力的熔丝策略见 [应用打包](/delivery/packaging)。
-
-如需了解 `--remote-debugging-port` 暴露的协议域与远程探针能力，可参考 [Chrome DevTools Protocol (CDP) 文档](https://chromedevtools.github.io/devtools-protocol/)。
+把两个端口统一收口到根 `.env` 后，一条配置就能同步驱动启动参数拼接、控制台端点打印与启动前端口冲突探测，无需改任何脚本代码。如需了解 `--remote-debugging-port` 暴露的协议域与远程探针能力，可参考 [Chrome DevTools Protocol (CDP) 文档](https://chromedevtools.github.io/devtools-protocol/)。
 
 ## 2. 核心机制
 
@@ -95,3 +94,9 @@ function buildElectronArgs(): string[] {
 - **注释即联动停用预检**：`ensurePortsAvailable` 会忽略 `port` 为 `undefined` 的条目；在根 `.env` 中注释掉 `DEV_MAIN_INSPECT_PORT` 后，启动阶段不会扫描 9229 端口，避免误杀其他本地 Node 调试进程。
 - **Chrome 与 IDE 远程附加姿势**：启用 `DEV_RENDERER_CDP_PORT` 后在 Chrome 打开 `chrome://inspect` 点击目标页面的 `inspect` 即可接入独立 DevTools；取消注释 `DEV_MAIN_INSPECT_PORT` 后，进程会在首行暂停等待 VS Code 等 Node 调试器附加 `127.0.0.1:9229`。
 - **生产安装包绝不能默认注入调试参数**：`--remote-debugging-port` 与 `--inspect-brk` 仅由 `scripts/dev.ts` 在本地 `dev` / `preview` 阶段注入，打包产物（`build/electron-builder.ts`）不会携带这些启动参数。
+
+## 延伸阅读
+
+- 想看启动开发命令前如何自动排查并释放冲突端口 → 见 [启动预检](/dx/startup-preflight)
+- 想看修改主进程或预加载脚本后如何自动重载应用窗口 → 见 [开发编排](/dx/dev-orchestration)
+- 想看生产安装包如何关闭调试能力以保障发布安全 → 见 [应用打包](/delivery/packaging)

@@ -8,12 +8,14 @@ description: electron-builder 采用 TypeScript 类型化配置，应用身份�
 
 > **TL;DR**：全面采用 TypeScript 编写 `build/electron-builder.ts` 打包配置。应用身份从根 `package.json` 单一真源推导，主进程运行时依赖从 `packages/main/package.json` 自动提取外置，通过 `afterPack` 补写 `resources/app-update.yml` 并固化 `electronFuses` 熔丝位，实现三平台标准自动化出包。
 
-> **本页职责边界**：本页负责 `build/electron-builder.ts` 打包配置、主进程依赖自动外置、`electronFuses` 熔丝及 NSIS 卸载数据清理选项；不负责 `.map` 源码映射的三道隔离防线（见 [源码映射隔离（Source-map）](/delivery/sourcemap)）、根目录 `dependencies` 白名单规则（见 [依赖管理（Monorepo）](/engineering/dependency-management)）、CI 并行门禁（见 [CI 并行门禁（GitHub-Actions）](/delivery/ci-gates)）或 tag 发版流程（见 [发版流水线（Changelogen）](/delivery/release-pipeline)）。
+## 1. 为什么用 TypeScript 管打包配置
 
-## 1. 选型理由
+传统 Electron 项目手写 JSON/YAML 打包配置，跨包演进时很容易失控：产品名、安装包文件名和代码里写的应用身份各自漂移；产品名带空格时，GitHub Releases 会把空格转成点号，导致自动更新拉取 `latest.yml` 直接 404；目录构建产物因为没走安装器目标而缺少 `app-update.yml`，一测更新就报错。
 
-- **类型安全与共享逻辑**：`build/electron-builder.ts` 直接导入 `APP_IDENTITY`、计算工作区 `files` 规则并执行 `afterPack` 钩子，避免脆弱的手写 JSON 配置漂移。
-- **应用身份与命名契约**：`appId`、`productName` 与 GitHub 发布坐标全部派生自根 `package.json`；`artifactName` 强制使用 `${name}-${version}-${os}-${arch}.${ext}`，防止带空格的产品名被 GitHub Releases 转成点号导致 `latest.yml` 寻址 404。
+本仓库用类型化的 `build/electron-builder.ts` 把打包期规则收成一条自动化链路：
+
+- **类型安全与共享逻辑**：直接导入 `APP_IDENTITY`、计算工作区 `files` 规则并执行 `afterPack` 钩子，避免脆弱的手写 JSON 配置漂移。
+- **应用身份与命名契约**：`appId`、`productName` 与 GitHub 发布坐标全部派生自根 `package.json`；`artifactName` 强制使用 `${name}-${version}-${os}-${arch}.${ext}`，杜绝空格转点号引发的 404。
 - **二进制熔丝与全形态更新配置**：构建期写入 `electronFuses` 封死提权与 ASAR 旁路加载，并在 `afterPack` 对目录构建（`build:unpack`）补齐 `resources/app-update.yml`。
 
 ## 2. 核心机制
@@ -106,3 +108,10 @@ Windows NSIS 卸载向导通过 [build/installer.nsh](https://github.com/BanShan
 | **目录构建缺失 `app-update.yml`** | `build:unpack` 不走 `nsis` 等更新器目标，`electron-builder` 跳过写入更新配置文件导致检查更新报 ENOENT。 | `afterPack` 钩子调用 `ensureAppUpdateConfig` 为全形态补齐（已存在则保留完整安装器配置）。 |
 
 - **关联门禁指针**：根目录 `dependencies` 白名单防线（仅允许 `@app/main`）见 [依赖管理（Monorepo）](/engineering/dependency-management)；`.map` 与 `.d.ts` 随包泄露防线见 [源码映射隔离（Source-map）](/delivery/sourcemap)。
+
+## 延伸阅读
+
+- 想看生产构建如何防止 `.map` 源码映射和类型声明混入安装包 → 见 [源码映射隔离（Source-map）](/delivery/sourcemap)
+- 想看根目录与各子包的依赖归属规则和静态白名单防线 → 见 [依赖管理（Monorepo）](/engineering/dependency-management)
+- 想看提交合并请求时触发的 5 路并行自动化质量门禁 → 见 [CI 并行门禁（GitHub-Actions）](/delivery/ci-gates)
+- 想看打标签后如何自动在三平台出包并发布到 GitHub Release → 见 [发版流水线（Changelogen）](/delivery/release-pipeline)

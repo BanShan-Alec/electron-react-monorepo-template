@@ -8,12 +8,14 @@ description: 本地 changelogen 按约定式提交推导版本并推送 v* tag�
 
 > **TL;DR**：版本号决策权严格留在本地。开发者执行 `pnpm release`（由 `changelogen` 依据 `.config/changelog.config.ts` 推导 semver、更新 `package.json` 与 `CHANGELOG.md` 并推送 `v*` tag），随后 GitHub Actions 三平台并行执行 `-p never` 纯构建，最终由单一 `publish` Job 汇总全部产物创建 GitHub Release。
 
-> **本页职责边界**：本页负责本地 `changelogen` 提版与 semver 映射规则、GitHub Actions 三平台矩阵构建与 `publish` 聚合发布流水线；不负责本地 Commit 格式校验与 Husky 钩子拦截（见 [提交信息规范（Commitlint）](/engineering/commit-convention)）、`electron-builder` 打包配置（见 [应用打包（Electron-builder）](/delivery/packaging)），以及 PR 阶段 5 路校验门禁（见 [CI 并行门禁（GitHub-Actions）](/delivery/ci-gates)）。
+## 1. 为什么要自动化发版流水线
 
-## 1. 选型理由
+三端桌面应用发版最怕两件事：一是让 CI 自动改版本号并回推主分支，一旦遇到分支保护或重试任务就会制造提交冲突和历史分叉；二是让 Windows、macOS、Linux 构建任务各自上传安装包，先跑完的平台抢先建好 Release，其他平台还没传完时用户端就会拿到残缺资产甚至更新失败。
 
-- **单版本事实源避免 CI 回写冲突**：若让 CI 自动修改 `package.json` 并 push back，多人并发合入或重试任务极易引起分支冲突与历史分叉。本仓库规定版本提升与 CHANGELOG 生成只在本地经 `changelogen` 完成，CI 保持无状态纯执行。
-- **矩阵构建与发布解耦（`-p never` → 单一 `publish`）**：Windows、macOS、Linux 构建耗时差异极大，若各矩阵自行发布会导致 Release 产物残缺或相互覆盖；统一先传 `-p never` 暂存 Artifact，全部成功后再聚合发布。
+本仓库用「本地单源提版 + 矩阵纯构建 + 单点聚合发布」跑通自动化发版闭环：
+
+- **单版本事实源避免 CI 回写冲突**：版本提升与 CHANGELOG 生成只在本地经 `changelogen` 完成，CI 保持无状态纯执行。
+- **矩阵构建与发布解耦（`-p never` → 单一 `publish`）**：各平台构建先传 `-p never` 暂存 Artifact，等三平台全部成功后再由单一 `publish` Job 统一创建 Release。
 - **可控的 semver 映射规则**：通过 `.config/changelog.config.ts` 显式收敛各提交类型对应的版本号增量与变更日志小节。
 
 ## 2. 核心机制
@@ -114,3 +116,9 @@ jobs:
 | **默认只读权限无法发版**    | 工作流全局设 `permissions: contents: read`，`publish` 若未单独提权会导致创建 Release 返回 403。 | `publish` Job 显式声明 `permissions: contents: write`，最小权限粒度只授予发布阶段。            |
 
 - **规范协作约定**：本地提交前需满足中文 Conventional Commits 规则（见 [提交信息规范（Commitlint）](/engineering/commit-convention)），才能被 `changelogen` 准确归类进发布日志。
+
+## 延伸阅读
+
+- 想看提交代码时如何自动校验与拦截不规范的 Commit 信息 → 见 [提交信息规范（Commitlint）](/engineering/commit-convention)
+- 想看安装包构建脚本、应用身份推导与安全熔丝配置 → 见 [应用打包（Electron-builder）](/delivery/packaging)
+- 想看合并代码前在 GitHub Actions 中运行的 5 路并行质量门禁 → 见 [CI 并行门禁（GitHub-Actions）](/delivery/ci-gates)

@@ -8,15 +8,14 @@ description: 梳理 Electron 窗口初始传参的四种范式（URL Query、add
 
 > **TL;DR**：拒绝「所有参数一律挂载后 IPC 异步拉取」；按消费时机将窗口传参分为四层：首帧防闪烁走 **URL Query**，静态基座走 **`additionalArguments`**，动态激活与复用走 **Preload 粘性事件重放**，持久化配置（`electron-store`）走 **`useIpc` 主动拉取**。
 
-**本页负责**：主进程向 `BrowserWindow` 传递初始参数的四种时序分层与消费范式。
-**本页不负责**：多窗口物理入口拆分（见 [多窗口入口（MPA）](/architecture/multi-window)）、`electron-store` 持久化与 schema 重置（见 [配置持久化（Electron-store）](/main/config-persistence)）、IPC Schema 校验与 `contextBridge` 契约（见 [类型安全的 IPC 契约（Zod + ContextBridge）](/security/ipc-contract)）、首屏启动门禁协调（见 [首屏体验（Startup-orchestration）](/ui/first-screen)）。
+## 1. 为什么不用异步 IPC 取初始参数
 
-## 1. 选型理由
-
-桌面客户端存在原生宿主与 Chromium 渲染管线分层，单一传参方式会触发三类典型问题：
-1. **首屏闪白与样式跳动（FOUC）**：若主题等首帧视觉变量等 React 挂载后再通过 IPC 异步拉取，窗口打开瞬间会出现背景底色与 CSS 变量切换的明显闪烁。
+桌面客户端存在原生宿主与 Chromium 渲染管线分层，若把所有初始参数都等到 React 挂载后再通过异步 IPC 拉取，会直接触发三类典型故障：
+1. **首屏闪白与样式跳动（FOUC）**：若主题等首帧视觉变量等 React 挂载后再异步获取，窗口打开瞬间会出现背景底色与 CSS 变量切换的明显闪烁。
 2. **挂载时序竞态（Race Condition）**：主进程创建窗口后立即 `webContents.send()` 推事件，而渲染层 React 尚未完成首轮渲染与监听器注册，导致初始状态丢失。
 3. **常驻或复用窗口的状态陈旧**：窗口在冷启动与后续唤起时需保持一致的数据接收路径，若同时混用「挂载拉取 + 事件推送」双通道，极易产生去重复杂与状态倒退。
+
+为此模板放弃单一异步通道，按参数消费时机拆分四层传递机制，在零额外往返的前提下消除首屏闪烁与时序竞态。
 
 → 官方文档：[BrowserWindow 实例与 webPreferences（electronjs.org）](https://www.electronjs.org/docs/latest/api/browser-window)，读它可查阅 `webPreferences.additionalArguments` 与 `loadURL` / `loadFile` 查询参数传递约束。
 
@@ -115,3 +114,10 @@ export function createStickyChannel<T>(channel: string) {
 - **严禁为了传参放开沙箱隔离**：必须保持 `contextIsolation: true` 与 `sandbox: true`，所有传参均通过 URL、命令行前缀参数或 `contextBridge` 包装通道流转。
 - **`additionalArguments` 必须使用唯一前缀与容错**：Chromium 原生自带大量命令行参数，自定义参数必须使用 `@app/shared` 约定的 `APP_ENV_ARG_PREFIX`，并在 Preload 解包时用 `try/catch` 兜底，防止异常参数导致桥接脚本整体崩溃。
 - **粘性通道（Sticky）与瞬态通道（Transient）严禁混用**：会造成挂载迟到 UI 状态错乱的快照型推送才使用 `createStickyChannel`；一次性脉冲通知保持普通订阅并在 cleanup 注销（详见 [React 组件编写规范（Code-partition + Hooks）](/architecture/react-conventions)）。
+
+## 延伸阅读
+
+- 想看主窗口与更新弹窗如何拆分成独立的物理页面入口 → 见 [多窗口入口（MPA）](/architecture/multi-window)
+- 想看用户偏好设置如何在本地持久化存储并在结构变更时安全重置 → 见 [配置持久化（Electron-store）](/main/config-persistence)
+- 想看跨进程调用如何用参数校验与安全桥接暴露给渲染层 → 见 [类型安全的 IPC 契约（Zod + ContextBridge）](/security/ipc-contract)
+- 想看应用启动时如何衔接开屏动画与界面首帧消除白屏 → 见 [首屏体验（Startup-orchestration）](/ui/first-screen)
