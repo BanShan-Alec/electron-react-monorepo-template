@@ -62,7 +62,7 @@ stateDiagram-v2
 
 → 源码：[packages/shared/src/schemas/updater.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/src/schemas/updater.ts) · [packages/main/src/services/updater.service.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/services/updater.service.ts)
 
-`initElectronUpdater()` 在初始化时关闭 `autoDownload`、`autoInstallOnAppQuit` 并开启 `fullChangelog`。入口方法各自带状态守卫：`check()` 在 `checking` / `downloading` 态抛 `UPDATER_ALREADY_RUNNING`；`download()` 仅接受 `available` / `cancelled` / `error` 态；`install()` 仅接受 `downloaded` 态并调用 `updater.quitAndInstall(false, true)`。
+`initElectronUpdater()` 在初始化时关闭 `autoDownload`、`autoInstallOnAppQuit` 与 `fullChangelog`（只展示目标版本，跨版本日志交给 `CHANGELOG.md`）。入口方法各自带状态守卫：`check()` 在 `checking` / `downloading` 态抛 `UPDATER_ALREADY_RUNNING`；`download()` 仅接受 `available` / `cancelled` / `error` 态；`install()` 仅接受 `downloaded` 态并调用 `updater.quitAndInstall(false, true)`。
 
 ### 关键实现：取消下载与退出协同
 
@@ -83,7 +83,7 @@ public async cancel(): Promise<UpdaterSnapshot> {
       }
       this.cancellationToken = null;
     }
-    // 取消后不再回退 available：保留 version/releaseNotes 供 cancelled 态展示与重新下载
+    // 取消后不再回退 available：保留 version/changelog 供 cancelled 态展示与重新下载
     this.snapshot.state = 'cancelled';
     this.snapshot.progress = null;
     this.snapshot.error = null;
@@ -109,6 +109,16 @@ public async cancel(): Promise<UpdaterSnapshot> {
 未打包调试时，`check()` 与 `download()` 会按 `isDev` 自动进入模拟更新计时器流程，便于在本地完整走通 8 态转换与取消分支而不依赖真实 GitHub Release 产物。
 
 - **官方文档**：[electron-builder Auto Update](https://www.electron.build/auto-update) — 读它能解决什么：了解 `autoUpdater` 事件模型、`CancellationToken`、`app-update.yml` 解析路径与 `.blockmap` 差量更新机制。
+
+### 关键实现：更新日志展示链路
+
+更新窗口的「更新日志」不把 GitHub 返回的富文本直接塞进 DOM，而是先把两个来源收敛成同一个 `Changelog` 结构，再由渲染层纯展示。
+
+- **先弹窗后补发**：日志抓取不进弹窗链路。`update-available` 立即以 `changelog: null` 发射快照并拉起窗口，抓取完成或失败后再补发一次；渲染层把 `null` 解释为「正在获取更新日志…」，把 `undefined` 解释为兜底文案。
+- **以自家 `CHANGELOG.md` 为主源**：`changelogen --release` 会在发版提交里写入 CHANGELOG 并打 tag，因此 `raw.githubusercontent.com/{owner}/{repo}/v{version}/CHANGELOG.md` 必然包含该版本小节；分类（🚀 新增特性 / 🩹 缺陷修复 / ⚠️ 行为变更 / ⚡ 性能优化）与中文描述比 GitHub 自动生成的 `What's Changed` 更有信息量。
+- **兜底路径同样重要**：`raw.githubusercontent.com` 在境内网络下可能不可达，失败时回落 `info.releaseNotes` 的 HTML，经白名单重建（只留标题 / 列表 / 链接三种语义，属性全部丢弃，仅 `http(s)` href 转成 Markdown 链接），同时剔除 `Contributors` 段与 `by @user in` 提及。
+- **分级与上限**：`primary` 是用户关心的变更；文档、重构、CI、工程维护归入 `secondary`，渲染层折叠成一行「另有 N 项…」。`primary` 超过 `CHANGELOG_MAX_PRIMARY_ITEMS`（20 条）时截断并提示外链；纯文档版本没有 `primary` 时整体提级，避免出现「本版本无内容」。
+- **契约里没有 HTML**：`@app/shared` 的 `changelogSchema` 只承载 `{ title, tier, items[] }`，条目保留行内 Markdown（`**加粗**` 与 `[文本](url)`）交给渲染层既有解析器，主进程绝不向渲染进程传递原始富文本。
 
 ## 3. 桌面端避坑注意事项
 
