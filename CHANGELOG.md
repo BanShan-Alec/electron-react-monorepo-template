@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.16.0
+
+[compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.15.0...v1.16.0)
+
+### 🚀 新增特性 (Features)
+
+- **updater:** 更新日志结构化渲染 + 空态版式与滚动层级收敛 ([#115](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/115))
+
+### 📖 文档更新 (Documentation)
+
+- 刷新 README 截图至 v1.15.0 与现行文档站首页 ([#114](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/114))
+
+### ❤️ Contributors
+
+- 半山Alec ([@BanShan-Alec](https://github.com/BanShan-Alec))
+
 ## v1.15.0
 
 [compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.14.0...v1.15.0)
