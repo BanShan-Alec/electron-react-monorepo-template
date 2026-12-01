@@ -108,7 +108,7 @@ const _ChangelogCard = (props: ChangelogCardProps) => {
   return (
     <AppCard
       size="small"
-      className="min-h-0 flex-1 bg-background-elevated"
+      className="bg-background-elevated"
       title={
         <div className="flex items-center justify-between py-1">
           <div className="flex items-center gap-2">
@@ -125,10 +125,10 @@ const _ChangelogCard = (props: ChangelogCardProps) => {
         </div>
       }
     >
-      {/* 日志卡吃掉正文剩余高度并在卡内滚动：窗口高度会随工作区收缩，
-          整页滚动会让「某个元素被折线切断」看起来像 bug */}
-      <div className="flex min-h-0 flex-1 flex-col gap-3 text-xs text-foreground-secondary">
-        <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+      {/* 卡片跟着内容长，滚动只由外层内容区承担（DESIGN §4：链上恰好一个 overflow-auto）。
+          卡内再开一个滚动区会与页面滚动竞争，且内容会在卡的下沿被横切成半个字 —— 那看起来像 bug */}
+      <div className="flex flex-col gap-3 text-xs text-foreground-secondary">
+        <div>
           {isLoading ? (
             <p className="text-foreground-secondary italic">{t`正在获取更新日志…`}</p>
           ) : hasContent ? (
@@ -148,8 +148,9 @@ const _ChangelogCard = (props: ChangelogCardProps) => {
                   >
                     {t`另有 ${hiddenCount} 项文档与重构变更`}
                   </Button>
+                  {/* 次分类靠已有的 secondary 文字色降级，不用 opacity 给文字造灰（§2） */}
                   {secondaryExpanded && (
-                    <div className="space-y-3 opacity-80">
+                    <div className="space-y-3">
                       {secondarySections.map((section) => (
                         <ChangelogSectionList
                           key={`${section.tier}-${section.title}`}
