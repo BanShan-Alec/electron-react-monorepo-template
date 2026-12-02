@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.15.2
+
+[compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.15.1...v1.15.2)
+
+### 💅 代码重构 (Refactoring)
+
+- **ipc:** 收拢跨进程 IPC 协议接缝与外链白名单策略 ([#118](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/118))
+- **preload:** 重命名瞬态通道为事件通道并删除 ignorePayload 参数 ([#119](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/119))
+
+### ❤️ Contributors
+
+- 半山Alec ([@BanShan-Alec](https://github.com/BanShan-Alec))
+
 ## v1.15.1
 
 [compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.15.0...v1.15.1)
