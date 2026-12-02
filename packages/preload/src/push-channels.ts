@@ -1,6 +1,6 @@
 import type {
+  EventChannelSubscriber,
   StickyEventSubscriber,
-  TransientEventSubscriber,
   Unsubscribe,
 } from '@app/shared/types/api';
 import { ipcRenderer } from 'electron';
@@ -55,28 +55,21 @@ export function createStickyChannel<T>(channel: string): StickyEventSubscriber<T
 }
 
 /**
- * 创建瞬态事件通道（Transient Event Channel）：错过即错过，订阅与取消成对管理底层监听。
- * 无载荷通知显式传 `{ ignorePayload: true }`，避免主进程占位 `null` 泄露到零参回调。
+ * 创建普通事件推送通道（Event Channel）：标准发布订阅，错过即错过，订阅与取消成对管理底层监听。
+ * 无载荷通知（主进程 send 未传 payload）以零参调用回调，不泄露占位值。
+ * 需要「挂载即得最新快照」的状态型推送请改用 createStickyChannel。
  */
-export function createTransientChannel<T>(channel: string): TransientEventSubscriber<T>;
-export function createTransientChannel(
-  channel: string,
-  options: { ignorePayload: true },
-): TransientEventSubscriber<void>;
-export function createTransientChannel<T = void>(
-  channel: string,
-  options?: { ignorePayload?: boolean },
-): TransientEventSubscriber<T> {
+export function createEventChannel<T = void>(channel: string): EventChannelSubscriber<T> {
   const subscribe = (callback: (...args: unknown[]) => void): Unsubscribe => {
     const listener = (_event: Electron.IpcRendererEvent, data: unknown) => {
       try {
-        if (options?.ignorePayload) {
+        if (data === undefined) {
           callback();
         } else {
           callback(data);
         }
       } catch (err) {
-        console.error(`[preload] Error in transient listener for "${channel}":`, err);
+        console.error(`[preload] Error in event channel listener for "${channel}":`, err);
       }
     };
     ipcRenderer.on(channel, listener);
@@ -85,5 +78,5 @@ export function createTransientChannel<T = void>(
     };
   };
 
-  return subscribe as TransientEventSubscriber<T>;
+  return subscribe as EventChannelSubscriber<T>;
 }

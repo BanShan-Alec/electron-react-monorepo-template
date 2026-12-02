@@ -36,7 +36,7 @@ export const closeBehaviorChoiceSchema = z.enum(['window', 'quit', 'cancel']);
 export type CloseBehaviorChoice = z.infer<typeof closeBehaviorChoiceSchema>;
 ```
 
-- **安全桥接（`@app/preload`）**：`apiBridge` 必须显式标注为 `ElectronApi`；所有调用走 `invokeTraced`，禁止裸调 `ipcRenderer.invoke` 或在模块顶层缓存启动快照 Promise；新增推送通道须以品牌类型显式区分粘性（`createStickyChannel`）或瞬态（`createTransientChannel`），见 [packages/preload/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/AGENTS.md)。
+- **安全桥接（`@app/preload`）**：`apiBridge` 必须显式标注为 `ElectronApi`；所有调用走 `invokeTraced`，禁止裸调 `ipcRenderer.invoke` 或在模块顶层缓存启动快照 Promise；新增推送通道须以品牌类型显式区分粘性（`createStickyChannel`）或普通事件（`createEventChannel`），见 [packages/preload/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/AGENTS.md)。
 - **主进程分层（`@app/main`）**：Service 保持纯业务逻辑、零 `ipcMain` 感知；Controller 经 `handleTraced(channel, { schema }, handler)` 声明式挂载校验并自动收敛为 `Result<T>`，统一在 `controllers/index.ts` 集中登记（`IPC_CHANNELS.DIAGNOSTICS_LOG` 传 `{ trace: false }` 豁免 span 追踪），见 [packages/main/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/AGENTS.md)。
 
 ## 3. 渲染层与提交规范核查

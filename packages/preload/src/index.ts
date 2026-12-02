@@ -16,7 +16,7 @@ import type { UpdaterProgress, UpdaterSnapshot } from '@app/shared/types/updater
 import { APP_ENV_ARG_PREFIX, unpackRuntimeEnv } from '@app/shared/utils/env-packer';
 import { contextBridge, webUtils } from 'electron';
 import { loggerBridge } from './logger';
-import { createStickyChannel, createTransientChannel } from './sticky';
+import { createEventChannel, createStickyChannel } from './push-channels';
 import { invokeTraced } from './telemetry/ipc-tracer';
 
 // 运行时环境基座同步挂载：在页面执行任何脚本前从 argv 快速解包并深度冻结暴露
@@ -57,9 +57,7 @@ export const apiBridge: ElectronApi = {
       invokeTraced(IPC_CHANNELS.CALCULATOR_CALCULATE, input, options),
   },
   window: {
-    onCloseRequested: createTransientChannel(IPC_CHANNELS.WINDOW_CLOSE_REQUESTED, {
-      ignorePayload: true,
-    }),
+    onCloseRequested: createEventChannel(IPC_CHANNELS.WINDOW_CLOSE_REQUESTED),
     closeReady: (_payload, options) =>
       invokeTraced(IPC_CHANNELS.WINDOW_CLOSE_READY, undefined, options),
     closeRespond: (choice: CloseBehaviorChoice, options) =>
@@ -106,7 +104,7 @@ export const apiBridge: ElectronApi = {
     closeWindow: (_payload, options) =>
       invokeTraced(IPC_CHANNELS.UPDATER_CLOSE_WINDOW, undefined, options),
     onStateChanged: createStickyChannel<UpdaterSnapshot>(IPC_CHANNELS.UPDATER_EVENT_STATE),
-    onProgressChanged: createTransientChannel<UpdaterProgress>(IPC_CHANNELS.UPDATER_EVENT_PROGRESS),
+    onProgressChanged: createEventChannel<UpdaterProgress>(IPC_CHANNELS.UPDATER_EVENT_PROGRESS),
   },
   // 遵循 specs-electron-fullstack / renderer/ipc-consumption.md 安全规范
   getPathForFile: (file: File) => webUtils.getPathForFile(file),

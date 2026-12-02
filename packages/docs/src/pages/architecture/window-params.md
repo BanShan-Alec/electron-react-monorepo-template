@@ -73,7 +73,7 @@ contextBridge.exposeInMainWorld('__APP_ENV__', Object.freeze(runtimeEnv ?? {}));
 
 针对更新状态快照等存在“主进程先推、React 后挂”竞争的通道，Preload 通过 `createStickyChannel` 常驻缓存最新快照；新监听器注册时若已有缓存，则通过 `queueMicrotask` 异步重放，并配合 `latestData === cached` 引用守卫防止重放旧值覆盖实时推送：
 
-→ 源码：[packages/preload/src/sticky.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/src/sticky.ts)
+→ 源码：[packages/preload/src/push-channels.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/src/push-channels.ts)
 
 ```ts
 // 节选：粘性事件通道（省略 try/catch 容错包装，完整实现见源码）
@@ -114,7 +114,7 @@ export function createStickyChannel<T>(channel: string): StickyEventSubscriber<T
 
 - **严禁为了传参放开沙箱隔离**：必须保持 `contextIsolation: true` 与 `sandbox: true`，所有传参均通过 URL、命令行前缀参数或 `contextBridge` 包装通道流转。
 - **`additionalArguments` 必须使用唯一前缀与容错**：Chromium 原生自带大量命令行参数，自定义参数必须使用 `@app/shared` 约定的 `APP_ENV_ARG_PREFIX`，并在 Preload 解包时用 `try/catch` 兜底，防止异常参数导致桥接脚本整体崩溃。
-- **粘性通道（Sticky）与瞬态通道（Transient）严禁混用**：在 `@app/shared/types/api.ts` 中以品牌类型编译期互斥——会造成挂载迟到 UI 状态错乱的快照型推送使用 `createStickyChannel`（`StickyEventSubscriber<T>`）；一次性脉冲通知使用 `createTransientChannel`（`TransientEventSubscriber<T>`）；渲染层统一经 `subscribeIpc` 订阅并在 cleanup 注销（详见 [React 组件编写规范（Code-partition + Hooks）](/architecture/react-conventions)）。
+- **粘性通道（Sticky）与普通事件通道（Event）严禁混用**：在 `@app/shared/types/api.ts` 中以品牌类型编译期互斥——会造成挂载迟到 UI 状态错乱的快照型推送使用 `createStickyChannel`（`StickyEventSubscriber<T>`）；一次性脉冲通知使用 `createEventChannel`（`EventChannelSubscriber<T>`）；渲染层统一经 `subscribeIpc` 订阅并在 cleanup 注销（详见 [React 组件编写规范（Code-partition + Hooks）](/architecture/react-conventions)）。
 
 ## 延伸阅读
 

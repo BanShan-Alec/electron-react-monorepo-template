@@ -69,7 +69,7 @@ export interface ElectronApi {
 
 ### Step 2：安全桥接层（`@app/preload`）
 
-在 [packages/preload/src/index.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/src/index.ts) 的 `apiBridge` 中挂载对应方法，统一经 `invokeTraced(IPC_CHANNELS.<KEY>, input, options)` 转发（第 0 位固定为业务载荷，无参传 `undefined`；第 1 位固定为可选 `IpcCallOptions`）。若需主进程主动推送，必须以品牌类型显式区分为粘性通道（`createStickyChannel`）或瞬态通道（`createTransientChannel`）。
+在 [packages/preload/src/index.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/src/index.ts) 的 `apiBridge` 中挂载对应方法，统一经 `invokeTraced(IPC_CHANNELS.<KEY>, input, options)` 转发（第 0 位固定为业务载荷，无参传 `undefined`；第 1 位固定为可选 `IpcCallOptions`）。若需主进程主动推送，必须以品牌类型显式区分为粘性通道（`createStickyChannel`）或普通事件通道（`createEventChannel`）。
 
 - **完成判据**：`apiBridge` 类型与 `ElectronApi` 100% 对齐，执行 `pnpm typecheck` 与 `pnpm --filter @app/preload run build` 无报错。
 

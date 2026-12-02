@@ -1,8 +1,8 @@
 import { APP_ENV } from '@app/shared/constants/env';
 import type {
   ElectronApi,
+  EventChannelSubscriber,
   StickyEventSubscriber,
-  TransientEventSubscriber,
   Unsubscribe,
 } from '@app/shared/types/api';
 import type { Result } from '@app/shared/types/result';
@@ -54,14 +54,14 @@ export type IpcApiData<P extends IpcApiPath> =
   IpcApiService<P> extends (...args: never[]) => Promise<Result<infer TData>> ? TData : never;
 
 /**
- * 提取 ElectronApi 中所有粘性/瞬态事件订阅通道的两级点分路径
+ * 提取 ElectronApi 中所有粘性/事件推送通道的两级点分路径
  */
 export type IpcEventPath = {
   [K in keyof ElectronApi & string]: {
     [M in keyof ElectronApi[K] & string]: ElectronApi[K][M] extends
       | StickyEventSubscriber<unknown>
-      | TransientEventSubscriber<unknown>
-      | TransientEventSubscriber<void>
+      | EventChannelSubscriber<unknown>
+      | EventChannelSubscriber<void>
       ? `${K}.${M}`
       : never;
   }[keyof ElectronApi[K] & string];
@@ -204,7 +204,7 @@ export async function callIpc<P extends IpcApiPath>(
 }
 
 /**
- * 统一的 IPC 推送事件订阅原语：根据点分路径寻址 window.api 的粘性/瞬态通道，返回取消函数。
+ * 统一的 IPC 推送事件订阅原语：根据点分路径寻址 window.api 的粘性/事件通道，返回取消函数。
  * 业务与壳层代码禁止直接手写 `window.api.*.on*`，统一经由本函数收口。
  */
 export function subscribeIpc<P extends IpcEventPath>(
