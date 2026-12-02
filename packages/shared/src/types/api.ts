@@ -18,7 +18,7 @@ import type { UsbDeviceItem } from './usb';
 export type Unsubscribe = () => void;
 
 declare const STICKY_EVENT_BRAND: unique symbol;
-declare const TRANSIENT_EVENT_BRAND: unique symbol;
+declare const EVENT_CHANNEL_BRAND: unique symbol;
 
 /**
  * 粘性状态推送通道：常驻监听 + 微任务缓存重放，挂载即得最新状态（须由 preload createStickyChannel 创建）。
@@ -28,12 +28,13 @@ export type StickyEventSubscriber<T> = ((cb: (data: T) => void) => Unsubscribe) 
 };
 
 /**
- * 瞬态通知推送通道：错过即错过，订阅必须成对释放（须由 preload createTransientChannel 创建）。
+ * 普通事件推送通道：标准发布订阅，错过即错过，订阅必须成对释放（须由 preload createEventChannel 创建）。
+ * T 为 void 时表示无载荷通知（主进程 send 不传 payload），回调零参。
  */
-export type TransientEventSubscriber<T = void> = ([T] extends [void]
+export type EventChannelSubscriber<T = void> = ([T] extends [void]
   ? (cb: () => void) => Unsubscribe
   : (cb: (data: T) => void) => Unsubscribe) & {
-  readonly [TRANSIENT_EVENT_BRAND]: 'transient';
+  readonly [EVENT_CHANNEL_BRAND]: 'event';
 };
 
 /**
@@ -65,7 +66,7 @@ export interface ElectronApi {
     ) => Promise<Result<CalculateResult>>;
   };
   window: {
-    onCloseRequested: TransientEventSubscriber;
+    onCloseRequested: EventChannelSubscriber;
     closeReady: (
       _payload?: void,
       options?: IpcCallOptions,
@@ -131,7 +132,7 @@ export interface ElectronApi {
       options?: IpcCallOptions,
     ) => Promise<Result<{ success: boolean }>>;
     onStateChanged: StickyEventSubscriber<UpdaterSnapshot>;
-    onProgressChanged: TransientEventSubscriber<UpdaterProgress>;
+    onProgressChanged: EventChannelSubscriber<UpdaterProgress>;
   };
   // 遵循 specs-electron-fullstack / renderer/ipc-consumption.md 安全规范
   getPathForFile: (file: File) => string;
