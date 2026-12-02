@@ -26,8 +26,9 @@ function assertAllowedExternalUrl(
   }
 
   if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+    // 错误消息只带 protocol：完整 URL 可能含查询参数中的敏感信息，且会随错误上抛进用户可见的提示与日志
     throw new AppError(
-      `Invalid URL protocol (${parsedUrl.protocol}). Only http: and https: are allowed: ${urlString}`,
+      `Invalid URL protocol (${parsedUrl.protocol}). Only http: and https: are allowed.`,
       ErrorCode.INVALID_PROTOCOL,
     );
   }
