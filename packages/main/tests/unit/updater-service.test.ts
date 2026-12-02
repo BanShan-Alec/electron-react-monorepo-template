@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events';
 import { AppError } from '@app/main/errors/AppError';
 import { UpdaterService, type UpdaterServiceDeps } from '@app/main/services/updater.service';
 import { ErrorCode } from '@app/shared/constants/error-codes';
+import { encodeEmbeddedChangelog } from '@app/shared/utils/changelog-codec';
 import { net } from 'electron';
 import type { AppUpdater } from 'electron-updater';
 import { describe, expect, it, vi } from 'vitest';
@@ -505,7 +506,9 @@ ${items}
 
   it('release notes 中的实体化标签不会以尖括号形态存活', async () => {
     const updater = createMockUpdater();
-    const service = createService(updater, { fetchChangelog: vi.fn().mockResolvedValue(null) });
+    const service = createService(updater, {
+      fetchChangelog: vi.fn().mockResolvedValue(null),
+    });
 
     emitAvailable(
       updater,
@@ -571,7 +574,9 @@ ${items}
 
   it('常用字符实体与数字实体被解码，且不二次展开', async () => {
     const updater = createMockUpdater();
-    const service = createService(updater, { fetchChangelog: vi.fn().mockResolvedValue(null) });
+    const service = createService(updater, {
+      fetchChangelog: vi.fn().mockResolvedValue(null),
+    });
 
     emitAvailable(
       updater,
@@ -683,7 +688,10 @@ ${items}
 
   it('默认实现：net.fetch 404 时回落 release notes', async () => {
     const netFetch = vi.mocked(net.fetch);
-    netFetch.mockResolvedValue({ ok: false, status: 404 } as unknown as Response);
+    netFetch.mockResolvedValue({
+      ok: false,
+      status: 404,
+    } as unknown as Response);
 
     const updater = createMockUpdater();
     const service = createService(updater);
@@ -710,5 +718,61 @@ ${items}
 
     expect(service.getSnapshot().state).toBe('available');
     expect(service.getSnapshot().changelog?.sections.length).toBeGreaterThan(0);
+  });
+});
+
+describe('内嵌 changelog 优先路径：release 正文 HTML 注释直达', () => {
+  it('正文含内嵌注释时直接消费，不再抓取 CHANGELOG.md，版本以事件为准', async () => {
+    const embedded = encodeEmbeddedChangelog({
+      ...MOCK_CHANGELOG,
+      version: '1.15.0',
+      sections: [{ title: '🚀 新增特性', tier: 'primary', items: ['内嵌条目'] }],
+    });
+    const fetchChangelog = vi.fn().mockResolvedValue(changelogSample());
+    const updater = createMockUpdater();
+    const service = createService(updater, { fetchChangelog });
+
+    emitAvailable(updater, '1.15.0', `📖 导航行\n${embedded}\n## What's Changed`);
+    await vi.waitFor(() => expect(service.getSnapshot().changelog).toBeTruthy());
+
+    expect(fetchChangelog).not.toHaveBeenCalled();
+    expect(service.getSnapshot().changelog?.sections[0].items).toEqual(['内嵌条目']);
+    // 版本字段以 update-available 事件为准，不信任正文载荷
+    expect(service.getSnapshot().changelog?.version).toBe('1.15.0');
+  });
+
+  it('数组形态 releaseNotes（旧版 electron-updater）也能提取内嵌注释', async () => {
+    const embedded = encodeEmbeddedChangelog({
+      ...MOCK_CHANGELOG,
+      version: '1.15.0',
+      sections: [{ title: '🚀 新增特性', tier: 'primary', items: ['数组载荷条目'] }],
+    });
+    const fetchChangelog = vi.fn().mockResolvedValue(null);
+    const updater = createMockUpdater();
+    const service = createService(updater, { fetchChangelog });
+
+    (updater as unknown as EventEmitter).emit('update-available', {
+      version: '1.15.0',
+      releaseDate: '2026-12-01',
+      releaseNotes: [{ note: `📖 导航行\n${embedded}` }],
+    });
+    await vi.waitFor(() => expect(service.getSnapshot().changelog).toBeTruthy());
+
+    expect(fetchChangelog).not.toHaveBeenCalled();
+    expect(service.getSnapshot().changelog?.sections[0].items).toEqual(['数组载荷条目']);
+  });
+
+  it('内嵌注释载荷损坏时回落既有抓取链', async () => {
+    const fetchChangelog = vi.fn().mockResolvedValue(changelogSample());
+    const updater = createMockUpdater();
+    const service = createService(updater, { fetchChangelog });
+
+    emitAvailable(updater, '1.15.0', '<!--app-changelog:!!!损坏载荷!!!-->');
+    await vi.waitFor(() => expect(service.getSnapshot().changelog).toBeTruthy());
+
+    expect(fetchChangelog).toHaveBeenCalled();
+    expect(service.getSnapshot().changelog?.sections[0].items).toContain(
+      '**settings:** 支持开机自启 ([#104](https://example.com/pull/104))',
+    );
   });
 });
