@@ -133,8 +133,11 @@ const _ChangelogCard = (props: ChangelogCardProps) => {
             <p className="text-foreground-secondary italic">{t`正在获取更新日志…`}</p>
           ) : hasContent ? (
             <div className="space-y-3">
-              {primarySections.map((section) => (
-                <ChangelogSectionList key={`${section.tier}-${section.title}`} section={section} />
+              {primarySections.map((section, index) => (
+                <ChangelogSectionList
+                  key={`${section.tier}-${section.title}-${index}`}
+                  section={section}
+                />
               ))}
 
               {/* 文档/重构/CI 等工程噪音折叠成一行，避免把开发日志排在用户关心的变更前面 */}
@@ -151,9 +154,9 @@ const _ChangelogCard = (props: ChangelogCardProps) => {
                   {/* 次分类靠已有的 secondary 文字色降级，不用 opacity 给文字造灰（§2） */}
                   {secondaryExpanded && (
                     <div className="space-y-3">
-                      {secondarySections.map((section) => (
+                      {secondarySections.map((section, index) => (
                         <ChangelogSectionList
-                          key={`${section.tier}-${section.title}`}
+                          key={`${section.tier}-${section.title}-${index}`}
                           section={section}
                         />
                       ))}
