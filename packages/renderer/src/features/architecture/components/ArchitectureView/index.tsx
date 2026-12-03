@@ -1,193 +1,204 @@
-import {
-  BulbOutlined,
-  CheckCircleOutlined,
-  CloseCircleOutlined,
-  CopyOutlined,
-} from '@ant-design/icons';
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
-import { Button, Tooltip } from 'antd';
-import { memo } from 'react';
-import { AppCard } from '@/components/ui/AppCard';
-import { CardTitle } from '@/components/ui/CardTitle';
 import { CodeHighlight } from '@/components/ui/CodeHighlight';
-import { StatusTag } from '@/components/ui/StatusTag';
-import type { SupportedLocale } from '@/locales/i18n';
+import type { TraceDemoViewModel } from '../../hooks/useArchitecture';
+import { TraceDemoPanel } from '../TraceDemoPanel';
 
 // 私有常量
-const STEP_CARD_CLASS =
-  'flex items-start gap-3 p-3.5 bg-background-sunken rounded-lg border border-border';
-const CODE_BLOCK_CLASS =
-  'text-xs font-mono text-foreground-secondary bg-background/80 p-3 rounded-lg overflow-x-auto stable-scrollbar leading-relaxed flex-1 select-text';
+// 结构：页面级 hero → 三段章节（每段自带竖轴）。站点是叙述章节，不是卡片（见 DESIGN.md §5「文档式长页」）。
+// 间距三档：hero→首章 40 / 章节间 56 / 站间 24 / 站内 10。
+const PAGE_CLASS = 'max-w-5xl mx-auto w-full flex flex-col gap-10';
+const KICKER_CLASS = 'text-xs font-mono text-foreground-secondary';
+// hero 取文档站 index.mdx 的字级：clamp 大标题 + 紧字距 + 1.08 行高
+const HEADLINE_CLASS =
+  'text-[clamp(1.5rem,3vw,2.25rem)] font-semibold text-foreground leading-[1.08] tracking-[-0.02em]';
+const LEAD_CLASS = 'text-base text-foreground-secondary leading-[1.7] max-w-prose';
+const SECTIONS_CLASS = 'flex flex-col gap-14';
+const SECTION_CLASS = 'flex flex-col gap-5';
+const SECTION_HEAD_CLASS = 'flex items-center gap-3';
+const SECTION_LABEL_CLASS = 'text-xs font-mono text-foreground-secondary shrink-0';
+const SECTION_RULE_CLASS = 'flex-1 border-t border-border/60';
+const RAIL_CLASS = 'relative flex flex-col gap-6';
+const RAIL_LINE_CLASS = 'absolute left-0 top-2 bottom-2 w-px bg-border/60';
+const STATION_CLASS = 'relative flex gap-4';
+// 序号与站点标题共用 leading-5，保证 12px 数字与 14px 标题同基线
+const STEP_NUMERAL_CLASS =
+  'w-9 shrink-0 pl-4 text-xs font-mono tabular-nums text-foreground-secondary leading-5';
+const STATION_BODY_CLASS = 'flex flex-col gap-2.5 min-w-0 flex-1';
+const STATION_HEAD_CLASS = 'flex flex-wrap items-baseline gap-x-3 gap-y-1 leading-5';
+const STATION_TITLE_CLASS = 'text-sm font-medium text-foreground';
+const STATION_ROLE_CLASS = 'text-xs text-foreground-secondary';
+const CODE_WELL_CLASS =
+  'text-xs font-mono text-foreground-secondary bg-background-elevated border border-border/60 rounded-lg p-3 overflow-x-auto stable-scrollbar leading-relaxed select-text';
+const NOTE_CLASS = 'text-xs text-foreground-secondary leading-relaxed max-w-prose';
 
-const LEGACY_CODE_ZH = `// 1. 渲染端强行引用主进程类型 (打破物理隔离)
-import type { AppRouter } from '@app/main/router';
+/**
+ * 站点代码节选是仓库真实源码的逐字引用，不随语种翻译：
+ * 一旦译文与源码脱节，教学示例就变成了谎言。语种只影响标题、角色与收益说明。
+ */
+const CODE_RENDERER = `// packages/renderer/src/features/ping/hooks/usePing.ts
+const data = await callIpc('system.ping');`;
 
-// 2. 纯数字状态码或裸抛异常 (易造成前端崩溃)
-throw new TRPCError({ code: 'BAD_REQUEST' });
+const CODE_PRELOAD = `// packages/preload/src/telemetry/ipc-tracer.ts
+const traceparent = serializeTraceParent({ traceId, spanId, traceFlags: '01' });
+const payload = { __trace_carrier: { traceparent }, callOptions, data };
+return ipcRenderer.invoke(channel, payload);`;
 
-// 3. 缺乏标准 Result 包装
-// 前端无法统一判定 res.success 与语义化 code`;
+const CODE_CONTROLLER = `// packages/main/src/controllers/system.controller.ts
+handleTraced(IPC_CHANNELS.SYSTEM_PING, () => {
+  const data = systemService.getPing();
+  return { ...data, mainDurationMs, eventLoopLagMs };
+});`;
 
-const LEGACY_CODE_EN = `// 1. Renderer directly imports main process types (breaks physical isolation)
-import type { AppRouter } from '@app/main/router';
-
-// 2. Raw numeric status code or bare thrown exception (prone to UI crashes)
-throw new TRPCError({ code: 'BAD_REQUEST' });
-
-// 3. Lack of standard Result envelope
-// Frontend cannot uniformly evaluate res.success and semantic error code`;
-
-const STANDARD_CODE_ZH = `// 1. Controller 执行 Zod 防御校验并封装 Result
-const res = await systemService.getSystemInfo();
-return { success: true, data: res };
-
-// 2. 语义化字符串错误码 (如 DIVIDE_BY_ZERO)
-// 3. 渲染端通过 window.api 纯净消费
-const res = await window.api.system.getSystemInfo();
-if (res.success) {
-  console.log(res.data.cpuModel);
+const CODE_SERVICE = `// packages/main/src/services/system.service.ts
+getPing(): PingResult {
+  return {
+    message: 'pong',
+    timestamp: Date.now(),
+    serverTime: new Date().toLocaleTimeString(),
+  };
 }`;
 
-const STANDARD_CODE_EN = `// 1. Controller executes Zod defensive validation and encapsulates Result
-const res = await systemService.getSystemInfo();
-return { success: true, data: res };
-
-// 2. Semantic string error codes (e.g. DIVIDE_BY_ZERO)
-// 3. Pure consumption in Renderer via window.api
-const res = await window.api.system.getSystemInfo();
-if (res.success) {
-  console.log(res.data.cpuModel);
-}`;
-
-// 代码示例是「教学内容」而非界面文案：按语种穷尽映射，新增语种必须同时补一份
-const CODE_SAMPLES: Record<SupportedLocale, { legacy: string; standard: string }> = {
-  'zh-CN': { legacy: LEGACY_CODE_ZH, standard: STANDARD_CODE_ZH },
-  'en-US': { legacy: LEGACY_CODE_EN, standard: STANDARD_CODE_EN },
-};
+const CODE_RESULT = `// packages/shared/src/types/result.ts
+export type Result<T> =
+  | { success: true; data: T; traceId?: string }
+  | { success: false; error: string; code?: string; traceId?: string };`;
 
 // 可抽离的逻辑处理函数/组件
-function StepItem({
-  step,
-  title,
-  description,
-}: {
+interface Station {
   step: number;
   title: string;
-  description: string;
-}) {
+  role: string;
+  note: string;
+  code: string;
+}
+
+/** 站点：等宽序号 + 标题行 + 代码井 + 收益说明，五站共用同一套排版 */
+function renderStation(station: Station) {
   return (
-    <div className={STEP_CARD_CLASS}>
-      <div className="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-semibold text-xs shrink-0">
-        {step}
-      </div>
-      <div>
-        <span className="font-semibold text-xs text-foreground block">{title}</span>
-        <p className="text-xs text-foreground-secondary mt-1 leading-relaxed">{description}</p>
+    <div key={station.step} className={STATION_CLASS}>
+      <span aria-hidden="true" className={STEP_NUMERAL_CLASS}>{`0${station.step}`}</span>
+      <div className={STATION_BODY_CLASS}>
+        <div className={STATION_HEAD_CLASS}>
+          <span className={STATION_TITLE_CLASS}>{station.title}</span>
+          <span className={STATION_ROLE_CLASS}>{station.role}</span>
+        </div>
+        <CodeHighlight code={station.code} className={CODE_WELL_CLASS} />
+        <p className={NOTE_CLASS}>{station.note}</p>
       </div>
     </div>
   );
 }
 
-const _ArchitectureView = (props: ArchitectureViewProps) => {
-  const { i18n } = useLingui();
-  const { onCopyCode } = props;
-  const samples = CODE_SAMPLES[i18n.locale as SupportedLocale] ?? CODE_SAMPLES['zh-CN'];
-  const legacyCode = samples.legacy;
-  const standardCode = samples.standard;
+/** 第 6 站：不用读，跑一遍——真实 IPC 的现场回执 */
+function renderDemoStation(props: ArchitectureViewProps) {
+  return (
+    <div className={STATION_CLASS}>
+      <span aria-hidden="true" className={STEP_NUMERAL_CLASS}>
+        06
+      </span>
+      <div className={STATION_BODY_CLASS}>
+        <div className={STATION_HEAD_CLASS}>
+          <span className={STATION_TITLE_CLASS}>{t`自己跑一遍`}</span>
+          <span className={STATION_ROLE_CLASS}>{t`真实 IPC · 不是截图或 mock`}</span>
+        </div>
+        <TraceDemoPanel demo={props.traceDemo} onCopyText={props.onCopyText} />
+      </div>
+    </div>
+  );
+}
+
+// 不做 memo：父开就是它自己（状态就在同一个 hook 里），memo 只能拿到恒新的 props，是假优化。
+// 列表项已经由 CodeHighlight（memo + 静态 code）拦住重渲染。
+export function ArchitectureView(props: ArchitectureViewProps) {
+  // 变量声明、解构
+  useLingui();
+  // props 直接透传给站点渲染函数（traceDemo / onCopyText 只在第 6 站用到）
+  // 组件状态（无本地状态：演示态由 hook 的 ViewModel 持有）
+
+  // 网络IO（演示调用的触发在 TraceDemoPanel 内，状态落在 hook）
+
+  // 数据转换 / 派生
+  // 站点文案依赖当前语种，必须在渲染期构建（模块级求值会冻住第一次的语言）
+  const stations: Station[] = [
+    {
+      step: 1,
+      title: t`Renderer — callIpc 发起`,
+      role: t`渲染层 · 不可信边界`,
+      note: t`通道名拼错、返回体字段改名，tsc 当场报错——契约漂移进不了运行时`,
+      code: CODE_RENDERER,
+    },
+    {
+      step: 2,
+      title: t`Preload — invokeTraced 注入追踪`,
+      role: t`隔离桥 · sandbox 边界`,
+      note: t`contextBridge 白名单桥 + W3C traceparent 无感注入，业务代码一行都不用改`,
+      code: CODE_PRELOAD,
+    },
+    {
+      step: 3,
+      title: t`Main Controller — handleTraced 收敛`,
+      role: t`主进程 · 信任边界入口`,
+      note: t`Zod 在入口拦脏数据，异常统一收敛成 Result——Service 永远拿不到非法入参`,
+      code: CODE_CONTROLLER,
+    },
+    {
+      step: 4,
+      title: t`Main Service — 纯函数业务`,
+      role: t`主进程 · 业务内核`,
+      note: t`不感知 IPC 与窗口的纯 TypeScript 单例，纯 Node 环境毫秒级单测`,
+      code: CODE_SERVICE,
+    },
+    {
+      step: 5,
+      title: t`Result 回到渲染端 — traceId 随手带走`,
+      role: t`契约信封 · 可观测性`,
+      note: t`失败带 code、成功带 traceId：同一个信封贯穿四层，排障时一条链查到底`,
+      code: CODE_RESULT,
+    },
+  ];
+  // 段落是「在哪里发生」，合起来读成一个往返：渲染进程 → 主进程 → 回到渲染进程
+  const sections = [
+    { label: t`渲染进程`, zone: 'renderer', items: stations.slice(0, 2) },
+    { label: t`主进程`, zone: 'main', items: stations.slice(2, 4) },
+    { label: t`回到渲染进程`, zone: 'renderer-return', items: stations.slice(4) },
+  ];
 
   // 组件渲染
   return (
-    <div className="flex flex-col gap-6 max-w-5xl mx-auto w-full">
-      {/* Flow Diagram Card */}
-      <AppCard
-        title={
-          <CardTitle
-            icon={<BulbOutlined />}
-            title={t`Fullstack 经典分层通信架构全流程`}
-            subtitle={t`遵循 specs-electron-fullstack 规范：Controller -> Service -> Result 契约`}
-          />
-        }
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-1">
-          <StepItem
-            step={1}
-            title={t`@app/shared 共享契约单一事实源`}
-            description={t`使用 Zod Schema 定义入参校验规则，派生跨端统一 TypeScript 类型与标准 Result<T> 响应契约。`}
-          />
-          <StepItem
-            step={2}
-            title={t`Main 进程 Controller -> Service 分层`}
-            description={t`Controller 执行 Zod 防御性参数校验与顶层异常包装，Service 专注核心业务逻辑，杜绝 Procedure 称谓混淆。`}
-          />
-          <StepItem
-            step={3}
-            title={t`Preload 精准白名单桥接`}
-            description={t`使用 contextBridge.exposeInMainWorld('api', apiBridge) 暴露受限安全 API 与 webUtils，杜绝渲染端渗透。`}
-          />
-          <StepItem
-            step={4}
-            title={t`Renderer 进程纯净消费`}
-            description={t`统一通过 window.api 消费 Result 契约，享受完备 IDE 智能提示，与主进程实现 100% 物理代码隔离。`}
-          />
-        </div>
-      </AppCard>
+    <div className={PAGE_CLASS}>
+      <header className="flex flex-col gap-3">
+        <span className={KICKER_CLASS}>{t`真实链路 · system:ping`}</span>
+        <h1 className={HEADLINE_CLASS}>{t`一次跨进程调用的完整旅程`}</h1>
+        <p className={LEAD_CLASS}>
+          {t`下面五段代码取自本仓库当前源码：契约在编译期防漂移，Zod 在边界拦脏数据，traceparent 从渲染端一路带到主进程。最后一站可以现场跑一次：traceId 在发起前就上屏，返回后给出解包后的 data 与往返耗时。`}
+        </p>
+      </header>
 
-      {/* Code Comparison Card */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Legacy / Coupled */}
-        <div className="app-card rounded-lg p-4 border border-danger/30 flex flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-y-1 pb-2 mb-3 border-b border-danger/20">
-            <span className="text-xs font-semibold text-foreground flex items-center">
-              <CloseCircleOutlined className="text-danger mr-1.5" />
-              {t`传统散装 / 进程穿透方式`}
-            </span>
-            <div className="flex items-center gap-2">
-              <StatusTag tone="danger">{t`代码耦合 & 契约混乱`}</StatusTag>
-              <Tooltip title={t`复制代码`}>
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<CopyOutlined />}
-                  aria-label={t`复制代码`}
-                  onClick={() => void onCopyCode(legacyCode)}
-                />
-              </Tooltip>
+      <div className={SECTIONS_CLASS}>
+        {sections.map((section, index) => (
+          // key 用稳定 zone 而非译文：切语种时 label 会变，拿它当 key 会把整章（含末站状态）卸载重建
+          <section key={section.zone} className={SECTION_CLASS}>
+            <div className={SECTION_HEAD_CLASS}>
+              <span className={SECTION_LABEL_CLASS}>{section.label}</span>
+              {/* 发丝分隔线把章节间距「撑满」：它比空白更明确地宣告新的一章 */}
+              <span aria-hidden="true" className={SECTION_RULE_CLASS} />
             </div>
-          </div>
-          <CodeHighlight code={legacyCode} className={CODE_BLOCK_CLASS} />
-        </div>
-
-        {/* Fullstack Standard */}
-        <div className="app-card rounded-lg p-4 border border-success/30 flex flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-y-1 pb-2 mb-3 border-b border-success/20">
-            <span className="text-xs font-semibold text-foreground flex items-center">
-              <CheckCircleOutlined className="text-success mr-1.5" />
-              {t`Fullstack 规范分层方式`}
-            </span>
-            <div className="flex items-center gap-2">
-              <StatusTag tone="success">{t`物理隔离 & Result 契约`}</StatusTag>
-              <Tooltip title={t`复制代码`}>
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<CopyOutlined />}
-                  aria-label={t`复制代码`}
-                  onClick={() => void onCopyCode(standardCode)}
-                />
-              </Tooltip>
+            <div className={RAIL_CLASS}>
+              {/* 竖轴只活在章节内部：跨章节的 56px 空白里没有线 = 换章 */}
+              <span aria-hidden="true" className={RAIL_LINE_CLASS} />
+              {section.items.map((station) => renderStation(station))}
+              {index === sections.length - 1 && renderDemoStation(props)}
             </div>
-          </div>
-          <CodeHighlight code={standardCode} className={CODE_BLOCK_CLASS} />
-        </div>
+          </section>
+        ))}
       </div>
     </div>
   );
-};
-
-// props 类型定义
-interface ArchitectureViewProps {
-  onCopyCode: (code: string) => Promise<void>;
 }
 
-export const ArchitectureView = memo(_ArchitectureView);
+// props 类型定义
+export interface ArchitectureViewProps {
+  traceDemo: TraceDemoViewModel;
+  onCopyText: (text: string) => Promise<void>;
+}

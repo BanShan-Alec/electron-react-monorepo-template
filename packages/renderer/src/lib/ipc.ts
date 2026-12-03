@@ -229,8 +229,9 @@ async function invokeIpc<P extends IpcApiPath>(
     reportTraceIdDrift(path, expectedTraceId, res.traceId);
     return res;
   } catch (error) {
-    // preload 侧抛错（traceId 非法、channel 未注册、主进程不可用）落一条失败日志，再把原始错误抛给调用方
-    logIpc(path, false, elapsed(), error);
+    // preload 侧抛错（traceId 非法、channel 未注册、主进程不可用）落一条失败日志，再把原始错误抛给调用方。
+    // traceId 带上调用点预生成的那个：页面上的号此时已经能搜到这条失败，不必等主进程回传。
+    logIpc(path, false, elapsed(), error, options.traceId);
     throw error;
   }
 }

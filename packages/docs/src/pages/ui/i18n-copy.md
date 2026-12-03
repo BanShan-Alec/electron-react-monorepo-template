@@ -60,7 +60,7 @@ review 时的目标值，不进机器门禁（`.po` 没有槽位元数据，自�
 | 轮转              | rotation       |
 | 定位              | show in folder |
 | 看板              | dashboard      |
-| 架构全貌          | architecture   |
+| 调用链路          | call chain     |
 | 偏好设置          | preferences    |
 
 ## 5. Before / After

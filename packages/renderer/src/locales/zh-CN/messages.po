@@ -19,10 +19,6 @@ msgstr "{manufacturerName} 设备"
 msgid "{uptimeMinutes, plural, one {# 分钟} other {# 分钟}} ({uptimeSeconds, plural, one {# 秒} other {# 秒}})"
 msgstr "{uptimeMinutes, plural, one {# 分钟} other {# 分钟}} ({uptimeSeconds, plural, one {# 秒} other {# 秒}})"
 
-#: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "@app/shared 共享契约单一事实源"
-msgstr "@app/shared 共享契约单一事实源"
-
 #: src/features/logging/hooks/useLogging.ts
 msgid "✅ 已发送 {levelUpper} 日志到 renderer-home.log"
 msgstr "✅ 已发送 {levelUpper} 日志到 renderer-home.log"
@@ -40,8 +36,8 @@ msgid "Chromium 版本"
 msgstr "Chromium 版本"
 
 #: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "Controller 执行 Zod 防御性参数校验与顶层异常包装，Service 专注核心业务逻辑，杜绝 Procedure 称谓混淆。"
-msgstr "Controller 执行 Zod 防御性参数校验与顶层异常包装，Service 专注核心业务逻辑，杜绝 Procedure 称谓混淆。"
+msgid "contextBridge 白名单桥 + W3C traceparent 无感注入，业务代码一行都不用改"
+msgstr "contextBridge 白名单桥 + W3C traceparent 无感注入，业务代码一行都不用改"
 
 #: src/features/system-info/components/SystemInfoCard/index.tsx
 msgid "CPU 核心 / 架构"
@@ -54,14 +50,6 @@ msgstr "Electron & Node.js 原生底层探针"
 #: src/features/system-info/components/SystemInfoCard/index.tsx
 msgid "Electron 版本"
 msgstr "Electron 版本"
-
-#: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "Fullstack 经典分层通信架构全流程"
-msgstr "Fullstack 经典分层通信架构全流程"
-
-#: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "Fullstack 规范分层方式"
-msgstr "Fullstack 规范分层方式"
 
 #: src/features/ping/components/PingCard/index.tsx
 msgid "IPC 传输"
@@ -81,8 +69,12 @@ msgid "IPC 通信往返延迟"
 msgstr "IPC 通信往返延迟"
 
 #: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "Main 进程 Controller -> Service 分层"
-msgstr "Main 进程 Controller -> Service 分层"
+msgid "Main Controller — handleTraced 收敛"
+msgstr "Main Controller — handleTraced 收敛"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "Main Service — 纯函数业务"
+msgstr "Main Service — 纯函数业务"
 
 #: src/features/system-info/components/SystemInfoCard/index.tsx
 msgid "Node.js 版本"
@@ -93,12 +85,24 @@ msgid "Ping 失败: {detail}"
 msgstr "Ping 失败: {detail}"
 
 #: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "Preload 精准白名单桥接"
-msgstr "Preload 精准白名单桥接"
+msgid "Preload — invokeTraced 注入追踪"
+msgstr "Preload — invokeTraced 注入追踪"
 
 #: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "Renderer 进程纯净消费"
-msgstr "Renderer 进程纯净消费"
+msgid "Renderer — callIpc 发起"
+msgstr "Renderer — callIpc 发起"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "Result 回到渲染端 — traceId 随手带走"
+msgstr "Result 回到渲染端 — traceId 随手带走"
+
+#: src/features/architecture/components/TraceDemoPanel/index.tsx
+msgid "traceId"
+msgstr "traceId"
+
+#: src/features/architecture/hooks/useArchitecture.ts
+msgid "traceId 已复制"
+msgstr "traceId 已复制"
 
 #: src/features/usb/components/UsbCard/index.tsx
 msgid "USB 硬件设备监控"
@@ -116,9 +120,17 @@ msgstr "V8 引擎版本"
 msgid "Zod 严格模式入参校验与语义化错误码 Result 契约"
 msgstr "Zod 严格模式入参校验与语义化错误码 Result 契约"
 
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "Zod 在入口拦脏数据，异常统一收敛成 Result——Service 永远拿不到非法入参"
+msgstr "Zod 在入口拦脏数据，异常统一收敛成 Result——Service 永远拿不到非法入参"
+
 #: src/features/calculator/components/CalculatorCard/index.tsx
 msgid "Zod 校验"
 msgstr "Zod 校验"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "一次跨进程调用的完整旅程"
+msgstr "一次跨进程调用的完整旅程"
 
 #: src/features/updater/components/HeaderActions/index.tsx
 msgid "下载不会被取消，重新打开本窗口即可查看进度。"
@@ -136,13 +148,30 @@ msgstr "下载更新"
 msgid "下载进度"
 msgstr "下载进度"
 
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "下面五段代码取自本仓库当前源码：契约在编译期防漂移，Zod 在边界拦脏数据，traceparent 从渲染端一路带到主进程。最后一站可以现场跑一次：traceId 在发起前就上屏，返回后给出解包后的 data 与往返耗时。"
+msgstr "下面五段代码取自本仓库当前源码：契约在编译期防漂移，Zod 在边界拦脏数据，traceparent 从渲染端一路带到主进程。最后一站可以现场跑一次：traceId 在发起前就上屏，返回后给出解包后的 data 与往返耗时。"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "不感知 IPC 与窗口的纯 TypeScript 单例，纯 Node 环境毫秒级单测"
+msgstr "不感知 IPC 与窗口的纯 TypeScript 单例，纯 Node 环境毫秒级单测"
+
 #: src/features/devtools/components/DevToolsCard/index.tsx
 msgid "严格协议白名单校验 (仅允许 http/https) 与 DevTools 控制"
 msgstr "严格协议白名单校验 (仅允许 http/https) 与 DevTools 控制"
 
+#: src/features/architecture/components/ArchitectureView/index.tsx
 #: src/features/ping/components/PingCard/index.tsx
 msgid "主进程"
 msgstr "主进程"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "主进程 · 业务内核"
+msgstr "主进程 · 业务内核"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "主进程 · 信任边界入口"
+msgstr "主进程 · 信任边界入口"
 
 #. placeholder {0}: timing.mainMs
 #: src/features/ping/components/PingCard/index.tsx
@@ -161,18 +190,6 @@ msgstr "仅安装版支持开机自启，当前为免安装副本"
 msgid "仓库"
 msgstr "仓库"
 
-#: src/features/architecture/hooks/useArchitecture.ts
-msgid "代码已复制"
-msgstr "代码已复制"
-
-#: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "代码耦合 & 契约混乱"
-msgstr "代码耦合 & 契约混乱"
-
-#: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "传统散装 / 进程穿透方式"
-msgstr "传统散装 / 进程穿透方式"
-
 #: src/features/updater/components/ProgressCard/index.tsx
 msgid "传输速率"
 msgstr "传输速率"
@@ -180,14 +197,6 @@ msgstr "传输速率"
 #: src/features/updater/status-mapping.ts
 msgid "你可以关闭此窗口，下载会在后台继续。"
 msgstr "你可以关闭此窗口，下载会在后台继续。"
-
-#: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "使用 contextBridge.exposeInMainWorld('api', apiBridge) 暴露受限安全 API 与 webUtils，杜绝渲染端渗透。"
-msgstr "使用 contextBridge.exposeInMainWorld('api', apiBridge) 暴露受限安全 API 与 webUtils，杜绝渲染端渗透。"
-
-#: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "使用 Zod Schema 定义入参校验规则，派生跨端统一 TypeScript 类型与标准 Result<T> 响应契约。"
-msgstr "使用 Zod Schema 定义入参校验规则，派生跨端统一 TypeScript 类型与标准 Result<T> 响应契约。"
 
 #: src/features/native-dialogs/hooks/useNativeDialogs.ts
 msgid "保存失败: {detail}"
@@ -294,6 +303,10 @@ msgstr "可用内存 / 总内存"
 msgid "启动时自动检查更新"
 msgstr "启动时自动检查更新"
 
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "回到渲染进程"
+msgstr "回到渲染进程"
+
 #: src/features/updater/components/ChangelogCard/index.tsx
 msgid "在 GitHub 查看完整日志"
 msgstr "在 GitHub 查看完整日志"
@@ -314,17 +327,25 @@ msgstr "基于 C++ 原生库 node-usb 探针"
 msgid "基于主进程状态原子操作与响应式更新"
 msgstr "基于主进程状态原子操作与响应式更新"
 
-#: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "复制代码"
-msgstr "复制代码"
+#: src/features/architecture/components/TraceDemoPanel/index.tsx
+msgid "复制 traceId"
+msgstr "复制 traceId"
 
 #: src/features/architecture/hooks/useArchitecture.ts
-msgid "复制代码失败"
-msgstr "复制代码失败"
+msgid "复制失败"
+msgstr "复制失败"
 
 #: src/features/settings/components/SettingsCard/index.tsx
 msgid "外观主题 (Theme)"
 msgstr "外观主题 (Theme)"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "失败带 code、成功带 traceId：同一个信封贯穿四层，排障时一条链查到底"
+msgstr "失败带 code、成功带 traceId：同一个信封贯穿四层，排障时一条链查到底"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "契约信封 · 可观测性"
+msgstr "契约信封 · 可观测性"
 
 #: src/features/devtools/hooks/useDevTools.ts
 msgid "安全拦截: {detail}"
@@ -337,6 +358,10 @@ msgstr "安全计算器 (IPC 错误处理)"
 #: src/features/native-dialogs/hooks/useNativeDialogs.ts
 msgid "定位失败: {detail}"
 msgstr "定位失败: {detail}"
+
+#: src/features/architecture/components/TraceDemoPanel/index.tsx
+msgid "尚未发起调用 · 点此跑一次真实 IPC"
+msgstr "尚未发起调用 · 点此跑一次真实 IPC"
 
 #: src/features/updater/components/HeaderActions/index.tsx
 msgid "已关闭"
@@ -564,13 +589,13 @@ msgstr "未检测到连接的 USB 设备"
 msgid "未知 USB 设备"
 msgstr "未知 USB 设备"
 
+#: src/features/architecture/components/TraceDemoPanel/index.tsx
+msgid "本次调用未携带 traceId"
+msgstr "本次调用未携带 traceId"
+
 #: src/features/ping/components/PingCard/index.tsx
 msgid "极速"
 msgstr "极速"
-
-#: src/components/layout/Header/index.tsx
-msgid "架构全貌"
-msgstr "架构全貌"
 
 #: src/features/settings/components/SettingsCard/index.tsx
 msgid "检查最新版本与下载安装"
@@ -633,6 +658,14 @@ msgstr "测速 Ping"
 msgid "深色模式 (Dark)"
 msgstr "深色模式 (Dark)"
 
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "渲染层 · 不可信边界"
+msgstr "渲染层 · 不可信边界"
+
+#: src/features/architecture/components/TraceDemoPanel/index.tsx
+msgid "渲染端往返"
+msgstr "渲染端往返"
+
 #: src/features/ping/components/PingCard/index.tsx
 msgid "渲染调度"
 msgstr "渲染调度"
@@ -641,6 +674,10 @@ msgstr "渲染调度"
 #: src/features/ping/components/PingCard/index.tsx
 msgid "渲染调度: {0}ms"
 msgstr "渲染调度: {0}ms"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "渲染进程"
+msgstr "渲染进程"
 
 #: src/features/settings/components/SettingsCard/index.tsx
 msgid "点击托盘图标可重新打开"
@@ -653,10 +690,6 @@ msgstr "版本 {currentVersion}"
 #: src/features/updater/status-mapping.ts
 msgid "版本 v{currentVersion} 是当前可用的最新版本。"
 msgstr "版本 v{currentVersion} 是当前可用的最新版本。"
-
-#: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "物理隔离 & Result 契约"
-msgstr "物理隔离 & Result 契约"
 
 #: src/features/updater/status-mapping.ts
 msgid "现在下载，并在准备好时自行选择重启安装。"
@@ -685,6 +718,14 @@ msgstr "留在托盘"
 #: src/features/updater/components/AppInfoHeader/index.tsx
 msgid "相关资源"
 msgstr "相关资源"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "真实 IPC · 不是截图或 mock"
+msgstr "真实 IPC · 不是截图或 mock"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "真实链路 · system:ping"
+msgstr "真实链路 · system:ping"
 
 #: src/features/ping/components/PingCard/index.tsx
 msgid "端到端链路耗时分解"
@@ -718,10 +759,6 @@ msgstr "经由安全 Controller & Preload 调起系统文件管理器与访达"
 msgid "结合 libuv 原生探针与 ContextBridge，精确解耦全链路延迟"
 msgstr "结合 libuv 原生探针与 ContextBridge，精确解耦全链路延迟"
 
-#: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "统一通过 window.api 消费 Result 契约，享受完备 IDE 智能提示，与主进程实现 100% 物理代码隔离。"
-msgstr "统一通过 window.api 消费 Result 契约，享受完备 IDE 智能提示，与主进程实现 100% 物理代码隔离。"
-
 #: src/features/updater/components/HeaderActions/index.tsx
 msgid "继续下载"
 msgstr "继续下载"
@@ -729,6 +766,10 @@ msgstr "继续下载"
 #: src/features/updater/status-mapping.ts
 msgid "网络连接失败或超时，请检查网络后重试。"
 msgstr "网络连接失败或超时，请检查网络后重试。"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "自己跑一遍"
+msgstr "自己跑一遍"
 
 #: src/features/usb/hooks/useUsbDevices.ts
 msgid "获取 USB 设备列表失败: {detail}"
@@ -770,6 +811,18 @@ msgstr "读取偏好设置失败: {detail}"
 msgid "读取计数器失败: {detail}"
 msgstr "读取计数器失败: {detail}"
 
+#: src/features/architecture/components/TraceDemoPanel/index.tsx
+msgid "调用失败"
+msgstr "调用失败"
+
+#: src/features/architecture/components/TraceDemoPanel/index.tsx
+msgid "调用成功"
+msgstr "调用成功"
+
+#: src/components/layout/Header/index.tsx
+msgid "调用链路"
+msgstr "调用链路"
+
 #: src/features/devtools/components/DevToolsCard/index.tsx
 msgid "调试与系统外链 (Security Filter)"
 msgstr "调试与系统外链 (Security Filter)"
@@ -781,6 +834,10 @@ msgstr "跟随系统 (System)"
 #: src/features/settings/components/SettingsCard/index.tsx
 msgid "软件更新 (Updater)"
 msgstr "软件更新 (Updater)"
+
+#: src/features/architecture/components/TraceDemoPanel/index.tsx
+msgid "运行 system.ping"
+msgstr "运行 system.ping"
 
 #: src/features/ping/components/PingCard/index.tsx
 msgid "进程间通信 (IPC Ping)"
@@ -823,8 +880,8 @@ msgid "通常几秒内完成"
 msgstr "通常几秒内完成"
 
 #: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "遵循 specs-electron-fullstack 规范：Controller -> Service -> Result 契约"
-msgstr "遵循 specs-electron-fullstack 规范：Controller -> Service -> Result 契约"
+msgid "通道名拼错、返回体字段改名，tsc 当场报错——契约漂移进不了运行时"
+msgstr "通道名拼错、返回体字段改名，tsc 当场报错——契约漂移进不了运行时"
 
 #: src/features/updater/status-mapping.ts
 msgid "重启并安装"
@@ -842,6 +899,10 @@ msgstr "重试"
 #: src/features/updater/components/AppInfoHeader/index.tsx
 msgid "问题反馈"
 msgstr "问题反馈"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "隔离桥 · sandbox 边界"
+msgstr "隔离桥 · sandbox 边界"
 
 #: src/features/devtools/components/DevToolsCard/index.tsx
 msgid "非白名单外链 (example.com)"

@@ -5,8 +5,9 @@ import { useArchitecture } from './hooks/useArchitecture';
  * 架构说明域入口（feature 唯一公开面）。
  */
 function ArchitectureFeature() {
-  const { copyCode } = useArchitecture();
-  return <ArchitectureView onCopyCode={copyCode} />;
+  const { traceDemo, copyText } = useArchitecture();
+
+  return <ArchitectureView traceDemo={traceDemo} onCopyText={copyText} />;
 }
 
 export { ArchitectureFeature };
