@@ -1,6 +1,5 @@
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
-import { memo } from 'react';
 import { CodeHighlight } from '@/components/ui/CodeHighlight';
 import type { TraceDemoViewModel } from '../../hooks/useArchitecture';
 import { TraceDemoPanel } from '../TraceDemoPanel';
@@ -109,7 +108,9 @@ function renderDemoStation(props: ArchitectureViewProps) {
   );
 }
 
-const _ArchitectureView = (props: ArchitectureViewProps) => {
+// 不做 memo：父开就是它自己（状态就在同一个 hook 里），memo 只能拿到恒新的 props，是假优化。
+// 列表项已经由 CodeHighlight（memo + 静态 code）拦住重渲染。
+export function ArchitectureView(props: ArchitectureViewProps) {
   // 变量声明、解构
   useLingui();
   // props 直接透传给站点渲染函数（traceDemo / onCopyText 只在第 6 站用到）
@@ -158,9 +159,9 @@ const _ArchitectureView = (props: ArchitectureViewProps) => {
   ];
   // 段落是「在哪里发生」，合起来读成一个往返：渲染进程 → 主进程 → 回到渲染进程
   const sections = [
-    { label: t`渲染进程`, items: stations.slice(0, 2) },
-    { label: t`主进程`, items: stations.slice(2, 4) },
-    { label: t`回到渲染进程`, items: stations.slice(4) },
+    { label: t`渲染进程`, zone: 'renderer', items: stations.slice(0, 2) },
+    { label: t`主进程`, zone: 'main', items: stations.slice(2, 4) },
+    { label: t`回到渲染进程`, zone: 'renderer-return', items: stations.slice(4) },
   ];
 
   // 组件渲染
@@ -176,7 +177,8 @@ const _ArchitectureView = (props: ArchitectureViewProps) => {
 
       <div className={SECTIONS_CLASS}>
         {sections.map((section, index) => (
-          <section key={section.label} className={SECTION_CLASS}>
+          // key 用稳定 zone 而非译文：切语种时 label 会变，拿它当 key 会把整章（含末站状态）卸载重建
+          <section key={section.zone} className={SECTION_CLASS}>
             <div className={SECTION_HEAD_CLASS}>
               <span className={SECTION_LABEL_CLASS}>{section.label}</span>
               {/* 发丝分隔线把章节间距「撑满」：它比空白更明确地宣告新的一章 */}
@@ -193,12 +195,10 @@ const _ArchitectureView = (props: ArchitectureViewProps) => {
       </div>
     </div>
   );
-};
+}
 
 // props 类型定义
 export interface ArchitectureViewProps {
   traceDemo: TraceDemoViewModel;
   onCopyText: (text: string) => Promise<void>;
 }
-
-export const ArchitectureView = memo(_ArchitectureView);

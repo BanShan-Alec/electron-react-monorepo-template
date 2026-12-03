@@ -2,7 +2,6 @@ import { CopyOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Button, Tooltip } from 'antd';
-import { memo } from 'react';
 import { CodeHighlight } from '@/components/ui/CodeHighlight';
 import { StatusTag } from '@/components/ui/StatusTag';
 import type { TraceDemoViewModel } from '../../hooks/useArchitecture';
@@ -24,7 +23,8 @@ const FAILURE_CLASS = 'text-xs text-danger break-all';
  * 第 6 站：不用读，跑一遍——真实 IPC 的现场回执。
  * 成败两侧都摆 traceId：成功侧是调用点在发起前自己造的号（preload 直接复用），失败侧来自 IpcError，页面只负责呈现。
  */
-const _TraceDemoPanel = (props: TraceDemoPanelProps) => {
+// 不做 memo：props 就是 hook 的 ViewModel，每次渲染本就该跟父一起变（见 ArchitectureView 同款取舍）。
+export function TraceDemoPanel(props: TraceDemoPanelProps) {
   // 变量声明、解构
   useLingui();
   const { demo, onCopyText } = props;
@@ -85,12 +85,10 @@ const _TraceDemoPanel = (props: TraceDemoPanelProps) => {
       )}
     </div>
   );
-};
+}
 
 // props 类型定义
 export interface TraceDemoPanelProps {
   demo: TraceDemoViewModel;
   onCopyText: (text: string) => Promise<void>;
 }
-
-export const TraceDemoPanel = memo(_TraceDemoPanel);

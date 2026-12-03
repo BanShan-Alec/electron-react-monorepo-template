@@ -87,7 +87,10 @@ export function useArchitecture() {
     traceId,
     failureText,
     durationMs,
-    run: () => void runPing(),
+    run: () => {
+      // ahooks 把错误写进 error 状态后仍会 rethrow：不吞掉就是 unhandledrejection（页面已呈现失败，无需再抛）
+      runPing().catch(() => undefined);
+    },
   };
 
   return { traceDemo, copyText };
