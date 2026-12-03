@@ -1,5 +1,5 @@
 import { theme } from 'antd';
-import { BRAND_PRIMARY, CSS_VAR_KEY, type ResolvedTheme } from './design-tokens';
+import { BRAND_PRIMARY, CANVAS_TOKENS, CSS_VAR_KEY, type ResolvedTheme } from './design-tokens';
 
 /**
  * antd 主题配置：官方算法 + 一个品牌种子 + cssVar 作用域。
@@ -13,6 +13,7 @@ export function getAntdThemeConfig(mode: ResolvedTheme) {
     cssVar: { key: CSS_VAR_KEY },
     token: {
       colorPrimary: BRAND_PRIMARY,
+      ...CANVAS_TOKENS[mode],
       controlHeightSM: 28,
     },
   };

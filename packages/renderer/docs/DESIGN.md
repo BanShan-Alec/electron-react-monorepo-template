@@ -18,20 +18,20 @@ AI 在 renderer 写样式的执行层规范。**颜色值不在这里复制**：
 
 ## 2. 十二个系统
 
-| 系统             | 取值                                                    | 规则                                              |
-| ---------------- | ------------------------------------------------------- | ------------------------------------------------- |
-| font-size        | 12 / 14 / 16 / 24 / 36（`text-xs/sm/base/2xl/4xl`）     | 禁止 `text-[Npx]`；UI 最小 12px                   |
-| font-weight      | 400 / 500 / 600                                         | 700 只出现在 antd 组件内部；正文不加粗            |
-| line-height      | 默认；标题 `leading-tight`；长文/代码 `leading-relaxed` | 不逐处手调                                        |
-| color            | 文字三档 + 语义四色（§3）                               | 语义色不做正文前景                                |
-| margin / padding | Tailwind 4px 阶（Tabs 底边对缝允许 `-mb-px`）           | 组间距 > 组内距                                   |
-| width            | 看板 `max-w-7xl`；架构 `max-w-5xl`                      | 同页不混用两种内容列宽                            |
-| height           | 控件 28（SM）/ 32；卡片随内容                           | 行内等高由 `AppCard` body flex 承担               |
-| box-shadow       | `.app-card` 一组三级投影，hover 时加深                  | 不另写自定义阴影                                  |
-| border-radius    | 4（logo）/ 6（图标块）/ 8（卡片、面板）/ full（圆点）   | 内层半径 = 外层 − padding                         |
-| border-width     | 统一 1px                                                | 更弱的分隔用透明度（`/40`、`/60`），不用更细的 px |
-| opacity          | 表面/描边只用 10/20/30/40/60/80                         | 文字不用 alpha 造灰，取三档文字色                 |
-| z-index          | 30（sticky header）/ 50（overlay）                      | 新增层级先登记，禁止 9999                         |
+| 系统             | 取值                                                                    | 规则                                              |
+| ---------------- | ----------------------------------------------------------------------- | ------------------------------------------------- |
+| font-size        | 12 / 14 / 16 / 24 / 36（`text-xs/sm/base/2xl/4xl`）                     | 禁止 `text-[Npx]`；UI 最小 12px                   |
+| font-weight      | 400 / 500 / 600                                                         | 700 只出现在 antd 组件内部；正文不加粗            |
+| line-height      | 默认；标题 `leading-tight`；长文/代码 `leading-relaxed`                 | 不逐处手调                                        |
+| color            | 文字三档 + 语义四色（§3）                                               | 语义色不做正文前景                                |
+| margin / padding | Tailwind 4px 阶（Tabs 底边对缝允许 `-mb-px`）                           | 组间距 > 组内距                                   |
+| width            | 看板 `max-w-7xl`；架构 `max-w-5xl`                                      | 同页不混用两种内容列宽                            |
+| height           | 控件 28（SM）/ 32；卡片随内容                                           | 行内等高由 `AppCard` body flex 承担               |
+| box-shadow       | `.app-card` 一组三级投影；hover 浅色加深投影、深色换纯黑更散影（见 §5） | 不另写自定义阴影                                  |
+| border-radius    | 4（logo）/ 6（图标块）/ 8（卡片、面板）/ full（圆点）                   | 内层半径 = 外层 − padding                         |
+| border-width     | 统一 1px                                                                | 更弱的分隔用透明度（`/40`、`/60`），不用更细的 px |
+| opacity          | 表面/描边只用 10/20/30/40/60/80                                         | 文字不用 alpha 造灰，取三档文字色                 |
+| z-index          | 30（sticky header）/ 50（overlay）                                      | 新增层级先登记，禁止 9999                         |
 
 ### 文案与膨胀
 
@@ -98,8 +98,11 @@ function DeviceList({ items }: { items: Item[] }) {
 - 一律 `AppCard`，不直接用 antd `Card`，不再引入 `glass-card`。
 - 卡片只有一个内容块时，给它 `flex-1`（body 已是 flex column），避免行内等高留下空白。
 - 卡片头右侧动作（`extra`）与标题之间由 `AppCard` 统一留 12px，不在各卡片里手写 `ml-*`。
-- hover 由 `AppCard` 提供（保持描边颜色、加深投影），组件内不再写 `hover:border-*`。
+- hover 由 `AppCard` 提供（保持描边颜色）；组件内不再写 `hover:border-*`。
+  **浅/深是两套，都只动阴影**：浅色 hover 加深投影；深色投影换成纯黑、更深更散。
+  深色不能沿用浅色公式——`color-text-primary` 在深色下是白色，`color-mix` 出来是一圈白色晕光；也**不抬背景**，抬面会让整张卡片变亮、看上去像在发光。
 - 卡内凹槽用 `bg-background-sunken`；页面上的浮起卡片用 `bg-background-elevated`。
+- **画布与文档站同底色**：`styles/antd-theme.ts` 的 `CANVAS_TOKENS` 把两个模式都对齐文档站——浅色 `colorBgLayout #fafafa`（gray14）+ 白容器；深色画布 `#151515`（gray2）→ 容器 `#1b1b1b`（gray4）→ 浮层 `#242424`（gray5）。三个值必须成组改：只抬画布会把 antd 容器的默认 `#141414` 压到比画布还暗，卡片凹下去。容器色同时是主进程首帧底色（`titlebar-overlay.ts` 的 `getWindowBackgroundColor()`，与 WCO overlay 同源），改一处必须同步另一处，否则冷启动第一帧会闪。
 
 ### 状态标签：`StatusTag`
 
