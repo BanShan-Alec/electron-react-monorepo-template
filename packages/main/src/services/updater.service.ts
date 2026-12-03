@@ -12,6 +12,7 @@ import type {
   UpdaterSnapshot,
   UpdaterState,
 } from '@app/shared/types/updater';
+import { decodeEmbeddedChangelog } from '@app/shared/utils/changelog-codec';
 import { app, Notification, net } from 'electron';
 import electronUpdater, { type AppUpdater, CancellationToken } from 'electron-updater';
 import {
@@ -248,23 +249,45 @@ export class UpdaterService {
   }
 
   /**
+   * 发布期内嵌的结构化 changelog（release 正文 HTML 注释，编码见 @app/shared 的
+   * encodeEmbeddedChangelog）：随 update-available 事件直达，零抓取零解析。
+   * 存量 release 无此注释，返回 undefined 由调用方回落既有 markdown 管线；
+   * 回退路径按计划保留一个大版本后随解析半区一并退役。
+   */
+  private extractEmbeddedChangelog(version: string, releaseNotes: unknown): Changelog | undefined {
+    const notes = this.pickReleaseNoteHtml(releaseNotes);
+    if (!notes) {
+      return undefined;
+    }
+    const changelog = decodeEmbeddedChangelog(notes);
+    if (!changelog) {
+      return undefined;
+    }
+    // 版本以 update-available 事件为准，不信任正文载荷
+    return { ...changelog, version };
+  }
+
+  /**
    * 后台补发：update-available 已先带着 changelog: null 弹窗，抓取完成后再推一次状态。
    * 版本已变（用户又点了检查）则丢弃过期结果，避免串版本。
    */
   private async attachChangelog(version: string, releaseNotes: unknown): Promise<void> {
     try {
-      let changelog: Changelog | undefined;
-      try {
-        const markdown = await this.fetchChangelogText(version);
-        if (markdown) {
-          changelog = this.buildChangelogFromChangelogFile(version, markdown);
+      // 新版本发布起优先消费正文内嵌的结构化 changelog；存量 release 走下方回退链
+      let changelog: Changelog | undefined = this.extractEmbeddedChangelog(version, releaseNotes);
+      if (!changelog) {
+        try {
+          const markdown = await this.fetchChangelogText(version);
+          if (markdown) {
+            changelog = this.buildChangelogFromChangelogFile(version, markdown);
+          }
+        } catch (err) {
+          // 抓取失败不影响回落：继续用 release notes 重建
+          this.logger.warn('Unexpected failure while loading CHANGELOG.md:', err);
         }
-      } catch (err) {
-        // 抓取失败不影响回落：继续用 release notes 重建
-        this.logger.warn('Unexpected failure while loading CHANGELOG.md:', err);
-      }
 
-      changelog ??= this.buildChangelogFromReleaseNotes(version, releaseNotes);
+        changelog ??= this.buildChangelogFromReleaseNotes(version, releaseNotes);
+      }
 
       if (this.snapshot.version !== version || !ATTACHABLE_STATES.has(this.snapshot.state)) {
         this.logger.info(
