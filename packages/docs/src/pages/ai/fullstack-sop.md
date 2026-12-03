@@ -28,7 +28,7 @@ sequenceDiagram
   participant C as Main Controller (handleTraced)
   participant S as Main Service
 
-  R->>P: callIpc('counter.increment', [{ step }])
+  R->>P: callIpc('counter.increment', { step })
   P->>C: invoke(IPC_CHANNELS.COUNTER_INCREMENT, { __trace_carrier, data })
   C->>C: handleTraced 内置 stepInputSchema.safeParse
   alt 校验失败
@@ -97,10 +97,10 @@ handleTraced(IPC_CHANNELS.COUNTER_INCREMENT, { schema: stepInputSchema }, (data)
 // 单通道场景可用 useIpc('counter.get')；多动作编排在 useManualRequest 内统一路由 callIpc
 async function runCounterAction(action: CounterAction, step: number): Promise<CounterResult> {
   if (action === 'increment') {
-    return callIpc('counter.increment', [{ step }]);
+    return callIpc('counter.increment', { step });
   }
   if (action === 'decrement') {
-    return callIpc('counter.decrement', [{ step }]);
+    return callIpc('counter.decrement', { step });
   }
   return callIpc('counter.reset');
 }

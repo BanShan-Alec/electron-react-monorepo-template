@@ -30,7 +30,7 @@ sequenceDiagram
     Note over Dialog: 挂载后调 window.closeReady<br/>兜底拉取挂起的关闭请求
     Dialog-->>User: 弹出「留在托盘 / 退出应用」确认框
     User->>Dialog: 选择 'window' | 'quit' | 'cancel'
-    Dialog->>Main: callIpc('window.closeRespond', [choice])
+    Dialog->>Main: callIpc('window.closeRespond', choice)
     alt choice !== 'cancel'
       Main->>Main: configStore.set(minimizeToTray, closeBehaviorConfirmed: true)<br/>closeGuardBypass = true → window.close()
     end
@@ -70,7 +70,7 @@ browserWindow.on('close', (event) => {
 
 ### 渲染端就绪握手与决策回传
 
-渲染端挂载 `CloseBehaviorDialog` 时经 `subscribeIpc('window.onCloseRequested', showPrompt)` 订阅关闭请求，并主动发送 `callIpc('window.closeReady')`——若用户手速极快在 React 挂载前就点过关闭，主进程 `markRendererReady()` 会立刻补发一次通知。点击按钮后通过 `callIpc('window.closeRespond', [choice])` 回传决策：
+渲染端挂载 `CloseBehaviorDialog` 时经 `subscribeIpc('window.onCloseRequested', showPrompt)` 订阅关闭请求，并主动发送 `callIpc('window.closeReady')`——若用户手速极快在 React 挂载前就点过关闭，主进程 `markRendererReady()` 会立刻补发一次通知。点击按钮后通过 `callIpc('window.closeRespond', choice)` 回传决策：
 
 → 源码：[packages/renderer/src/components/close-behavior/CloseBehaviorDialog/index.tsx](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/components/close-behavior/CloseBehaviorDialog/index.tsx)
 
@@ -80,7 +80,7 @@ const respond = async (choice: CloseBehaviorChoice) => {
   currentModal?.destroy();
   currentModal = null;
   try {
-    await callIpc('window.closeRespond', [choice]);
+    await callIpc('window.closeRespond', choice);
   } catch (error) {
     logger.warn('Failed to submit close behavior choice:', error);
     message.error(t`提交关闭选择失败`);
