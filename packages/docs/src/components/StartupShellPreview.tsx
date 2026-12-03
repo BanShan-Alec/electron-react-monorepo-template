@@ -22,9 +22,9 @@ const PREVIEW_STYLES = `
   justify-content: center;
   border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
   border-radius: 12px;
-  /* 固定深色：与主进程 BrowserWindow.backgroundColor（深 #141414）一致，
+  /* 固定深色：与主进程 BrowserWindow.backgroundColor（深 #1b1b1b）一致，
      避免浅色主题下预览变成一块突兀的黑 */
-  background: #141414;
+  background: #1b1b1b;
 }
 
 .startup-preview__shell {

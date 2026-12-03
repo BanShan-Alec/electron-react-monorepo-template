@@ -24,15 +24,16 @@ export function canUpdateTitleBarOverlay(): boolean {
 }
 
 /**
- * 窗口底色与 overlay 色同源同主题分支（深 #141414 / 浅 #ffffff），
+ * 窗口底色与 overlay 色同源同主题分支（深 #1b1b1b / 浅 #ffffff），
  * 供 BrowserWindow 构造项 backgroundColor 使用：首帧先于渲染进程，
- * 与启动壳叠放后保证深浅主题均无白闪。严禁在别处硬编码这两个色值。
+ * 与启动壳叠放后保证深浅主题均无白闪。值恒等于 renderer 的 colorBgContainer
+ * （styles/antd-theme.ts 的 CANVAS_TOKENS）。严禁在别处硬编码这两个色值。
  */
 export function getWindowBackgroundColor(): string {
-  return nativeTheme.shouldUseDarkColors ? '#141414' : '#ffffff';
+  return nativeTheme.shouldUseDarkColors ? '#1b1b1b' : '#ffffff';
 }
 
-/** overlay 颜色与 antd colorBgContainer / colorText 同值（浅 #ffffff / 深 #141414 + 主文字色） */
+/** overlay 颜色与 antd colorBgContainer / colorText 同值（浅 #ffffff / 深 #1b1b1b + 主文字色） */
 export function getTitleBarOverlayOptions(): { color: string; symbolColor: string } {
   const shouldUseDarkColors = nativeTheme.shouldUseDarkColors;
   return {

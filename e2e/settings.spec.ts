@@ -55,7 +55,8 @@ test.describe('应用偏好设置模块 (Settings Features) E2E 自动化测试'
     expect(darkTokens.antdPrimary).toBe('#1668dc');
     expect(darkTokens.projectPrimary).toBe('#1668dc');
     await expect.poll(() => readPrimaryButtonBg(page), { timeout: 2000 }).toBe('rgb(22, 104, 220)');
-    expect(darkTokens.portalBg).toBe('rgb(20, 20, 20)');
+    // 深色容器抬档：antd colorBgContainer 由默认 #141414 抬至 #1b1b1b（见 antd-theme.ts CANVAS_TOKENS）
+    expect(darkTokens.portalBg).toBe('rgb(27, 27, 27)');
     expect(darkTokens.portalFg).toBe('rgba(255, 255, 255, 0.85)');
 
     // 2. 切换至浅色模式 (Light)

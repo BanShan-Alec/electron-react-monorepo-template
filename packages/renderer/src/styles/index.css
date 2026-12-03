@@ -74,10 +74,22 @@
     transition: box-shadow 200ms ease;
   }
 
+  /* 浅色：hover 加深投影（阴影是唯一的抬升语言） */
   .app-card-hover:hover {
     box-shadow:
       0 4px 8px -2px color-mix(in srgb, var(--color-text-primary) 12%, transparent),
       0 8px 16px -4px color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+  }
+
+  /*
+   * 深色：投影在深底上不发光，沿用浅色公式反而会变成一圈白色晕光（
+   * --color-text-primary 在深色下是白色），那才是 hover 突兀的根源。
+   * 深色只动阴影：纯黑、更深更散，不动背景——抬面会让整张卡片变亮，看上去像在发光。
+   */
+  :root[data-theme="dark"] .app-card-hover:hover {
+    box-shadow:
+      0 4px 12px -4px rgba(0, 0, 0, 0.3),
+      0 12px 30px -12px rgba(0, 0, 0, 0.2);
   }
 
   .usb-scroll-fade {
