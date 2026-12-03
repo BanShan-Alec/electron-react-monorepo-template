@@ -35,7 +35,7 @@ export function useUpdater() {
   };
 
   // 窗口内点击 = 用户的显式动作，与开窗即查区分开；来源随调用一起声明
-  const handleCheck = () => runAction(callIpc('updater.check', [{ source: 'window-manual' }]));
+  const handleCheck = () => runAction(callIpc('updater.check', { source: 'window-manual' }));
 
   const handleDownload = () => runAction(callIpc('updater.download'));
 
@@ -90,7 +90,7 @@ export function useUpdater() {
         try {
           const seqBeforeCheck = revisionRef.current;
           // 开窗即查属于背景动作（用户没点），与窗口内的手动检查区分开
-          const data = await callIpc('updater.check', [{ source: 'window-auto' }]);
+          const data = await callIpc('updater.check', { source: 'window-auto' });
           // check 在主进程内先 emit 后返回：事件落地时 revision 已前迸，跳过重复回写
           if (requestId === requestIdRef.current && revisionRef.current === seqBeforeCheck) {
             setSnapshot(data);
