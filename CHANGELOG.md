@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.15.3
+
+[compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.15.2...v1.15.3)
+
+### 🩹 缺陷修复 (Bug Fixes)
+
+- **e2e:** 剔除继承的 ELECTRON_RUN_AS_NODE，修复宿主终端下 e2e 全量启动失败 ([#123](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/123))
+- **review:** OCR 低危遗留收尾 —— 事件通道载荷契约、shell schema 纵深防御与可读性 ([#121](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/121))
+- **updater:** 评审加固 —— changelog 解析、tag 前缀与补发守卫 ([#122](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/122))
+
+### 💅 代码重构 (Refactoring)
+
+- **updater:** Changelog 发布期内嵌结构化数据，运行时零解析 ([#124](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/124))
+
+### ❤️ Contributors
+
+- 半山Alec ([@BanShan-Alec](https://github.com/BanShan-Alec))
+
 ## v1.15.2
 
 [compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.15.1...v1.15.2)
