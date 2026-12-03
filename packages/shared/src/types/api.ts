@@ -12,7 +12,7 @@ import type { FileDialogResult, SaveFileDialogResult } from './dialog';
 import type { Result } from './result';
 import type { AutoLaunchStatus, PingResult, SystemInfo } from './system';
 import type { IpcCallOptions } from './telemetry';
-import type { UpdaterProgress, UpdaterSnapshot } from './updater';
+import type { UpdaterCheckInput, UpdaterProgress, UpdaterSnapshot } from './updater';
 import type { UsbDeviceItem } from './usb';
 
 export type Unsubscribe = () => void;
@@ -119,7 +119,7 @@ export interface ElectronApi {
   };
   updater: {
     getState: (_payload?: void, options?: IpcCallOptions) => Promise<Result<UpdaterSnapshot>>;
-    check: (_payload?: void, options?: IpcCallOptions) => Promise<Result<UpdaterSnapshot>>;
+    check: (input: UpdaterCheckInput, options?: IpcCallOptions) => Promise<Result<UpdaterSnapshot>>;
     download: (_payload?: void, options?: IpcCallOptions) => Promise<Result<UpdaterSnapshot>>;
     cancel: (_payload?: void, options?: IpcCallOptions) => Promise<Result<UpdaterSnapshot>>;
     install: (_payload?: void, options?: IpcCallOptions) => Promise<Result<{ success: boolean }>>;

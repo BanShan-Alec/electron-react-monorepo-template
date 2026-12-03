@@ -3,6 +3,7 @@ import { AppError } from '@app/main/errors/AppError';
 import { UpdaterService, type UpdaterServiceDeps } from '@app/main/services/updater.service';
 import { getTracer } from '@app/main/telemetry/tracer';
 import { ErrorCode } from '@app/shared/constants/error-codes';
+import type { UpdaterCheckSource } from '@app/shared/types/updater';
 import { encodeEmbeddedChangelog } from '@app/shared/utils/changelog-codec';
 import { net } from 'electron';
 import type { AppUpdater } from 'electron-updater';
@@ -138,7 +139,7 @@ describe('UpdaterService error classification through public API', () => {
 
     const service = createService(mockUpdater);
 
-    await expect(service.check()).rejects.toSatisfy((err) => {
+    await expect(service.check('window-manual')).rejects.toSatisfy((err) => {
       expect(err).toBeInstanceOf(AppError);
       expect((err as AppError).code).toBe(ErrorCode.UPDATER_NETWORK_ERROR);
       return true;
@@ -157,7 +158,7 @@ describe('UpdaterService error classification through public API', () => {
 
     const service = createService(mockUpdater);
 
-    await expect(service.check()).rejects.toSatisfy((err) => {
+    await expect(service.check('window-manual')).rejects.toSatisfy((err) => {
       expect(err).toBeInstanceOf(AppError);
       expect((err as AppError).code).toBe(ErrorCode.UPDATER_NETWORK_ERROR);
       return true;
@@ -176,7 +177,7 @@ describe('UpdaterService error classification through public API', () => {
 
     const service = createService(mockUpdater);
 
-    await expect(service.check()).rejects.toSatisfy((err) => {
+    await expect(service.check('window-manual')).rejects.toSatisfy((err) => {
       expect(err).toBeInstanceOf(AppError);
       expect((err as AppError).code).toBe(ErrorCode.UPDATER_CHECK_FAILED);
       return true;
@@ -194,7 +195,7 @@ describe('UpdaterService error classification through public API', () => {
 
     const service = createService(mockUpdater);
 
-    await expect(service.check()).rejects.toSatisfy((err) => {
+    await expect(service.check('window-manual')).rejects.toSatisfy((err) => {
       expect(err).toBeInstanceOf(AppError);
       expect((err as AppError).code).toBe(ErrorCode.UPDATER_CHECK_FAILED);
       return true;
@@ -268,7 +269,7 @@ describe('UpdaterService publish feed resolution', () => {
       hasAppUpdateConfig: () => false,
     });
 
-    await service.check();
+    await service.check('window-manual');
 
     expect(checkForUpdates).toHaveBeenCalledTimes(1);
   });
@@ -282,7 +283,7 @@ describe('UpdaterService publish feed resolution', () => {
       repository: { owner: '', repo: '' },
     });
 
-    await expect(service.check()).rejects.toSatisfy((err) => {
+    await expect(service.check('window-manual')).rejects.toSatisfy((err) => {
       expect(err).toBeInstanceOf(AppError);
       expect((err as AppError).code).toBe(ErrorCode.UPDATER_NOT_CONFIGURED);
       return true;
@@ -606,7 +607,7 @@ ${items}
     emitAvailable(updater, '1.15.0');
     await vi.waitFor(() => expect(pending).toHaveLength(1));
     // 版本未变、但用户重新点了检查：state 离开 available
-    await service.check();
+    await service.check('window-manual');
 
     pending[0].resolve(changelogSample('1.15.0'));
     await new Promise((resolve) => setTimeout(resolve, 20));
@@ -778,31 +779,34 @@ describe('内嵌 changelog 优先路径：release 正文 HTML 注释直达', () 
   });
 });
 
-describe('X-Trace-Id 只随主动检查透传到 CHANGELOG 抓取', () => {
+describe('检查来源显式声明：X-Trace-Id 只随窗口来源透传到 CHANGELOG 抓取', () => {
   const REACH_CHECK = {
     isPackaged: () => true,
     hasAppUpdateConfig: () => false,
   };
 
   /**
-   * 主动检查的语境：渲染端 callIpc('updater.check') 经 handleTraced 建立的 span
+   * 窗口来源的语境：渲染端 callIpc('updater.check') 经 handleTraced 建立的 span
    * 在本次 await 链内是 active context，check() 从这里取 traceId。
    */
-  async function checkInsideSpan(service: UpdaterService): Promise<string> {
+  async function checkInsideSpan(
+    service: UpdaterService,
+    source: UpdaterCheckSource = 'window-manual',
+  ): Promise<string> {
     let traceId = '';
     await getTracer().startActiveSpan('ipc.receive:updater.check', undefined, async () => {
       traceId = getTracer().getActiveContext()?.traceId ?? '';
-      await service.check();
+      await service.check(source);
     });
     return traceId;
   }
 
-  it('主动检查（IPC 调用链内）把当次 traceId 带到 update-available 之后的抓取', async () => {
+  it('窗口手动检查把当次 traceId 带到 update-available 之后的抓取', async () => {
     const fetchChangelog = vi.fn().mockResolvedValue(null);
     const updater = createMockUpdater();
     const service = createService(updater, { fetchChangelog, ...REACH_CHECK });
 
-    const traceId = await checkInsideSpan(service);
+    const traceId = await checkInsideSpan(service, 'window-manual');
     expect(traceId).toMatch(/^[0-9a-f]{32}$/);
 
     emitAvailable(updater, '1.15.0');
@@ -812,12 +816,27 @@ describe('X-Trace-Id 只随主动检查透传到 CHANGELOG 抓取', () => {
     expect(fetchChangelog.mock.calls[0][1]).toBe(traceId);
   });
 
-  it('托盘菜单 / 静默检查没有 active context，抓取不携带 traceId', async () => {
+  it('窗口自动检查（开窗即查）同样属于窗口来源，照样带 traceId', async () => {
     const fetchChangelog = vi.fn().mockResolvedValue(null);
     const updater = createMockUpdater();
     const service = createService(updater, { fetchChangelog, ...REACH_CHECK });
 
-    await service.check();
+    const traceId = await checkInsideSpan(service, 'window-auto');
+    emitAvailable(updater, '1.15.0');
+    await vi.waitFor(() => expect(fetchChangelog).toHaveBeenCalled());
+
+    expect(fetchChangelog.mock.calls[0][1]).toBe(traceId);
+  });
+
+  it('托盘来源即便嵌在 IPC span 内也不带 traceId——判据是来源，不是上下文', async () => {
+    const fetchChangelog = vi.fn().mockResolvedValue(null);
+    const updater = createMockUpdater();
+    const service = createService(updater, { fetchChangelog, ...REACH_CHECK });
+
+    // 刻意让托盘那次检查也跑在 active context 里：来源一旦显式声明，上下文不再能左右结果
+    const traceId = await checkInsideSpan(service, 'tray');
+    expect(traceId).toMatch(/^[0-9a-f]{32}$/);
+
     emitAvailable(updater, '1.15.0');
     await vi.waitFor(() => expect(fetchChangelog).toHaveBeenCalled());
 
@@ -833,19 +852,72 @@ describe('X-Trace-Id 只随主动检查透传到 CHANGELOG 抓取', () => {
     emitAvailable(updater, '1.15.0');
     await vi.waitFor(() => expect(fetchChangelog).toHaveBeenCalledTimes(1));
 
-    // 第二轮：无上下文的检查把残留清掉，事件拿不到旧值
-    await service.check();
+    // 第二轮：窗口来源之外的检查把残留清掉，事件拿不到旧值
+    await service.check('tray');
     emitAvailable(updater, '1.16.0');
     await vi.waitFor(() => expect(fetchChangelog).toHaveBeenCalledTimes(2));
 
     expect(fetchChangelog.mock.calls[1][1]).toBeUndefined();
   });
 
-  it('X-Trace-Id 真的落进 net.fetch 的请求头，空语境下请求头为空', async () => {
+  it('静默检查清掉残留：上次窗口检查没等到 update-available 也不得漏给下一次事件', async () => {
+    const fetchChangelog = vi.fn().mockResolvedValue(null);
+    const updater = createMockUpdater({
+      checkForUpdates: vi.fn().mockRejectedValue(new Error('net::ERR_INTERNET_DISCONNECTED')),
+    });
+    const service = createService(updater, { fetchChangelog, ...REACH_CHECK });
+
+    // 窗口检查以失败收场：它已经把 traceId 存好，但 update-available 永不到来，值悬在 service 里
+    await expect(checkInsideSpan(service)).rejects.toBeInstanceOf(AppError);
+
+    await service.checkSilently();
+
+    emitAvailable(updater, '1.15.0');
+    await vi.waitFor(() => expect(fetchChangelog).toHaveBeenCalled());
+
+    expect(fetchChangelog.mock.calls[0][1]).toBeUndefined();
+  });
+
+  it('被拒的检查不得顶替在跑那次检查的 traceId（守卫先于落值）', async () => {
+    const fetchChangelog = vi.fn().mockResolvedValue(null);
+    let release!: () => void;
+    const inflight = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const updater = createMockUpdater({ checkForUpdates: vi.fn(() => inflight) });
+    const service = createService(updater, { fetchChangelog, ...REACH_CHECK });
+
+    // 窗口手动检查卡在 checking：入口已把这次 traceId 存好
+    let firstTraceId = '';
+    let firstCheck: Promise<unknown> = Promise.resolve();
+    getTracer().startActiveSpan('ipc.receive:updater.check', undefined, () => {
+      firstTraceId = getTracer().getActiveContext()?.traceId ?? '';
+      firstCheck = service.check('window-manual');
+      return firstCheck;
+    });
+
+    // 检查还没完就又触发：托盘、重复点按、启动静默检查。三者都不许动在跑那次的链路
+    for (const rejected of ['tray', 'window-manual'] as const) {
+      await expect(service.check(rejected)).rejects.toSatisfy((err) => {
+        expect((err as AppError).code).toBe(ErrorCode.UPDATER_ALREADY_RUNNING);
+        return true;
+      });
+    }
+    await service.checkSilently();
+
+    release();
+    await firstCheck;
+    emitAvailable(updater, '1.15.0');
+    await vi.waitFor(() => expect(fetchChangelog).toHaveBeenCalled());
+
+    expect(fetchChangelog.mock.calls[0][1]).toBe(firstTraceId);
+  });
+
+  it('X-Trace-Id 真的落进 net.fetch 的请求头，非窗口来源下请求头为空', async () => {
     const fetchMock = vi.mocked(net.fetch as unknown as (...args: unknown[]) => Promise<unknown>);
     const response = { ok: true, text: async () => changelogSample() };
 
-    // ① 主动检查：头里是那次的 traceId
+    // ① 窗口来源：头里是那次的 traceId
     fetchMock.mockReset();
     fetchMock.mockResolvedValue(response);
     const manualUpdater = createMockUpdater();
@@ -859,13 +931,13 @@ describe('X-Trace-Id 只随主动检查透传到 CHANGELOG 抓取', () => {
     expect(url).toBe('https://raw.githubusercontent.com/test-owner/test-repo/v1.15.0/CHANGELOG.md');
     expect(manualInit.headers).toEqual({ 'X-Trace-Id': traceId });
 
-    // ② 无 IPC 上下文：请求头是空对象，不是带空值的头
+    // ② 托盘来源（即便有上下文）：请求头是空对象，不是带空值的头
     fetchMock.mockReset();
     fetchMock.mockResolvedValue(response);
     const silentUpdater = createMockUpdater();
     const silentService = createService(silentUpdater, REACH_CHECK);
 
-    await silentService.check();
+    await checkInsideSpan(silentService, 'tray');
     emitAvailable(silentUpdater, '1.15.0');
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
 

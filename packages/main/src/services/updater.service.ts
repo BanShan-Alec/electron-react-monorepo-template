@@ -4,9 +4,11 @@ import { ErrorCode, type ErrorCodeType } from '@app/shared/constants/error-codes
 import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import { APP_FEATURES, buildSentryTags, SENTRY_TAGS } from '@app/shared/constants/telemetry';
 import { WINDOW_IDS } from '@app/shared/constants/windows';
+import { updaterWindowCheckSourceSchema } from '@app/shared/schemas/updater';
 import type {
   Changelog,
   ChangelogSection,
+  UpdaterCheckSource,
   UpdaterMockAction,
   UpdaterProgress,
   UpdaterSnapshot,
@@ -51,6 +53,12 @@ export type OtaStage = (typeof OTA_STAGES)[keyof typeof OTA_STAGES];
 const APP_UPDATE_CONFIG_FILE = 'app-update.yml';
 
 /**
+ * 唯一把 traceId 带给 CHANGELOG 抓取的来源白名单：窗口侧那两条都跑在 IPC 调用链内。
+ * 直接取共享 schema 的枚举值，不再抄一遍字面量；白名单制——枚举日后新增来源时默认不携带。
+ */
+const WINDOW_CHECK_SOURCES = new Set<UpdaterCheckSource>(updaterWindowCheckSourceSchema.options);
+
+/**
  * UpdaterService 可注入依赖
  *
  * 默认实现面向真实运行环境；测试通过注入覆盖打包态判定、配置文件探测与发布源坐标，
@@ -65,7 +73,7 @@ export interface UpdaterServiceDeps {
   hasAppUpdateConfig?: () => boolean;
   /** GitHub 发布源坐标（默认编译期注入的 bundledRepository） */
   repository?: { readonly owner: string; readonly repo: string };
-  /** 抓取目标版本 CHANGELOG.md 原文（默认走 raw.githubusercontent.com）；第二参是主动检查那次的 traceId */
+  /** 抓取目标版本 CHANGELOG.md 原文（默认走 raw.githubusercontent.com）；第二参是窗口检查那次的 traceId */
   fetchChangelog?: (version: string, traceId?: string) => Promise<string | null>;
 }
 
@@ -130,7 +138,7 @@ export class UpdaterService {
   ) => Promise<string | null>;
 
   /**
-   * 主动检查（IPC 调用链内）那一次的 traceId，静默/托盘检查恒为 undefined。
+   * 窗口来源那一次检查的 traceId，托盘/静默检查恒为 undefined。
    *
    * `update-available` 事件在 `check()` 返回之后才到，此时 AsyncLocalStorage 的上下文
    * 已经退栈，事件回调里取不到任何 traceId。所以这里存一手，由事件回调取走并带到
@@ -705,7 +713,7 @@ export class UpdaterService {
           code: null,
         };
         this.emitState();
-        // 取走主动检查留下的 traceId：单次消费，避免下一次事件误用上一次的值
+        // 取走窗口来源检查留下的 traceId：单次消费，避免下一次事件误用上一次的值
         void this.attachChangelog(version, info.releaseNotes, this.takePendingTraceId());
         // 用户在 checking 阶段主动关过窗口就不再强行弹回：状态已落库，下次打开窗口即可看到
         if (this.userDismissedWindow) {
@@ -797,7 +805,7 @@ export class UpdaterService {
   }
 
   /**
-   * 取走并清空主动检查留下的 traceId（单次消费）：事件先到的顺序是有保证的，
+   * 取走并清空窗口来源检查留下的 traceId（单次消费）：事件先到的顺序是有保证的，
    * 但同一次检查只能关联一条抓取，不能让它漏给下一轮。
    */
   private takePendingTraceId(): string | undefined {
@@ -806,17 +814,21 @@ export class UpdaterService {
     return traceId;
   }
 
-  public async check(): Promise<UpdaterSnapshot> {
-    // 主动检查是唯一会带上 X-Trace-Id 的入口：只有它跑在 IPC 调用链内。托盘菜单与静默检查
-    // 没有 active context（返回 undefined），这行顺带把上一次的残留清干净。
-    this.pendingTraceId = getTracer().getActiveContext()?.traceId;
-
+  public async check(source: UpdaterCheckSource): Promise<UpdaterSnapshot> {
     if (this.snapshot.state === 'checking' || this.snapshot.state === 'downloading') {
+      // 被拒的调用不许碰 pendingTraceId：它可能属于一个仍在跑的窗口检查，
+      // 改写它会让那条链路的 X-Trace-Id 凭空消失或串到另一次点击上
       throw new AppError(
         'Updater is already running a check or download task',
         ErrorCode.UPDATER_ALREADY_RUNNING,
       );
     }
+
+    // 判据是显式来源，不是「有没有 active context」：托盘菜单即便将来被包进 span（很合理），
+    // 也不该冒充窗口那次检查。窗口来源才把当次 traceId 存一手供 update-available 取用。
+    this.pendingTraceId = WINDOW_CHECK_SOURCES.has(source)
+      ? getTracer().getActiveContext()?.traceId
+      : undefined;
 
     this.snapshot.state = 'checking';
     this.snapshot.error = null;
@@ -923,12 +935,14 @@ export class UpdaterService {
    * 不主动向用户展示报错或无更新状态，仅在发现新版本时触发通知/弹窗
    */
   public async checkSilently(): Promise<void> {
-    // 与 check() 对称：静默检查没有 IPC 上下文，这行确保它既不带 traceId、也不继承上次的
-    this.pendingTraceId = getTracer().getActiveContext()?.traceId;
-
     if (this.snapshot.state === 'checking' || this.snapshot.state === 'downloading') {
+      // 有检查在跑：残留归那次检查所有，静默检查不许清，否则它的 X-Trace-Id 会凭空消失
       return;
     }
+
+    // 静默来源恒为 undefined，不读上下文：它既不带 traceId，也不继承上一次窗口检查的残留
+    // （那次可能没等到 update-available，残留会被下一次事件当成「这次检查」的链路捎出去）
+    this.pendingTraceId = undefined;
 
     if (isTest) {
       return;

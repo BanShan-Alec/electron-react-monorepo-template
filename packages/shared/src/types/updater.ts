@@ -3,6 +3,8 @@ import type {
   changelogSchema,
   changelogSectionSchema,
   releaseInfoSchema,
+  updaterCheckInputSchema,
+  updaterCheckSourceSchema,
   updaterMockActionSchema,
   updaterProgressSchema,
   updaterSnapshotSchema,
@@ -10,6 +12,8 @@ import type {
 } from '../schemas/updater';
 
 export type UpdaterState = z.infer<typeof updaterStateSchema>;
+export type UpdaterCheckSource = z.infer<typeof updaterCheckSourceSchema>;
+export type UpdaterCheckInput = z.infer<typeof updaterCheckInputSchema>;
 export type UpdaterProgress = z.infer<typeof updaterProgressSchema>;
 export type ReleaseInfo = z.infer<typeof releaseInfoSchema>;
 export type ChangelogSection = z.infer<typeof changelogSectionSchema>;

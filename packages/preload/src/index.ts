@@ -12,7 +12,11 @@ import type { OpenExternalInput, ShowItemInFolderInput } from '@app/shared/schem
 import type { ElectronApi } from '@app/shared/types/api';
 import type { AppRuntimeEnv } from '@app/shared/types/env';
 import type { IpcCallOptions } from '@app/shared/types/telemetry';
-import type { UpdaterProgress, UpdaterSnapshot } from '@app/shared/types/updater';
+import type {
+  UpdaterCheckInput,
+  UpdaterProgress,
+  UpdaterSnapshot,
+} from '@app/shared/types/updater';
 import { APP_ENV_ARG_PREFIX, unpackRuntimeEnv } from '@app/shared/utils/env-packer';
 import { contextBridge, webUtils } from 'electron';
 import { loggerBridge } from './logger';
@@ -94,7 +98,8 @@ export const apiBridge: ElectronApi = {
   updater: {
     getState: (_payload, options) =>
       invokeTraced(IPC_CHANNELS.UPDATER_GET_STATE, undefined, options),
-    check: (_payload, options) => invokeTraced(IPC_CHANNELS.UPDATER_CHECK, undefined, options),
+    check: (input: UpdaterCheckInput, options) =>
+      invokeTraced(IPC_CHANNELS.UPDATER_CHECK, input, options),
     download: (_payload, options) =>
       invokeTraced(IPC_CHANNELS.UPDATER_DOWNLOAD, undefined, options),
     cancel: (_payload, options) => invokeTraced(IPC_CHANNELS.UPDATER_CANCEL, undefined, options),
