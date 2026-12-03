@@ -28,6 +28,7 @@ import { mainMessage } from '../i18n';
 import { getAppConfigStore } from '../modules/config.module';
 import { getLogManager } from '../modules/log.module';
 import { getWindow, sendToWindow } from '../modules/window/window-registry';
+import { getTracer } from '../telemetry/tracer';
 
 function isOtaSentryEnabled(): boolean {
   if (isTest || !isPackaged) return false;
@@ -64,8 +65,8 @@ export interface UpdaterServiceDeps {
   hasAppUpdateConfig?: () => boolean;
   /** GitHub 发布源坐标（默认编译期注入的 bundledRepository） */
   repository?: { readonly owner: string; readonly repo: string };
-  /** 抓取目标版本 CHANGELOG.md 原文（默认走 raw.githubusercontent.com） */
-  fetchChangelog?: (version: string) => Promise<string | null>;
+  /** 抓取目标版本 CHANGELOG.md 原文（默认走 raw.githubusercontent.com）；第二参是主动检查那次的 traceId */
+  fetchChangelog?: (version: string, traceId?: string) => Promise<string | null>;
 }
 
 /**
@@ -123,7 +124,19 @@ export class UpdaterService {
     readonly owner: string;
     readonly repo: string;
   };
-  private readonly fetchChangelogText: (version: string) => Promise<string | null>;
+  private readonly fetchChangelogText: (
+    version: string,
+    traceId?: string,
+  ) => Promise<string | null>;
+
+  /**
+   * 主动检查（IPC 调用链内）那一次的 traceId，静默/托盘检查恒为 undefined。
+   *
+   * `update-available` 事件在 `check()` 返回之后才到，此时 AsyncLocalStorage 的上下文
+   * 已经退栈，事件回调里取不到任何 traceId。所以这里存一手，由事件回调取走并带到
+   * CHANGELOG 抓取上——这是「事件推送/背景异步不带 trace」这条边界唯一的定向豁免。
+   */
+  private pendingTraceId?: string;
 
   private classifyError(err: unknown, fallback: ErrorCodeType): ErrorCodeType {
     if (err instanceof AppError) {
@@ -207,7 +220,8 @@ export class UpdaterService {
     this.detectAppUpdateConfig = deps.hasAppUpdateConfig ?? hasBundledAppUpdateConfig;
     this.repository = deps.repository ?? bundledRepository;
     this.fetchChangelogText =
-      deps.fetchChangelog ?? ((version) => this.fetchChangelogFromRepository(version));
+      deps.fetchChangelog ??
+      ((version, traceId) => this.fetchChangelogFromRepository(version, traceId));
     this.initElectronUpdater();
   }
 
@@ -218,11 +232,17 @@ export class UpdaterService {
    * 全部逻辑留在 Service 内部（不拆独立微型文件）：按包规则，测试接缝由
    * deps.fetchChangelog 注入，由 update-available 事件驱动端到端验证。
    */
-  private async fetchChangelogFromRepository(version: string): Promise<string | null> {
+  private async fetchChangelogFromRepository(
+    version: string,
+    traceId?: string,
+  ): Promise<string | null> {
     const { owner, repo } = this.repository;
     if (!owner || !repo) {
       return null;
     }
+    // raw.githubusercontent.com 看不到本机日志，这条请求头是把「用户点过的那次检查」与上游
+    // 抓取关联起来的唯一线索；没有 traceId（静默/托盘检查）时连头都不带。
+    const headers: Record<string, string> = traceId ? { 'X-Trace-Id': traceId } : {};
     // tag 前缀不假设：先试常规 v 前缀，404 再试无前缀形态，避免仓库 tag 无 v 时双数据源静默失效
     const encoded = encodeURIComponent(version);
     const tagCandidates = [`v${encoded}`, encoded];
@@ -231,7 +251,10 @@ export class UpdaterService {
     try {
       for (const tag of tagCandidates) {
         const url = `https://raw.githubusercontent.com/${owner}/${repo}/${tag}/CHANGELOG.md`;
-        const response = await net.fetch(url, { signal: controller.signal });
+        const response = await net.fetch(url, {
+          headers,
+          signal: controller.signal,
+        });
         if (!response.ok) {
           this.logger.warn(`CHANGELOG.md unavailable (${response.status}): ${url}`);
           continue;
@@ -271,13 +294,17 @@ export class UpdaterService {
    * 后台补发：update-available 已先带着 changelog: null 弹窗，抓取完成后再推一次状态。
    * 版本已变（用户又点了检查）则丢弃过期结果，避免串版本。
    */
-  private async attachChangelog(version: string, releaseNotes: unknown): Promise<void> {
+  private async attachChangelog(
+    version: string,
+    releaseNotes: unknown,
+    traceId?: string,
+  ): Promise<void> {
     try {
       // 新版本发布起优先消费正文内嵌的结构化 changelog；存量 release 走下方回退链
       let changelog: Changelog | undefined = this.extractEmbeddedChangelog(version, releaseNotes);
       if (!changelog) {
         try {
-          const markdown = await this.fetchChangelogText(version);
+          const markdown = await this.fetchChangelogText(version, traceId);
           if (markdown) {
             changelog = this.buildChangelogFromChangelogFile(version, markdown);
           }
@@ -678,7 +705,8 @@ export class UpdaterService {
           code: null,
         };
         this.emitState();
-        void this.attachChangelog(version, info.releaseNotes);
+        // 取走主动检查留下的 traceId：单次消费，避免下一次事件误用上一次的值
+        void this.attachChangelog(version, info.releaseNotes, this.takePendingTraceId());
         // 用户在 checking 阶段主动关过窗口就不再强行弹回：状态已落库，下次打开窗口即可看到
         if (this.userDismissedWindow) {
           this.logger.info('Update available while updater window dismissed; keeping it hidden');
@@ -768,7 +796,21 @@ export class UpdaterService {
     return this.snapshot.state;
   }
 
+  /**
+   * 取走并清空主动检查留下的 traceId（单次消费）：事件先到的顺序是有保证的，
+   * 但同一次检查只能关联一条抓取，不能让它漏给下一轮。
+   */
+  private takePendingTraceId(): string | undefined {
+    const traceId = this.pendingTraceId;
+    this.pendingTraceId = undefined;
+    return traceId;
+  }
+
   public async check(): Promise<UpdaterSnapshot> {
+    // 主动检查是唯一会带上 X-Trace-Id 的入口：只有它跑在 IPC 调用链内。托盘菜单与静默检查
+    // 没有 active context（返回 undefined），这行顺带把上一次的残留清干净。
+    this.pendingTraceId = getTracer().getActiveContext()?.traceId;
+
     if (this.snapshot.state === 'checking' || this.snapshot.state === 'downloading') {
       throw new AppError(
         'Updater is already running a check or download task',
@@ -881,6 +923,9 @@ export class UpdaterService {
    * 不主动向用户展示报错或无更新状态，仅在发现新版本时触发通知/弹窗
    */
   public async checkSilently(): Promise<void> {
+    // 与 check() 对称：静默检查没有 IPC 上下文，这行确保它既不带 traceId、也不继承上次的
+    this.pendingTraceId = getTracer().getActiveContext()?.traceId;
+
     if (this.snapshot.state === 'checking' || this.snapshot.state === 'downloading') {
       return;
     }

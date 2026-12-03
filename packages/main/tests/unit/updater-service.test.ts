@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { AppError } from '@app/main/errors/AppError';
 import { UpdaterService, type UpdaterServiceDeps } from '@app/main/services/updater.service';
+import { getTracer } from '@app/main/telemetry/tracer';
 import { ErrorCode } from '@app/shared/constants/error-codes';
 import { encodeEmbeddedChangelog } from '@app/shared/utils/changelog-codec';
 import { net } from 'electron';
@@ -774,5 +775,101 @@ describe('内嵌 changelog 优先路径：release 正文 HTML 注释直达', () 
     expect(service.getSnapshot().changelog?.sections[0].items).toContain(
       '**settings:** 支持开机自启 ([#104](https://example.com/pull/104))',
     );
+  });
+});
+
+describe('X-Trace-Id 只随主动检查透传到 CHANGELOG 抓取', () => {
+  const REACH_CHECK = {
+    isPackaged: () => true,
+    hasAppUpdateConfig: () => false,
+  };
+
+  /**
+   * 主动检查的语境：渲染端 callIpc('updater.check') 经 handleTraced 建立的 span
+   * 在本次 await 链内是 active context，check() 从这里取 traceId。
+   */
+  async function checkInsideSpan(service: UpdaterService): Promise<string> {
+    let traceId = '';
+    await getTracer().startActiveSpan('ipc.receive:updater.check', undefined, async () => {
+      traceId = getTracer().getActiveContext()?.traceId ?? '';
+      await service.check();
+    });
+    return traceId;
+  }
+
+  it('主动检查（IPC 调用链内）把当次 traceId 带到 update-available 之后的抓取', async () => {
+    const fetchChangelog = vi.fn().mockResolvedValue(null);
+    const updater = createMockUpdater();
+    const service = createService(updater, { fetchChangelog, ...REACH_CHECK });
+
+    const traceId = await checkInsideSpan(service);
+    expect(traceId).toMatch(/^[0-9a-f]{32}$/);
+
+    emitAvailable(updater, '1.15.0');
+    await vi.waitFor(() => expect(fetchChangelog).toHaveBeenCalled());
+
+    // 事件在 check() 退栈之后才到，traceId 靠 service 存一手才没丢
+    expect(fetchChangelog.mock.calls[0][1]).toBe(traceId);
+  });
+
+  it('托盘菜单 / 静默检查没有 active context，抓取不携带 traceId', async () => {
+    const fetchChangelog = vi.fn().mockResolvedValue(null);
+    const updater = createMockUpdater();
+    const service = createService(updater, { fetchChangelog, ...REACH_CHECK });
+
+    await service.check();
+    emitAvailable(updater, '1.15.0');
+    await vi.waitFor(() => expect(fetchChangelog).toHaveBeenCalled());
+
+    expect(fetchChangelog.mock.calls[0][1]).toBeUndefined();
+  });
+
+  it('traceId 单次消费：下一次事件不会复用上一次检查的值', async () => {
+    const fetchChangelog = vi.fn().mockResolvedValue(null);
+    const updater = createMockUpdater();
+    const service = createService(updater, { fetchChangelog, ...REACH_CHECK });
+
+    await checkInsideSpan(service);
+    emitAvailable(updater, '1.15.0');
+    await vi.waitFor(() => expect(fetchChangelog).toHaveBeenCalledTimes(1));
+
+    // 第二轮：无上下文的检查把残留清掉，事件拿不到旧值
+    await service.check();
+    emitAvailable(updater, '1.16.0');
+    await vi.waitFor(() => expect(fetchChangelog).toHaveBeenCalledTimes(2));
+
+    expect(fetchChangelog.mock.calls[1][1]).toBeUndefined();
+  });
+
+  it('X-Trace-Id 真的落进 net.fetch 的请求头，空语境下请求头为空', async () => {
+    const fetchMock = vi.mocked(net.fetch as unknown as (...args: unknown[]) => Promise<unknown>);
+    const response = { ok: true, text: async () => changelogSample() };
+
+    // ① 主动检查：头里是那次的 traceId
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue(response);
+    const manualUpdater = createMockUpdater();
+    const manualService = createService(manualUpdater, REACH_CHECK);
+
+    const traceId = await checkInsideSpan(manualService);
+    emitAvailable(manualUpdater, '1.15.0');
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+
+    const [url, manualInit] = fetchMock.mock.calls[0] as [string, { headers: unknown }];
+    expect(url).toBe('https://raw.githubusercontent.com/test-owner/test-repo/v1.15.0/CHANGELOG.md');
+    expect(manualInit.headers).toEqual({ 'X-Trace-Id': traceId });
+
+    // ② 无 IPC 上下文：请求头是空对象，不是带空值的头
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue(response);
+    const silentUpdater = createMockUpdater();
+    const silentService = createService(silentUpdater, REACH_CHECK);
+
+    await silentService.check();
+    emitAvailable(silentUpdater, '1.15.0');
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+
+    const [, silentInit] = fetchMock.mock.calls[0] as [string, { headers: unknown }];
+    expect(silentInit.headers).toEqual({});
   });
 });
