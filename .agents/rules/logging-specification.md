@@ -50,6 +50,7 @@ logger.error(`Renderer process gone unexpectedly: reason=${details.reason}`);
 ## 6. 跨进程排障链路（trace_id 约定）
 
 - **invoke 主干已通**：走 `callIpc` 的调用失败，渲染失败行（`logIpc`）、主进程同一调用的日志行（AsyncLocalStorage 注入）、`traces.ndjson` span 三处共用同一 trace_id，凭行内 `[trace_id:...]` 互查。
+- **trace_id 来源可控**：默认由 preload 现造；调用点在 `IpcCallOptions.traceId` 预生成时以传入值为准（preload 归一为小写，非法值当场抛错，不静默换成新 id）。一次调用一个 id，不得复用。若主进程未沿用预生成值，`callIpc` 的断链哨兵会记一行 `trace_id broken`——看到这行说明页面上的号对不上日志，先查 traceparent 而不是查业务。
 - **事件推送路径无 trace**：不经 invoke 的错误（如 `updater:event:state` 推送）其呈现行不带 trace_id、不产生 span，真实原因按写入点文案到 `main.log` 检索（降级查法）。
 - **主进程背景异步无 trace 属预期**：electron-updater 事件回调、定时器等不在任何 invoke 上下文内，按写入点文案检索即可。
 - **启动静默降级必须有行**：UI 静默回落默认值（如 `config.get` 失败不弹窗）时，落盘日志是唯一痕迹，不得空吞——这是「UI 有错必有行」铁律在无提示侧的对偶。

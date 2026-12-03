@@ -6,13 +6,13 @@
 
 Preload 运行在拥有部分 Node 能力但启用了沙箱与上下文隔离的桥接环境中，`src/` 职责划分如下：
 
-| 文件/模块                 | 核心职责                                                         | 依赖与可见性约束                                                           |
-| :------------------------ | :--------------------------------------------------------------- | :------------------------------------------------------------------------- |
-| `index.ts`                | 聚合实现并暴露 `apiBridge`（`contextBridge.exposeInMainWorld`）  | 必须显式声明类型为 `ElectronApi`，严禁泄露 Node 原生模块                   |
-| `env.ts`                  | 从启动参数解包运行环境（`resolveIsDev`）                         | 供 `logger.ts` 等非 `index` 入口复用；解包失败按非开发构建处理             |
-| `logger.ts`               | 渲染进程全局 logger 桥接                                         | 静默直调 `ipcRenderer.invoke(DIAGNOSTICS_LOG)` 落盘，避免日志递归生成 span |
-| `push-channels.ts`        | 推送事件通道原语（`createStickyChannel` / `createEventChannel`） | 粘性通道常驻缓存重放消灭时序竞态；事件通道成对释放，编译期品牌类型互斥     |
-| `telemetry/ipc-tracer.ts` | 跨进程全链路追踪桥接                                             | 生成 W3C traceparent 并挂载 `__trace_carrier` 实现跨进程追踪透传           |
+| 文件/模块                 | 核心职责                                                         | 依赖与可见性约束                                                                                 |
+| :------------------------ | :--------------------------------------------------------------- | :----------------------------------------------------------------------------------------------- |
+| `index.ts`                | 聚合实现并暴露 `apiBridge`（`contextBridge.exposeInMainWorld`）  | 必须显式声明类型为 `ElectronApi`，严禁泄露 Node 原生模块                                         |
+| `env.ts`                  | 从启动参数解包运行环境（`resolveIsDev`）                         | 供 `logger.ts` 等非 `index` 入口复用；解包失败按非开发构建处理                                   |
+| `logger.ts`               | 渲染进程全局 logger 桥接                                         | 静默直调 `ipcRenderer.invoke(DIAGNOSTICS_LOG)` 落盘，避免日志递归生成 span                       |
+| `push-channels.ts`        | 推送事件通道原语（`createStickyChannel` / `createEventChannel`） | 粘性通道常驻缓存重放消灭时序竞态；事件通道成对释放，编译期品牌类型互斥                           |
+| `telemetry/ipc-tracer.ts` | 跨进程全链路追踪桥接                                             | 生成或复用（`IpcCallOptions.traceId`）W3C traceparent，挂载 `__trace_carrier` 实现跨进程追踪透传 |
 
 > **构建与挂载约定**：Vite 以 lib 模式输出 CJS 产物 `dist/index.cjs`（Electron 外置，`@sentry/electron` 经 `ssr.noExternal` 主动内联），主进程在创建窗口时以绝对物理路径挂载。
 

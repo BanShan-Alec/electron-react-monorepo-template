@@ -12,10 +12,10 @@ type CounterAction = 'increment' | 'decrement' | 'reset';
 async function runCounterAction(action: CounterAction, step: number): Promise<CounterResult> {
   // 多 channel 编排：service 内部逐个 callIpc，保留统一解构与日志
   if (action === 'increment') {
-    return callIpc('counter.increment', [{ step }]);
+    return callIpc('counter.increment', { step });
   }
   if (action === 'decrement') {
-    return callIpc('counter.decrement', [{ step }]);
+    return callIpc('counter.decrement', { step });
   }
   return callIpc('counter.reset');
 }
