@@ -18,20 +18,20 @@ AI 在 renderer 写样式的执行层规范。**颜色值不在这里复制**：
 
 ## 2. 十二个系统
 
-| 系统             | 取值                                                    | 规则                                              |
-| ---------------- | ------------------------------------------------------- | ------------------------------------------------- |
-| font-size        | 12 / 14 / 16 / 24 / 36（`text-xs/sm/base/2xl/4xl`）     | 禁止 `text-[Npx]`；UI 最小 12px                   |
-| font-weight      | 400 / 500 / 600                                         | 700 只出现在 antd 组件内部；正文不加粗            |
-| line-height      | 默认；标题 `leading-tight`；长文/代码 `leading-relaxed` | 不逐处手调                                        |
-| color            | 文字三档 + 语义四色（§3）                               | 语义色不做正文前景                                |
-| margin / padding | Tailwind 4px 阶（Tabs 底边对缝允许 `-mb-px`）           | 组间距 > 组内距                                   |
-| width            | 看板 `max-w-7xl`；架构 `max-w-5xl`                      | 同页不混用两种内容列宽                            |
-| height           | 控件 28（SM）/ 32；卡片随内容                           | 行内等高由 `AppCard` body flex 承担               |
-| box-shadow       | `.app-card` 一组三级投影，hover 时加深                  | 不另写自定义阴影                                  |
-| border-radius    | 4（logo）/ 6（图标块）/ 8（卡片、面板）/ full（圆点）   | 内层半径 = 外层 − padding                         |
-| border-width     | 统一 1px                                                | 更弱的分隔用透明度（`/40`、`/60`），不用更细的 px |
-| opacity          | 表面/描边只用 10/20/30/40/60/80                         | 文字不用 alpha 造灰，取三档文字色                 |
-| z-index          | 30（sticky header）/ 50（overlay）                      | 新增层级先登记，禁止 9999                         |
+| 系统             | 取值                                                                    | 规则                                              |
+| ---------------- | ----------------------------------------------------------------------- | ------------------------------------------------- |
+| font-size        | 12 / 14 / 16 / 24 / 36（`text-xs/sm/base/2xl/4xl`）                     | 禁止 `text-[Npx]`；UI 最小 12px                   |
+| font-weight      | 400 / 500 / 600                                                         | 700 只出现在 antd 组件内部；正文不加粗            |
+| line-height      | 默认；标题 `leading-tight`；长文/代码 `leading-relaxed`                 | 不逐处手调                                        |
+| color            | 文字三档 + 语义四色（§3）                                               | 语义色不做正文前景                                |
+| margin / padding | Tailwind 4px 阶（Tabs 底边对缝允许 `-mb-px`）                           | 组间距 > 组内距                                   |
+| width            | 看板 `max-w-7xl`；架构 `max-w-5xl`                                      | 同页不混用两种内容列宽                            |
+| height           | 控件 28（SM）/ 32；卡片随内容                                           | 行内等高由 `AppCard` body flex 承担               |
+| box-shadow       | `.app-card` 一组三级投影；hover 浅色加深投影、深色换纯黑更散影（见 §5） | 不另写自定义阴影                                  |
+| border-radius    | 4（logo）/ 6（图标块）/ 8（卡片、面板）/ full（圆点）                   | 内层半径 = 外层 − padding                         |
+| border-width     | 统一 1px                                                                | 更弱的分隔用透明度（`/40`、`/60`），不用更细的 px |
+| opacity          | 表面/描边只用 10/20/30/40/60/80                                         | 文字不用 alpha 造灰，取三档文字色                 |
+| z-index          | 30（sticky header）/ 50（overlay）                                      | 新增层级先登记，禁止 9999                         |
 
 ### 文案与膨胀
 
@@ -98,8 +98,11 @@ function DeviceList({ items }: { items: Item[] }) {
 - 一律 `AppCard`，不直接用 antd `Card`，不再引入 `glass-card`。
 - 卡片只有一个内容块时，给它 `flex-1`（body 已是 flex column），避免行内等高留下空白。
 - 卡片头右侧动作（`extra`）与标题之间由 `AppCard` 统一留 12px，不在各卡片里手写 `ml-*`。
-- hover 由 `AppCard` 提供（保持描边颜色、加深投影），组件内不再写 `hover:border-*`。
+- hover 由 `AppCard` 提供（保持描边颜色）；组件内不再写 `hover:border-*`。
+  **浅/深是两套，都只动阴影**：浅色 hover 加深投影；深色投影换成纯黑、更深更散。
+  深色不能沿用浅色公式——`color-text-primary` 在深色下是白色，`color-mix` 出来是一圈白色晕光；也**不抬背景**，抬面会让整张卡片变亮、看上去像在发光。
 - 卡内凹槽用 `bg-background-sunken`；页面上的浮起卡片用 `bg-background-elevated`。
+- **画布与文档站同底色**：`styles/antd-theme.ts` 的 `CANVAS_TOKENS` 把两个模式都对齐文档站——浅色 `colorBgLayout #fafafa`（gray14）+ 白容器；深色画布 `#151515`（gray2）→ 容器 `#1b1b1b`（gray4）→ 浮层 `#242424`（gray5）。三个值必须成组改：只抬画布会把 antd 容器的默认 `#141414` 压到比画布还暗，卡片凹下去。容器色同时是主进程首帧底色（`titlebar-overlay.ts` 的 `getWindowBackgroundColor()`，与 WCO overlay 同源），改一处必须同步另一处，否则冷启动第一帧会闪。
 
 ### 状态标签：`StatusTag`
 
@@ -148,6 +151,22 @@ function DeviceList({ items }: { items: Item[] }) {
 | 同组元素之间             | 间距 | 遵循 §2「组间距 > 组内距」                         |
 
 禁止用默认 `border-border`（1px 实心灰）切分区：它比卡片描边重一档，会把标题栏之类的固定区永久顶到最前面。
+
+### 文档式长页：不套卡（导航「调用链路」，路由 `/architecture`）
+
+这一页不是数据集看板，是「一次调用的逐层解剖」——内容是连续叙述，没有并列数据块。该页**不套 `AppCard`**（上表「滚动区里的内容块 → 卡片」的登记例外），结构为 hero → 三段章节：
+
+- **hero 取文档站 `index.mdx` 的字级**：12px 等宽 kicker → `clamp(24px, 3vw, 36px)` 标题（任意值里的 px 也在门禁口径内，端点必须落在字级阶上）（`leading-[1.08]`、`tracking-[-0.02em]`）→ 16px 导语（`text-base`、`leading-[1.7]`、`max-w-prose`；文档站用 15px，本仓字级阶只有 12/14/16/24/36，取 16）。页面最大字号就是这里，别再往下摆第二大的标题。
+- **三段章节按「在哪里发生」命名**：`渲染进程` 01–02 / `主进程` 03–04 / `回到渲染进程` 05–06——三个标签连起来读就是一个往返，不靠比喻。
+- **间距四档**（这是层次的主要手段）：hero→首章 40 / 章节间 56 / 站间 24 / 站内 10。56 是页面的最大空档。
+- **竖轴只活在章节内部**：1px `bg-border/60` 发丝线，序号与内容都在线右侧；跨章节的 56px 空白里没有线，那正是「换章」的信号。
+- **段头 = 12px 等宽标签 + 一条 `border-t border-border/60` 拉满右侧**：那根线把 48px 空白「撑满」，读起来是新的一章而不是排版松了。
+- **序号用等宽两位数** `01`–`06`（`font-mono tabular-nums` 12px 次要色，与标题共用 `leading-5` 对齐基线），**不用实心圆点**：圆点 + 连线的组合是步骤条组件的语汇，会被读成表单向导。
+- **代码井** `bg-background-elevated` + `border-border/60` + radius 8；收益说明降为 12px 次要色**留在井下方**（散文不应先于证据出现）。
+- **收益说明不带语义色图标**：同一个绿色对勾重复六次会把注意力从代码挪到对勾上。
+- **页面唯一的动作**（`运行 system.ping`）用 default 按钮 + 等宽文案；primary 留给真正的表单提交。
+- **空态不套框**：跑之前只有一行「尚未发起调用」；结果井**随 traceId 出现**——号在发起前就造好，不必等返回，这正是预生成的意义。返回后再补上 data / 耗时 / 失败文案。
+- **结果井三段式**：成败两侧都摆 `traceId`（由调用点在发起前自己生成、经 `callIpc` 的 options 交给 preload；失败侧以 `IpcError` 回传值为准——两者同为 32 位 hex 且可复制，它是这页唯一能拿去对账主进程日志的东西），成功侧再摆渲染端往返耗时（本页在发起前后自己计时）与解包后的 `data`，失败侧摆「错误消息（语义 code）」。不再展示 `Result` 信封本身：lib 已把它解成 data/异常，页面不该再演一遍解包。
 
 ### 窗口头部工具条 / 溢出菜单
 

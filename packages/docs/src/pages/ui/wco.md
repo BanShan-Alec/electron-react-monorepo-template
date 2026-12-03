@@ -55,14 +55,14 @@ const windowOptions = {
 
 ### 窗口底色与 Overlay 同源防白闪
 
-底色与控制按钮颜色收口在 `titlebar-overlay.ts` 单一真源，直接对齐 Ant Design 容器底色（深色 `#141414` / 浅色 `#ffffff`）；运行时主题切换由 `NativeThemeModule` 调用 `setTitleBarOverlay()` 仅在 win32 同步刷新：
+底色与控制按钮颜色收口在 `titlebar-overlay.ts` 单一真源，直接对齐 Ant Design 容器底色（深色 `#1b1b1b` / 浅色 `#ffffff`）；运行时主题切换由 `NativeThemeModule` 调用 `setTitleBarOverlay()` 仅在 win32 同步刷新：
 
 → 源码：[packages/main/src/modules/window/titlebar-overlay.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/modules/window/titlebar-overlay.ts)
 
 ```ts
 // 节选：底色与 Overlay 同源生成（省略 canUpdateTitleBarOverlay）
 export function getWindowBackgroundColor(): string {
-  return nativeTheme.shouldUseDarkColors ? '#141414' : '#ffffff';
+  return nativeTheme.shouldUseDarkColors ? '#1b1b1b' : '#ffffff';
 }
 
 export function getTitleBarOverlayOptions(): { color: string; symbolColor: string } {

@@ -29,7 +29,7 @@ const _Header = (props: HeaderProps) => {
   const appName = window.__APP_ENV__?.appName || 'Electron App';
   const tabItems = [
     { key: '/dashboard', label: t`总览看板` },
-    { key: '/architecture', label: t`架构全貌` },
+    { key: '/architecture', label: t`调用链路` },
     { key: '/docs', label: t`文档站` },
   ];
 

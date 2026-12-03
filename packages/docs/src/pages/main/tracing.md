@@ -48,11 +48,11 @@ sequenceDiagram
     P-->>R: 返回 Result
 ```
 
-链路只有一条主线：Preload 在 `invokeTraced` 里生成 `traceId` / `spanId` 并序列化成 W3C `traceparent`，塞进 `__trace_carrier`；主进程 `handleTraced` 先用 `isTracedIpcPayload` 守卫判定载荷，命中才解包并 `extract` 出父上下文，再交给 `Tracer.startActiveSpan` 在 `AsyncLocalStorage` 里 `run`；此后这条异步调用链上的日志前缀、Span 落盘、返回值注入都从同一份上下文取值。
+链路只有一条主线：Preload 在 `invokeTraced` 里生成（或复用调用点预生成的）`traceId` 与 `spanId`，并序列化成 W3C `traceparent`，塞进 `__trace_carrier`；主进程 `handleTraced` 先用 `isTracedIpcPayload` 守卫判定载荷，命中才解包并 `extract` 出父上下文，再交给 `Tracer.startActiveSpan` 在 `AsyncLocalStorage` 里 `run`；此后这条异步调用链上的日志前缀、Span 落盘、返回值注入都从同一份上下文取值。
 
-### 关键实现：Preload 生成并注入 traceparent
+### 关键实现：Preload 生成（或复用）并注入 traceparent
 
-所有业务 IPC 请求都由 `invokeTraced` 生成 W3C 上下文，作为元数据随载荷下发；`callOptions` 一并透传，供主进程决定是否记录成功 Span：
+所有业务 IPC 请求都由 `invokeTraced` 生成 W3C 上下文，作为元数据随载荷下发；`callOptions` 一并透传，供主进程决定是否记录成功 Span，其中可选携带调用点预生成的 `traceId`——存在即复用，不再另生成：
 
 → 源码：[packages/preload/src/telemetry/ipc-tracer.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/src/telemetry/ipc-tracer.ts)
 
@@ -62,7 +62,7 @@ export async function invokeTraced<R = unknown, T = unknown>(
   data?: T,
   callOptions?: IpcCallOptions,
 ): Promise<R> {
-  const traceId = generateTraceId();
+  const traceId = resolveTraceId(callOptions);
   const spanId = generateSpanId();
   const traceparent = serializeTraceParent({
     traceId,
@@ -138,6 +138,8 @@ export async function invokeTraced<R = unknown, T = unknown>(
   - `IPC_CHANNELS.DIAGNOSTICS_LOG` 必须传 `{ trace: false }` 给 `handleTraced` 豁免 Span 与 IPC 调试日志（同时仍统一解包 `TracedIpcPayload`、校验入参并包装 `Result`）。若日志管道自身生成 Span 并触发日志，将导致“日志触发遥测、遥测触发日志”的递归自噪。
 - **高频成功轮询可关闭成功 Span 写入**：
   - 心跳或高频轮询可在 `IpcCallOptions` 传入 `recordSuccess: false`，仅在 `state.status === 'ERROR'` 或抛出异常时调用 `manualSpan.end` 写入 `traces.ndjson`。
+- **需要页面先拿到 traceId 时在调用点预生成**：
+  - 界面要在失败弹窗里直接给出可复制的 trace_id（而不是等日志里翻），就在发起前 `generateTraceId()` 并作为 `IpcCallOptions.traceId` 传入；preload 归一为小写后复用到 traceparent，主进程据此续接同一条链路。一次调用一个 id，不得复用到第二次调用（否则主进程会造出并列的多条根 span）。渲染层若传了预生成值而主进程回了另一个 id，`callIpc` 会记一行 `trace_id broken` 哨兵。
 
 ## 延伸阅读
 
