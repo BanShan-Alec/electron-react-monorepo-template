@@ -117,71 +117,57 @@ test.describe('Feature interactions', () => {
       .toBe(before.borderColor);
   });
 
-  test('architecture code samples can be copied independently', async ({ page }) => {
-    await page.getByRole('tab', { name: '架构全貌' }).click();
+  test('call chain page runs a real ping and copies its traceId', async ({ page }) => {
+    try {
+      await page.getByRole('tab', { name: '调用链路' }).click();
 
-    const installClipboardStub = (mode: 'record' | 'reject') =>
-      page.evaluate((clipboardMode) => {
-        const state = window as Window & {
-          __clipboardOwnDescriptor?: PropertyDescriptor | null;
-          __copiedTexts?: string[];
-        };
-        // 只保存一次原始描述符，后续替换 stub 不能覆盖它
-        if (state.__clipboardOwnDescriptor === undefined) {
-          state.__clipboardOwnDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
-        }
+      await expect(page.getByText('尚未发起调用')).toBeVisible();
+
+      await page.getByRole('button', { name: '运行 system.ping' }).click();
+      await expect(page.getByText('调用成功')).toBeVisible();
+
+      // 结果井展示渲染端解包后的 data（不再是 Result 信封：信封在 lib 层已解成 data/异常）
+      const resultBlock = page.locator('pre').filter({ hasText: '"message": "pong"' });
+      await expect(resultBlock).toBeVisible();
+      const resultText = await resultBlock.textContent();
+      expect((JSON.parse(resultText ?? '{}') as { message?: string }).message).toBe('pong');
+
+      // traceId 由调用元数据单独摆出来：成功侧也必须拿到真实的 32 位 hex
+      const traceIdLocator = page.getByText(/^[0-9a-f]{32}$/);
+      await expect(traceIdLocator).toBeVisible();
+      const traceId = (await traceIdLocator.textContent()) ?? '';
+      expect(traceId).toMatch(/^[0-9a-f]{32}$/);
+
+      // traceId 是这页唯一可复制的文本：按钮必须把 traceId 本身送进剪贴板
+      await page.evaluate(() => {
+        const state = window as Window & { __copiedTraceId?: string };
+        state.__copiedTraceId = '';
         Object.defineProperty(navigator, 'clipboard', {
           configurable: true,
           value: {
             writeText: async (text: string) => {
-              if (clipboardMode === 'reject') throw new Error('clipboard unavailable');
-              state.__copiedTexts ??= [];
-              state.__copiedTexts.push(text);
+              state.__copiedTraceId = text;
             },
           },
         });
-      }, mode);
-
-    const restoreClipboard = () =>
-      page.evaluate(() => {
-        const state = window as Window & {
-          __clipboardOwnDescriptor?: PropertyDescriptor | null;
-          __copiedTexts?: string[];
-        };
-        if (state.__clipboardOwnDescriptor) {
-          Object.defineProperty(navigator, 'clipboard', state.__clipboardOwnDescriptor);
-        } else {
-          Reflect.deleteProperty(navigator, 'clipboard');
-        }
-        delete state.__clipboardOwnDescriptor;
-        delete state.__copiedTexts;
-        window.getSelection()?.removeAllRanges();
       });
 
-    try {
-      await installClipboardStub('record');
-
-      const copyButtons = page.getByRole('button', { name: '复制代码' });
-      await expect(copyButtons).toHaveCount(2);
-      const expectedSamples = await page
-        .locator('pre')
-        .evaluateAll((elements) => elements.map((element) => element.textContent?.trim()));
-
-      await copyButtons.nth(0).click();
-      await expect(page.getByText('代码已复制')).toBeVisible();
-      await copyButtons.nth(1).click();
-      await expect(page.getByText('代码已复制').last()).toBeVisible();
-
-      const copied = await page.evaluate(
-        () => (window as Window & { __copiedTexts?: string[] }).__copiedTexts,
-      );
-      expect(copied).toEqual(expectedSamples);
-
-      await installClipboardStub('reject');
-      await copyButtons.nth(1).click();
-      await expect(page.getByText('复制代码失败')).toBeVisible();
+      await page.getByRole('button', { name: '复制 traceId' }).click();
+      await expect(page.getByText('traceId 已复制')).toBeVisible();
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => (window as Window & { __copiedTraceId?: string }).__copiedTraceId ?? '',
+          ),
+        )
+        .toBe(traceId);
     } finally {
-      await restoreClipboard();
+      await page.evaluate(() => {
+        const state = window as Window & { __copiedTraceId?: string };
+        Reflect.deleteProperty(navigator, 'clipboard');
+        delete state.__copiedTraceId;
+      });
+      // 跨文件共用同一个 Electron 实例：收尾必须回到看板，避免后续 spec 找不到看板按钮
       await page.getByRole('tab', { name: '总览看板' }).click();
     }
   });
