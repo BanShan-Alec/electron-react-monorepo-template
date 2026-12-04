@@ -149,8 +149,8 @@ msgid "下载进度"
 msgstr "下载进度"
 
 #: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "下面五段代码取自本仓库当前源码：契约在编译期防漂移，Zod 在边界拦脏数据，traceparent 从渲染端一路带到主进程。最后一站可以现场跑一次：traceId 在发起前就上屏，返回后给出解包后的 data 与往返耗时。"
-msgstr "下面五段代码取自本仓库当前源码：契约在编译期防漂移，Zod 在边界拦脏数据，traceparent 从渲染端一路带到主进程。最后一站可以现场跑一次：traceId 在发起前就上屏，返回后给出解包后的 data 与往返耗时。"
+msgid "下面五段代码取自本仓库当前源码：契约在编译期防漂移，Zod 在边界拦脏数据，traceparent 从渲染端一路带到主进程。右上角可以切到现场演示：traceId 在发起前就上屏，返回后给出解包后的 data 与往返耗时。"
+msgstr "下面五段代码取自本仓库当前源码：契约在编译期防漂移，Zod 在边界拦脏数据，traceparent 从渲染端一路带到主进程。右上角可以切到现场演示：traceId 在发起前就上屏，返回后给出解包后的 data 与往返耗时。"
 
 #: src/features/architecture/components/ArchitectureView/index.tsx
 msgid "不感知 IPC 与窗口的纯 TypeScript 单例，纯 Node 环境毫秒级单测"
@@ -919,3 +919,7 @@ msgstr "页面首屏正忙于挂载各功能组件与渲染，测速回调在任
 #: src/features/docs/components/DocsView/index.tsx
 msgid "项目文档站"
 msgstr "项目文档站"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "现场回执"
+msgstr "现场回执"

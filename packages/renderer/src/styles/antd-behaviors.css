@@ -1,0 +1,46 @@
+/*
+ * 本项目覆盖的 antd 行为补丁：加载图标、Select 行距、Segmented 间隙。
+ * 类名统一 app- 前缀，与工具类区分；入 @layer components，utilities 仍可覆盖。
+ * 配套：AppProviders 的 ConfigProvider 组件配置负责把类挂到对应节点上，
+ * Select 的 optionPadding 反补在 styles/antd-theme.ts。
+ */
+@layer components {
+  @keyframes app-loading-rotate {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .app-loading-icon {
+    vertical-align: -0.125em;
+  }
+
+  /* 旋内层 <g> 而不是外层 <svg>：1em 盒子恒定，小尺寸下描边不抖 */
+  .app-loading-spin {
+    animation: app-loading-rotate 1s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /*
+   * Select 选项行间的真实透明间隙：hover / 选中底色停在 padding box，
+   * 上下 2px 透明边框露出的是下拉底色，相邻行不再贴在一起。
+   * 边框计入 offsetHeight，行高增量由 optionPadding 上下各减 2px 反补。
+   * 单类即可：胜出靠 @layer 顺序（components 在 antd 之后），不靠加倍特异性。
+   */
+  .app-select-item {
+    border-top: 2px solid transparent;
+    border-bottom: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  /*
+   * antd 没有 Segmented 项间隙的 token，末项不加（右边会多出一截）。
+   * 宽度直接读 antd 的 cssVar --ant-segmented-track-padding（本仓显式定为 2，见
+   * styles/antd-theme.ts）：药丸四周的留白与项与项之间的缝是同一道分槽线，必须同源，
+   * 两处各写一个 2 就会改一处错一处。fallback 兜住 cssVar 未开启的情况。
+   */
+  .app-segmented-item:not(:last-child) {
+    margin-inline-end: var(--ant-segmented-track-padding, 2px);
+  }
+}

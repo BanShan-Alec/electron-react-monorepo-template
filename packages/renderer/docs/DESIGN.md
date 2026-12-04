@@ -154,19 +154,39 @@ function DeviceList({ items }: { items: Item[] }) {
 
 ### 文档式长页：不套卡（导航「调用链路」，路由 `/architecture`）
 
-这一页不是数据集看板，是「一次调用的逐层解剖」——内容是连续叙述，没有并列数据块。该页**不套 `AppCard`**（上表「滚动区里的内容块 → 卡片」的登记例外），结构为 hero → 三段章节：
+这一页不是数据集看板，是「一次调用的逐层解剖」——内容是连续叙述，没有并列数据块。该页**不套 `AppCard`**（上表「滚动区里的内容块 → 卡片」的登记例外），结构为 hero → 两片视图（链路 5 站 / 现场演示）：
 
 - **hero 取文档站 `index.mdx` 的字级**：12px 等宽 kicker → `clamp(24px, 3vw, 36px)` 标题（任意值里的 px 也在门禁口径内，端点必须落在字级阶上）（`leading-[1.08]`、`tracking-[-0.02em]`）→ 16px 导语（`text-base`、`leading-[1.7]`、`max-w-prose`；文档站用 15px，本仓字级阶只有 12/14/16/24/36，取 16）。页面最大字号就是这里，别再往下摆第二大的标题。
-- **三段章节按「在哪里发生」命名**：`渲染进程` 01–02 / `主进程` 03–04 / `回到渲染进程` 05–06——三个标签连起来读就是一个往返，不靠比喻。
+- **两片读法在 hero 右上角用 `Segmented` 切，一开始就可切**：`调用链路`（默认，5 个站点）与 `自己跑一遍`（真实 IPC 回执）。演示**不占站点序号**——五站是一次调用的解剖，跑一遍是另一种读法，两者不是同一条链上的第 1 站与第 6 站。hero 用 `flex flex-wrap items-start justify-between`：切换器靠右上，导语在左，窄屏折行不压标题。
+- **三段章节按「在哪里发生」命名**：`渲染进程` 01–02 / `主进程` 03–04 / `回到渲染进程` 05——三个标签连起来读就是一个往返，不靠比喻。
 - **间距四档**（这是层次的主要手段）：hero→首章 40 / 章节间 56 / 站间 24 / 站内 10。56 是页面的最大空档。
 - **竖轴只活在章节内部**：1px `bg-border/60` 发丝线，序号与内容都在线右侧；跨章节的 56px 空白里没有线，那正是「换章」的信号。
 - **段头 = 12px 等宽标签 + 一条 `border-t border-border/60` 拉满右侧**：那根线把 48px 空白「撑满」，读起来是新的一章而不是排版松了。
-- **序号用等宽两位数** `01`–`06`（`font-mono tabular-nums` 12px 次要色，与标题共用 `leading-5` 对齐基线），**不用实心圆点**：圆点 + 连线的组合是步骤条组件的语汇，会被读成表单向导。
+- **序号用等宽两位数** `01`–`05`（`font-mono tabular-nums` 12px 次要色，与标题共用 `leading-5` 对齐基线），**不用实心圆点**：圆点 + 连线的组合是步骤条组件的语汇，会被读成表单向导。演示视图**不带序号也不带竖轴**，只用一个段头 + 一行说明，不冒充链路的一站。
 - **代码井** `bg-background-elevated` + `border-border/60` + radius 8；收益说明降为 12px 次要色**留在井下方**（散文不应先于证据出现）。
-- **收益说明不带语义色图标**：同一个绿色对勾重复六次会把注意力从代码挪到对勾上。
-- **页面唯一的动作**（`运行 system.ping`）用 default 按钮 + 等宽文案；primary 留给真正的表单提交。
+- **收益说明不带语义色图标**：同一个绿色对勾重复多次会把注意力从代码挪到对勾上。
+- **页面唯一的动作**（`运行 system.ping`）用 default 按钮 + 等宽文案，只活在演示视图里；primary 留给真正的表单提交。
+- **切进「自己跑一遍」若还没跑过，页面替用户点一次**：那一片的全部价值是真实回执，留着空态只会让人对着「尚未发起调用」发呆。条件是 `status === 'idle'`（跑过就不再自动触发，成功或失败同理），失败后重试仍要用户自己点——自动只发生一次。
 - **空态不套框**：跑之前只有一行「尚未发起调用」；结果井**随 traceId 出现**——号在发起前就造好，不必等返回，这正是预生成的意义。返回后再补上 data / 耗时 / 失败文案。
 - **结果井三段式**：成败两侧都摆 `traceId`（由调用点在发起前自己生成、经 `callIpc` 的 options 交给 preload；失败侧以 `IpcError` 回传值为准——两者同为 32 位 hex 且可复制，它是这页唯一能拿去对账主进程日志的东西），成功侧再摆渲染端往返耗时（本页在发起前后自己计时）与解包后的 `data`，失败侧摆「错误消息（语义 code）」。不再展示 `Result` 信封本身：lib 已把它解成 data/异常，页面不该再演一遍解包。
+
+### 视图切片器：`Segmented`
+
+只用于**页内读法切换**（如 `/architecture` 的「调用链路 / 自己跑一遍」），不用于页面级导航：导航是 header 的 `Tabs`（`tablist`），`Segmented` 是单选组（radio），拿去当导航会被读屏念成「选一个选项」。
+
+- **轨道有自己的底色**：`SEGMENTED_TOKENS`（浅 `#ebebeb` / 深 `#1b1b1b`）经 `components.Segmented.trackBg` 生效。antd 默认值是 `colorBgLayout`，而本仓已把它改成画布色，不给一档专属底色轨道就与页面逐字同色。选中项保持 antd 默认 `colorBgElevated`，**不另加描边、不改选中底色**。
+- **项间 `margin-inline-end` 读 `--ant-segmented-track-padding`**（末项不加）：与 `trackPadding` 同一个值。药丸四周的留白和项与项之间的缝是同一道分槽线，不是内容间距；两处不同源就会改一处错一处。
+- **`trackPadding` 用 antd 默认的 2**（`lineWidthBold`，在 `styles/antd-theme.ts` 显式写死，免得算法换档时静默漂移）：label 高 `32 − 2×2 = 28px`，与默认档持平。**不要**为此抬 `controlHeight`：那是全应用密度，Button / Input / Select 全跟着长高，`Select.optionPadding` 还得跟着重算。
+- **尺寸用默认档**（左右 15px），不用 `size="small"`（7px，两个短标签会挤成一块）。不进动作层级（§6）。
+
+### 加载图标：`AppLoadingIcon`
+
+`src/components/ui/AppLoadingIcon` 是本仓唯一加载图形，经 `AppProviders` 的 `ConfigProvider` 一处挂到 `button.loadingIcon` / `spin.indicator` / `select.loadingIcon`；业务侧只写 `loading`，不自己拼图标。
+
+- **登记偏离**：不用 `@ant-design/icons` 的 `LoadingOutlined`，而是自绘双弧 + 发丝连线的 1em SVG（`strokeWidth=2.42`，`useId` 去冒号后供三段 `linearGradient` 用，避免多实例串色）。旋转挂在内层 `<g>`（`.app-loading-spin`，`transform-box: fill-box`）——1em 盒子恒定，小尺寸下描边不抖；关键帧与 `.app-loading-icon` 的基线修正都在 `src/styles/antd-behaviors.css`。
+- 只收 `className` / `style`，不 `...rest` 透传；`aria-hidden="true"`，语义交给宿主 Button / Spin。
+- 自定义节点会被 `.ant-spin-dot` 的盒规则压进 1em，别再给 Spin 传更大的节点。
+
 
 ### 窗口头部工具条 / 溢出菜单
 
