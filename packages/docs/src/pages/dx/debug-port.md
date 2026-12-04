@@ -100,3 +100,4 @@ function buildElectronArgs(): string[] {
 - 想看启动开发命令前如何自动排查并释放冲突端口 → 见 [启动预检](/dx/startup-preflight)
 - 想看修改主进程或预加载脚本后如何自动重载应用窗口 → 见 [开发编排](/dx/dev-orchestration)
 - 想看生产安装包如何关闭调试能力以保障发布安全 → 见 [应用打包](/delivery/packaging)
+- 想看 AI 协作者如何在 Playwright、`chrome-devtools-mcp` 与 `cua-driver-mcp` 之间按层路由 → 见 [Agent 调试链路与选型](/ai/debugging-tools)
