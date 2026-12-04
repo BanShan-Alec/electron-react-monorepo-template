@@ -1,13 +1,18 @@
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
+import { Segmented } from 'antd';
+import { useState } from 'react';
 import { CodeHighlight } from '@/components/ui/CodeHighlight';
 import type { TraceDemoViewModel } from '../../hooks/useArchitecture';
 import { TraceDemoPanel } from '../TraceDemoPanel';
 
 // 私有常量
-// 结构：页面级 hero → 三段章节（每段自带竖轴）。站点是叙述章节，不是卡片（见 DESIGN.md §5「文档式长页」）。
+// 结构：页面级 hero（右上角视图切片器）→ 两片视图：链路三章（各带竖轴）/ 现场回执。站点是叙述章节，不是卡片（见 DESIGN.md §5「文档式长页」）。
 // 间距三档：hero→首章 40 / 章节间 56 / 站间 24 / 站内 10。
 const PAGE_CLASS = 'max-w-5xl mx-auto w-full flex flex-col gap-10';
+// hero 与视图切片器同一行：切换器在右上角，导语在左，窄屏折行
+const HERO_ROW_CLASS = 'flex flex-wrap items-start justify-between gap-x-6 gap-y-4';
+const HERO_TEXT_CLASS = 'flex flex-col gap-3 min-w-0';
 const KICKER_CLASS = 'text-xs font-mono text-foreground-secondary';
 // hero 取文档站 index.mdx 的字级：clamp 大标题 + 紧字距 + 1.08 行高
 const HEADLINE_CLASS =
@@ -90,36 +95,23 @@ function renderStation(station: Station) {
   );
 }
 
-/** 第 6 站：不用读，跑一遍——真实 IPC 的现场回执 */
-function renderDemoStation(props: ArchitectureViewProps) {
+/** 段头：12px 等宽标签 + 一条撑满右侧的发丝线，两片视图共用同一形状 */
+function renderSectionHead(label: string) {
   return (
-    <div className={STATION_CLASS}>
-      <span aria-hidden="true" className={STEP_NUMERAL_CLASS}>
-        06
-      </span>
-      <div className={STATION_BODY_CLASS}>
-        <div className={STATION_HEAD_CLASS}>
-          <span className={STATION_TITLE_CLASS}>{t`自己跑一遍`}</span>
-          <span className={STATION_ROLE_CLASS}>{t`真实 IPC · 不是截图或 mock`}</span>
-        </div>
-        <TraceDemoPanel demo={props.traceDemo} onCopyText={props.onCopyText} />
-      </div>
+    <div className={SECTION_HEAD_CLASS}>
+      <span className={SECTION_LABEL_CLASS}>{label}</span>
+      {/* 发丝分隔线把章节间距「撑满」：它比空白更明确地宣告新的一章 */}
+      <span aria-hidden="true" className={SECTION_RULE_CLASS} />
     </div>
   );
 }
 
-// 不做 memo：父开就是它自己（状态就在同一个 hook 里），memo 只能拿到恒新的 props，是假优化。
-// 列表项已经由 CodeHighlight（memo + 静态 code）拦住重渲染。
-export function ArchitectureView(props: ArchitectureViewProps) {
-  // 变量声明、解构
-  useLingui();
-  // props 直接透传给站点渲染函数（traceDemo / onCopyText 只在第 6 站用到）
-  // 组件状态（无本地状态：演示态由 hook 的 ViewModel 持有）
-
-  // 网络IO（演示调用的触发在 TraceDemoPanel 内，状态落在 hook）
-
-  // 数据转换 / 派生
-  // 站点文案依赖当前语种，必须在渲染期构建（模块级求值会冻住第一次的语言）
+/**
+ * 第一片：三章五站。站点文案依赖当前语种，所以只能在渲染期构建
+ * （模块级求值会冻住第一次的语言）；但只需在选中本视图时构建——放进组件体顶层，
+ * 演示视图每次重渲染都会白算一遍这十来个 t 宏。
+ */
+function renderTourView() {
   const stations: Station[] = [
     {
       step: 1,
@@ -164,38 +156,80 @@ export function ArchitectureView(props: ArchitectureViewProps) {
     { label: t`回到渲染进程`, zone: 'renderer-return', items: stations.slice(4) },
   ];
 
-  // 组件渲染
   return (
-    <div className={PAGE_CLASS}>
-      <header className="flex flex-col gap-3">
-        <span className={KICKER_CLASS}>{t`真实链路 · system:ping`}</span>
-        <h1 className={HEADLINE_CLASS}>{t`一次跨进程调用的完整旅程`}</h1>
-        <p className={LEAD_CLASS}>
-          {t`下面五段代码取自本仓库当前源码：契约在编译期防漂移，Zod 在边界拦脏数据，traceparent 从渲染端一路带到主进程。最后一站可以现场跑一次：traceId 在发起前就上屏，返回后给出解包后的 data 与往返耗时。`}
-        </p>
-      </header>
-
-      <div className={SECTIONS_CLASS}>
-        {sections.map((section, index) => (
-          // key 用稳定 zone 而非译文：切语种时 label 会变，拿它当 key 会把整章（含末站状态）卸载重建
-          <section key={section.zone} className={SECTION_CLASS}>
-            <div className={SECTION_HEAD_CLASS}>
-              <span className={SECTION_LABEL_CLASS}>{section.label}</span>
-              {/* 发丝分隔线把章节间距「撑满」：它比空白更明确地宣告新的一章 */}
-              <span aria-hidden="true" className={SECTION_RULE_CLASS} />
-            </div>
-            <div className={RAIL_CLASS}>
-              {/* 竖轴只活在章节内部：跨章节的 56px 空白里没有线 = 换章 */}
-              <span aria-hidden="true" className={RAIL_LINE_CLASS} />
-              {section.items.map((station) => renderStation(station))}
-              {index === sections.length - 1 && renderDemoStation(props)}
-            </div>
-          </section>
-        ))}
-      </div>
+    <div className={SECTIONS_CLASS}>
+      {sections.map((section) => (
+        // key 用稳定 zone 而非译文：切语种时 label 会变，拿它当 key 会把整章卸载重建
+        <section key={section.zone} className={SECTION_CLASS}>
+          {renderSectionHead(section.label)}
+          <div className={RAIL_CLASS}>
+            {/* 竖轴只活在章节内部：跨章节的 56px 空白里没有线 = 换章 */}
+            <span aria-hidden="true" className={RAIL_LINE_CLASS} />
+            {section.items.map((station) => renderStation(station))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }
+
+/** 第二片：现场回执。不带序号与竖轴——它有动作也有结果，不该读成序号链上的第 6 站 */
+function renderDemoView(props: ArchitectureViewProps) {
+  return (
+    <section className={SECTION_CLASS}>
+      {renderSectionHead(t`现场回执`)}
+      <p className={NOTE_CLASS}>{t`真实 IPC · 不是截图或 mock`}</p>
+      <TraceDemoPanel demo={props.traceDemo} onCopyText={props.onCopyText} />
+    </section>
+  );
+}
+
+// 不做 memo：父开就是它自己（状态就在同一个 hook 里），memo 只能拿到恒新的 props，是假优化。
+// 列表项已经由 CodeHighlight（memo + 静态 code）拦住重渲染。
+export function ArchitectureView(props: ArchitectureViewProps) {
+  // 变量声明、解构
+  useLingui();
+  // props 直接透传给演示视图（traceDemo / onCopyText 只在第二片用到）
+  // 组件状态：看链路还是自己跑一遍，是读法偏好而非页面数据，留在这里即可
+  const [view, setView] = useState<PageView>('tour');
+
+  // 网络IO：演示调用的状态与触发点都在 hook，本组件只表达「切过去就该有回执」的意图
+
+  // 组件渲染
+  return (
+    <div className={PAGE_CLASS}>
+      <header className={HERO_ROW_CLASS}>
+        <div className={HERO_TEXT_CLASS}>
+          <span className={KICKER_CLASS}>{t`真实链路 · system:ping`}</span>
+          <h1 className={HEADLINE_CLASS}>{t`一次跨进程调用的完整旅程`}</h1>
+          <p className={LEAD_CLASS}>
+            {t`下面五段代码取自本仓库当前源码：契约在编译期防漂移，Zod 在边界拦脏数据，traceparent 从渲染端一路带到主进程。右上角可以切到现场演示：traceId 在发起前就上屏，返回后给出解包后的 data 与往返耗时。`}
+          </p>
+        </div>
+        {/* 演示不占序号：五站是「一次调用的解剖」，跑一遍是另一种读法，所以在 hero 右上角切 */}
+        <Segmented
+          value={view}
+          onChange={(next) => {
+            const nextView: PageView = next === 'demo' ? 'demo' : 'tour';
+            setView(nextView);
+            // 这一片的全部价值是那份真实回执，留着空态只会让人对着「尚未发起调用」发呆：
+            // 切进去时替用户点一次。跑不跑由 hook 裁定（只补首次，失败后重试仍要用户点）。
+            if (nextView === 'demo') props.traceDemo.runIfIdle();
+          }}
+          options={[
+            { label: t`调用链路`, value: 'tour' },
+            { label: t`自己跑一遍`, value: 'demo' },
+          ]}
+        />
+      </header>
+
+      {view === 'tour' ? renderTourView() : renderDemoView(props)}
+    </div>
+  );
+}
+
+/** 页面两片读法：逐个站点的链路解剖 / 现场跑一次真实 IPC */
+type PageView = 'tour' | 'demo';
 
 // props 类型定义
 export interface ArchitectureViewProps {
