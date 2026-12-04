@@ -47,7 +47,9 @@
 
 实现任何 UI 功能、布局、状态指示与交互反馈时，**必须优先选用已安装的 Ant Design (antd) 组件库，严禁手写原生 HTML 标签或滥用 Tailwind 原子类拼装模拟已有组件（严禁重复造轮子）**。
 
-包装组件（`AppCard` / `StatusTag` / `EllipsisText` 等）的具体用法细则另见 [docs/DESIGN.md](./docs/DESIGN.md) §5 recipes。
+包装组件（`AppCard` / `StatusTag` / `EllipsisText` / `AppLoadingIcon` 等）的具体用法细则另见 [docs/DESIGN.md](./docs/DESIGN.md) §5 recipes。
+
+本项目覆盖了 antd 部分默认样式与组件级行为（加载图标、Select 行距、Segmented 间隙与轨道底色）。真源三处：`src/styles/antd-behaviors.css`（行为补丁 CSS）、`src/styles/antd-theme.ts` + `design-tokens.ts`（组件 token 覆盖，如 `Select.optionPadding` / `Segmented.trackBg`）、`AppProviders` 的 `ConfigProvider` 组件配置（把 `app-*` 类挂到节点上）。
 
 ### 1. 规范矩阵与查对表
 

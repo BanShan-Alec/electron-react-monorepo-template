@@ -5,6 +5,7 @@ import { App as AntdApp, ConfigProvider } from 'antd';
 import type React from 'react';
 import { useEffect } from 'react';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
+import { AppLoadingIcon } from '@/components/ui/AppLoadingIcon';
 import { usePlatform } from '@/hooks/usePlatform';
 import { useTheme } from '@/hooks/useTheme';
 import { callIpc, subscribeIpc } from '@/lib/ipc';
@@ -59,7 +60,13 @@ export const AppProviders: React.FC<{ children: React.ReactNode }> = ({ children
       */}
       <StyleProvider layer>
         <ConfigProvider
-          button={{ autoInsertSpace: false }}
+          button={{ autoInsertSpace: false, loadingIcon: <AppLoadingIcon /> }}
+          spin={{ indicator: <AppLoadingIcon /> }}
+          select={{
+            loadingIcon: <AppLoadingIcon />,
+            classNames: { popup: { listItem: 'app-select-item' } },
+          }}
+          segmented={{ classNames: { item: 'app-segmented-item' } }}
           theme={getAntdThemeConfig(resolvedTheme)}
           locale={getAntdLocale(language)}
         >
