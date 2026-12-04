@@ -57,7 +57,7 @@ export function useUpdater() {
     }
   };
 
-  // 错误态重试 = 用户又点了一次检查，同样算窗口手动来源
+  // 错误态重试：有版本号说明坏在下载/安装环节，重试走重新下载；否则才是重新检查（window-manual）
   const handleRetry = async () => {
     if (snapshot.version) {
       await handleDownload();

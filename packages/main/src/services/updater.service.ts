@@ -143,6 +143,11 @@ export class UpdaterService {
    * `update-available` 事件在 `check()` 返回之后才到，此时 AsyncLocalStorage 的上下文
    * 已经退栈，事件回调里取不到任何 traceId。所以这里存一手，由事件回调取走并带到
    * CHANGELOG 抓取上——这是「事件推送/背景异步不带 trace」这条边界唯一的定向豁免。
+   *
+   * 生命周期：单次消费——事件回调取走即清空，托盘/静默检查直接置空。未消费的残留本身
+   * 无害（`update-available` 只可能由某次 `check()` 产生，而每次 `check()` 入口都会先重置
+   * 本字段），所以只有「确定零事件」的早退（未配置 feed）额外清一次；失败与超时路径
+   * 刻意保留，迟到的仍要能带上这次检查的号。
    */
   private pendingTraceId?: string;
 
@@ -894,6 +899,8 @@ export class UpdaterService {
         'Auto-update is not configured (resources/app-update.yml missing and repository.url unresolved in package.json)';
       this.snapshot.code = ErrorCode.UPDATER_NOT_CONFIGURED;
       this.emitState();
+      // 这条早退零事件：底层 checkForUpdates() 根本没发起，残留只会误导下一个读这段的人
+      this.pendingTraceId = undefined;
       throw new AppError(this.snapshot.error, ErrorCode.UPDATER_NOT_CONFIGURED);
     }
 
