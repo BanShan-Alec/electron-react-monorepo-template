@@ -58,3 +58,4 @@ flowchart TB
 - 想看提交代码前如何逐项核对架构边界与校验命令 → 见 [AI 产出验收清单](/ai/friendly-conventions)
 - 想看新增跨端功能从契约到界面的四步标准开发顺序 → 见 [全栈端到端功能开发](/ai/fullstack-sop)
 - 想看自动化代码评审看板与本地命令行协作闭环 → 见 [AI 评审闭环](/ai/review-loop)
+- 想看本地调试阶段如何让 AI 正确选择 CDP、DevTools MCP 与桌面视觉工具 → 见 [Agent 调试链路与选型](/ai/debugging-tools)

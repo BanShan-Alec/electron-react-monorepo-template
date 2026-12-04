@@ -38,6 +38,7 @@ export const SIDEBAR_GROUPS: NavigationGroup[] = [
       { text: '全栈端到端功能开发（Fullstack-SOP）', link: '/ai/fullstack-sop' },
       { text: 'AI 产出验收清单（Review-checklist）', link: '/ai/friendly-conventions' },
       { text: 'AI 评审闭环（Open-code-review）', link: '/ai/review-loop' },
+      { text: 'Agent 调试链路与选型（Debug-routing）', link: '/ai/debugging-tools' },
     ],
   },
   {
