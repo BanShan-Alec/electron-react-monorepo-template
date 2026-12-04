@@ -240,6 +240,9 @@ async function invokeIpc<P extends IpcApiPath>(
  * 断链哨兵：调用点指定了 traceId，主进程却没复用（回传另一个或没有），说明这条链路没接上。
  * 格式非法已在 preload 当场抛错，走到这里属于「主干另有分歧」——必须留痕，否则页面上的号
  * 拿去搜日志搜不到，而现场看不出任何破绽。
+ *
+ * 只在调用点**预生成** traceId 时生效（`expected === undefined` 直接返回）；preload 自造的号
+ * 不回传比对。当前全仓仅架构页链路演示一处会走到这里，它不是常规调用的必经路径。
  */
 function reportTraceIdDrift(path: string, expected?: string, actual?: string): void {
   if (expected === undefined || actual === expected) {
