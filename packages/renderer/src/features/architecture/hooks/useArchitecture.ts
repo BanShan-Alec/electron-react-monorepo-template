@@ -24,6 +24,8 @@ export interface TraceDemoViewModel {
   /** 渲染端往返耗时（发起前到解包后），本页自己计时 */
   durationMs: number | undefined;
   run: () => void;
+  /** 尚未发起过就跑一次，跑过（成功或失败）什么都不做：供视图切换时替用户点首次 */
+  runIfIdle: () => void;
 }
 
 /**
@@ -79,6 +81,11 @@ export function useArchitecture() {
       : `${failureMessage}${ipcError?.code ? `（${ipcError.code}）` : ''}`;
   const traceId = ipcError?.traceId ?? mintedTraceId;
 
+  // ahooks 把错误写进 error 状态后仍会 rethrow：不吞掉就是 unhandledrejection（页面已呈现失败，无需再抛）
+  const run = () => {
+    runPing().catch(() => undefined);
+  };
+
   const traceDemo: TraceDemoViewModel = {
     loading,
     status,
@@ -87,9 +94,9 @@ export function useArchitecture() {
     traceId,
     failureText,
     durationMs,
-    run: () => {
-      // ahooks 把错误写进 error 状态后仍会 rethrow：不吞掉就是 unhandledrejection（页面已呈现失败，无需再抛）
-      runPing().catch(() => undefined);
+    run,
+    runIfIdle: () => {
+      if (status === 'idle' && !loading) run();
     },
   };
 

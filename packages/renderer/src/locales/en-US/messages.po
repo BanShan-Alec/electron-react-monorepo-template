@@ -149,9 +149,9 @@ msgid "下载进度"
 msgstr "Download progress"
 
 #: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "下面五段代码取自本仓库当前源码：契约在编译期防漂移，Zod 在边界拦脏数据，traceparent 从渲染端一路带到主进程。最后一站可以现场跑一次：traceId 在发起前就上屏，返回后给出解包后的 data 与往返耗时。"
+msgid "下面五段代码取自本仓库当前源码：契约在编译期防漂移，Zod 在边界拦脏数据，traceparent 从渲染端一路带到主进程。右上角可以切到现场演示：traceId 在发起前就上屏，返回后给出解包后的 data 与往返耗时。"
 msgstr ""
-"The five snippets below come from this repo's current source: contracts stop drift at compile time, Zod blocks dirty data at the boundary, and traceparent travels from the renderer all the way into the main process. The last stop runs a real call on the spot: the traceId is on screen before the request goes out, and the unpacked data plus the round-trip time come back with the result."
+"The five snippets below come from this repo's current source: contracts stop drift at compile time, Zod blocks dirty data at the boundary, and traceparent travels from the renderer all the way into the main process. Switch to the live run in the top right corner: the traceId is on screen before the request goes out, and the unpacked data plus the round-trip time come back with the result."
 
 #: src/features/architecture/components/ArchitectureView/index.tsx
 msgid "不感知 IPC 与窗口的纯 TypeScript 单例，纯 Node 环境毫秒级单测"
@@ -920,3 +920,7 @@ msgstr "The page is busy mounting feature components during initial load, queuin
 #: src/features/docs/components/DocsView/index.tsx
 msgid "项目文档站"
 msgstr "Project documentation"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "现场回执"
+msgstr "Live receipt"

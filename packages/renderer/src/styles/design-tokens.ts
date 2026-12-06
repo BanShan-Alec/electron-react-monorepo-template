@@ -4,8 +4,9 @@
  * 颜色值由 antd cssVar 在 ConfigProvider 内生成（--ant-*），本文件只负责：
  * 1. BRAND_PRIMARY —— 唯一品牌种子；
  * 2. CANVAS_TOKENS —— 画布/容器/浮层底色（与文档站同值，避免两 Tab 切换跳色）；
- * 3. CSS_VAR_KEY —— cssVar 作用域类名，必须挂在 <html>；
- * 4. applyColorScheme —— 切 data-theme / 作用域类。
+ * 3. SEGMENTED_TOKENS —— Segmented 轨道底色（antd 默认取画布色，会与页面同色）；
+ * 4. CSS_VAR_KEY —— cssVar 作用域类名，必须挂在 <html>；
+ * 5. applyColorScheme —— 切 data-theme / 作用域类。
  *
  * hex 字面量只允许出现在本文件（verify-prebuild 的硬编码颜色门禁白名单）；
  * 颜色链路见 DESIGN.md §3，不要在组件里读 getDesignToken 或写 CSS 变量。
@@ -27,6 +28,18 @@ export const CANVAS_TOKENS = {
     colorBgContainer: '#1b1b1b',
     colorBgElevated: '#242424',
   },
+} as const satisfies Record<ResolvedTheme, Record<string, string>>;
+
+/**
+ * Segmented 轨道底色。antd 的组件 token 默认 `trackBg = colorBgLayout`，
+ * 而上面把画布色改成了 #fafafa / #151515 —— 轨道于是与页面**逐字同色**，控件读不出边界。
+ * 浅色压到 `#ebebeb`（比画布低约 6%，接近系统分段控件的凹槽感）；
+ * 深色抬到 `#1b1b1b`（容器档，比画布高一档）。
+ * 选中项不在这里：它走 antd 默认的 `colorBgElevated`（浅白 / 深 #242424），两种模式下都亮于轨道。
+ */
+export const SEGMENTED_TOKENS = {
+  light: { trackBg: '#ebebeb' },
+  dark: { trackBg: '#1b1b1b' },
 } as const satisfies Record<ResolvedTheme, Record<string, string>>;
 
 /**

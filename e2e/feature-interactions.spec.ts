@@ -121,10 +121,18 @@ test.describe('Feature interactions', () => {
     try {
       await page.getByRole('tab', { name: '调用链路' }).click();
 
-      await expect(page.getByText('尚未发起调用')).toBeVisible();
-
-      await page.getByRole('button', { name: '运行 system.ping' }).click();
+      // 演示视图在 hero 右上角的 Segmented 里切（页面默认停在「调用链路」）；切进去即自动跑一次
+      // （hook 的 runIfIdle），所以空态「尚未发起调用」不再是稳定状态，直接等那份真实回执
+      await page.getByText('自己跑一遍').click();
       await expect(page.getByText('调用成功')).toBeVisible();
+
+      // 手动触发路径：再点一次，预生成的 traceId 必须换新
+      const traceIdPattern = /^[0-9a-f]{32}$/;
+      const traceBefore = (await page.getByText(traceIdPattern).textContent()) ?? '';
+      await page.getByRole('button', { name: '运行 system.ping' }).click();
+      await expect
+        .poll(async () => (await page.getByText(traceIdPattern).textContent()) ?? '')
+        .not.toBe(traceBefore);
 
       // 结果井展示渲染端解包后的 data（不再是 Result 信封：信封在 lib 层已解成 data/异常）
       const resultBlock = page.locator('pre').filter({ hasText: '"message": "pong"' });
