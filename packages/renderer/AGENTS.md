@@ -21,7 +21,7 @@
 
 - **调用原语**：单接口请求一律使用 `useIpc('domain.method')`；多通道业务编排使用 `useManualRequest` 并在内部按需调用 `callIpc('domain.method', payload?)`——payload 直接传对象（Preload 统一 `(payload?, options?)` 签名），无参通道不传第二参。
 - **选项只落 hook 层**：`recordSuccess` 这类可序列化的调用选项写在 hook 的 options 里（`useIpc(path, { … })`），由 hook 交给 lib，调用点不必在实参里排位置。
-- **traceId 由调用点现造**：需要「调用发起前就把 traceId 拿到」（界面展示、用户报障对账）时用 `useManualRequest` + `callIpc(path, payload, { traceId })`，在 service 里 `generateTraceId()` 现造一个传进去；一次调用一个 id，严禁复用。不要指望 hook 代生成，也不要把 id 塞进 hook options——hook 的 options 每次渲染只求值一份，会被该渲染内的每次 `run` 重复使用，在主进程造出并列的多条根链路。
+- **traceId 默认由 preload 现造，预生成只留给「发起前必须上屏」的那一处**：常规调用不传 `traceId`，`callIpc` 的 options 只承载调用选项，id 由 preload 在 `invokeTraced` 里生成。全仓当前**唯一**的预生成调用点是架构页的链路演示（`features/architecture/hooks/useArchitecture.ts` 的 `callIpc('system.ping', undefined, { traceId })`）：它要在发起前把号摆上屏做展示与对账，所以在 service 里 `generateTraceId()` 现造一个传进去。新增页面**默认不要照抄这一句**，只有同样需要「发起前展示可复制 trace_id」时才算命中条件；命中时同样守两条：一次调用一个 id，严禁复用；不要把 id 塞进 hook options——hook 的 options 每次渲染只求值一份，会被该渲染内的每次 `run` 重复使用，在主进程造出并列的多条根链路。
 - **manual-only 铁律**：所有异步请求写死 `manual: true`，严禁隐式轮询/自动触发，触发点必须显式（事件回调或挂载 `useEffect`）；防抖用 `useDebounceFn`，轮询用 `useInterval`。
 - **安全纪律**：仅记录 channel、耗时与结果状态；严禁在日志中打印包含敏感路径与 URL 的入参 body。
 
