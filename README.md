@@ -99,7 +99,7 @@ pnpm dev       # 开发模式：Vite DevServer + Electron 双进程热重载
 | `pnpm build:win` / `:mac` / `:linux` | 分平台打包安装包                                              |
 | `pnpm test` / `pnpm test:e2e`        | Vitest 单元测试 / Playwright 桌面端 E2E                       |
 
-完整命令清单见根 `package.json` 的 `scripts`。从模板派生自己的应用，按[配置项归属（Configuration-map）](packages/docs/src/pages/dx/configuration-map.md)替换应用名、App ID、图标与发布源。
+完整命令清单见根 `package.json` 的 `scripts`。从模板派生自己的应用，要改四处：应用名与 App ID —— 根 `package.json` 的 `productName` / `appId`（解析与消费方见 `build/lib/app-identity.ts`：安装包名、快捷方式名、OTA 发布源同源）；图标 —— `build/resources/icon.{png,ico,icns}`；窗口内 logo —— `packages/renderer/src/assets/logo-compact.svg`；品牌主色与画布三档 —— `packages/renderer/src/styles/design-tokens.ts`。
 
 ## 📚 文档站
 

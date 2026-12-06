@@ -1,5 +1,34 @@
 # Changelog
 
+## v1.15.4
+
+[compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.15.3...v1.15.4)
+
+### 🚀 新增特性 (Features)
+
+- **architecture:** 架构页改写为可现场跑通的「调用链路」演示 ([#126](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/126))
+- **updater:** 让上游知道是哪一次「检查更新」，来源改由调用方显式声明 ([#129](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/129))
+- **renderer:** 移植 antd 三项行为补丁 —— 加载图标、Select 行距、Segmented 间隙 ([#132](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/132))
+
+### 🩹 缺陷修复 (Bug Fixes)
+
+- **renderer:** 深色画布对齐文档站底色，卡片 hover 深色不再冒白晕 ([#128](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/128))
+
+### 💅 代码重构 (Refactoring)
+
+- **ipc:** TraceId 改由调用点预生成，callIpc 补断链哨兵 ([#127](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/127))
+
+### 📖 文档更新 (Documentation)
+
+- **ipc:** 把自生成 traceId 收窄为演示链路的定向能力 ([#130](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/130))
+- **ai:** 新增 Agent 调试链路与选型文档及规则路由 ([#131](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/131))
+- **refs:** 清除跨包文档站引用，指针改为仓内自包含 ([482158a](https://github.com/BanShan-Alec/electron-react-monorepo-template/commit/482158a))
+
+### ❤️ Contributors
+
+- Wengzehua ([@BanShan-Alec](https://github.com/BanShan-Alec))
+- 半山Alec ([@BanShan-Alec](https://github.com/BanShan-Alec))
+
 ## v1.15.3
 
 [compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.15.2...v1.15.3)
