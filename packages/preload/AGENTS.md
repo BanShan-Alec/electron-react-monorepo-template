@@ -49,7 +49,7 @@ export const apiBridge: ElectronApi = {
 contextBridge.exposeInMainWorld('api', apiBridge);
 ```
 
-**新增推送通道必须先声明类别**（粘性 / 事件）：在 `@app/shared/types/api.ts` 显式标注为 `StickyEventSubscriber<T>` 或 `EventChannelSubscriber<T>`（品牌类型编译期互斥）；粘性状态一律走 `src/push-channels.ts` 的 `createStickyChannel`，普通事件一律走 `createEventChannel`（无载荷通知直接 send 不传 payload，回调零参，无需任何额外参数）。严禁将裸 `invokeTraced` 暴露到 `window.api`。消费侧契约详见 [renderer/AGENTS.md](../renderer/AGENTS.md) §4。
+**新增推送通道必须先声明类别**（粘性 / 事件）：在 `@app/shared/types/api.ts` 显式标注为 `StickyEventSubscriber<T>` 或 `EventChannelSubscriber<T>`（品牌类型编译期互斥）；粘性状态一律走 `src/push-channels.ts` 的 `createStickyChannel`，普通事件一律走 `createEventChannel`（无载荷通知直接 send 不传 payload，底层原样透传 `undefined`，无参回调消费方无感，无需任何额外参数）。严禁将裸 `invokeTraced` 暴露到 `window.api`。消费侧契约详见 [renderer/AGENTS.md](../renderer/AGENTS.md) §4。
 
 ## 4. 提交前门禁
 

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
+import { useIpc } from '../../src/hooks/useIpc';
 import { callIpc, IpcError, subscribeIpc } from '../../src/lib/ipc';
 
 let consoleInfo: MockInstance<typeof console.info>;
@@ -295,6 +296,53 @@ describe('callIpc traceId seam', () => {
       `[ipc] system.ping trace_id broken: expected ${traceId}, got <none>`,
       { __trace_id: traceId },
     );
+  });
+
+  it('logs normalized lowercase traceId when preload throws on an uppercase pre-generated id', async () => {
+    const windowState = window as unknown as {
+      __APP_ENV__: { mode: string };
+      api: Record<string, unknown>;
+    };
+    windowState.__APP_ENV__.mode = 'production';
+    const traceError = vi.fn();
+    const withTrace = vi.fn(() => ({ error: traceError }));
+    vi.stubGlobal('logger', {
+      error: vi.fn(),
+      warn: loggerWarn,
+      withTrace,
+    });
+    const service = vi.fn(async () => {
+      throw new Error('preload failure');
+    });
+    windowState.api = { system: { ping: service } };
+
+    await expect(
+      callIpc('system.ping', undefined, { traceId: traceId.toUpperCase() }),
+    ).rejects.toThrow('preload failure');
+    expect(withTrace).toHaveBeenCalledWith(traceId);
+    expect(traceError).toHaveBeenCalledWith(expect.stringContaining('[ipc] system.ping failed'), {
+      __trace_id: traceId,
+    });
+  });
+
+  it('preserves required vs optional payload constraints on useIpc at compile time', () => {
+    const verifyTypes = () => {
+      const configGet = useIpc('config.get');
+      void configGet.run();
+
+      const configUpdate = useIpc('config.update', { recordSuccess: false });
+      void configUpdate.run({ theme: 'dark' });
+      // @ts-expect-error config.update 入参为必填，漏传必须在编译期报错
+      void configUpdate.run();
+
+      const openFile = useIpc('dialog.openFile');
+      void openFile.run();
+      void openFile.run({ title: 'Pick' });
+
+      // @ts-expect-error hook options 严禁透传 traceId
+      useIpc('system.ping', { traceId });
+    };
+    expect(typeof verifyTypes).toBe('function');
   });
 });
 

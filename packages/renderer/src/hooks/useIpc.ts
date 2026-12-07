@@ -1,7 +1,7 @@
 import type { IpcCallOptions } from '@app/shared/types/telemetry';
 import type { UseManualRequestOptions, UseManualRequestResult } from '@/hooks/useManualRequest';
 import { useManualRequest } from '@/hooks/useManualRequest';
-import type { IpcApiData, IpcApiPath, IpcApiPayload } from '@/lib/ipc';
+import type { IpcApiData, IpcApiParams, IpcApiPath, IpcApiPayload } from '@/lib/ipc';
 import { callIpc } from '@/lib/ipc';
 
 /**
@@ -24,13 +24,13 @@ export type IpcHookCallOptions = Pick<IpcCallOptions, 'recordSuccess'>;
  */
 export function useIpc<P extends IpcApiPath>(
   path: P,
-  options?: UseManualRequestOptions<IpcApiData<P>, [payload?: IpcApiPayload<P>]> &
-    IpcHookCallOptions,
-): UseManualRequestResult<IpcApiData<P>, [payload?: IpcApiPayload<P>]> {
+  options?: UseManualRequestOptions<IpcApiData<P>, IpcApiParams<P>> & IpcHookCallOptions,
+): UseManualRequestResult<IpcApiData<P>, IpcApiParams<P>> {
   const { recordSuccess, ...requestOptions } = options ?? {};
 
-  return useManualRequest<IpcApiData<P>, [payload?: IpcApiPayload<P>]>(
-    (payload?: IpcApiPayload<P>) => callIpc(path, payload, { recordSuccess }),
+  return useManualRequest<IpcApiData<P>, IpcApiParams<P>>(
+    (...args: IpcApiParams<P>) =>
+      callIpc(path, args[0] as IpcApiPayload<P> | undefined, { recordSuccess }),
     requestOptions,
   );
 }

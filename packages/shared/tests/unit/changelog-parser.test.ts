@@ -1,12 +1,10 @@
-import { describe, expect, it } from 'vitest';
 import {
   assembleChangelog,
   buildReleaseChangelog,
   extractVersionSection,
-} from '../lib/release-changelog';
-
-// 与主进程运行时回退路径（packages/main/tests/unit/updater-service.test.ts）对齐的行为用例：
-// 发布期归一化必须产出与存量运行时解析一致的 Changelog 形状，否则新旧版本日志展示漂移。
+  parseChangelogSections,
+} from '@app/shared/utils/changelog-parser';
+import { describe, expect, it } from 'vitest';
 
 const changelogSample = () => `# Changelog
 
@@ -44,7 +42,7 @@ const changelogSample = () => `# Changelog
 
 const FULL_LOG_URL = 'https://github.com/test-owner/test-repo/blob/v1.16.0/CHANGELOG.md';
 
-describe('release-changelog 发布期归一化', () => {
+describe('changelog-parser 共享解析与归一化', () => {
   it('按版本切片并分级：用户关心的变更进 primary，工程噪音进 secondary', () => {
     const changelog = buildReleaseChangelog({
       version: '1.16.0',
@@ -152,6 +150,18 @@ describe('release-changelog 发布期归一化', () => {
     expect(changelog?.sections[0].items).toEqual(['修复有序列表条目丢失', '兼容另一种有序语法']);
   });
 
+  it("What's Changed 无标题小节按常规提交前缀拆入 primary/secondary", () => {
+    const sections = parseChangelogSections(
+      `## What's Changed\n\n- feat: 新增支持\n- docs: 补充说明\n`,
+    );
+    const changelog = assembleChangelog('1.16.0', sections, '');
+    const primary = changelog?.sections.filter((section) => section.tier === 'primary') ?? [];
+    const secondary = changelog?.sections.filter((section) => section.tier === 'secondary') ?? [];
+    expect(primary[0]?.items).toEqual(['feat: 新增支持']);
+    expect(secondary[0]?.items).toEqual(['docs: 补充说明']);
+    expect(changelog?.hiddenCount).toBe(1);
+  });
+
   it('目标版本无小节时返回 undefined（发版流水线据此阻断）', () => {
     expect(
       buildReleaseChangelog({
@@ -162,12 +172,12 @@ describe('release-changelog 发布期归一化', () => {
     ).toBeUndefined();
   });
 
-  it('extractVersionSection 前缀匹配不误伤同前缀版本（1.16 不命中 1.16.0 的要求反之亦然）', () => {
+  it('extractVersionSection 前缀匹配不误伤同前缀版本（1.16 不命中 1.16.0，反之亦然）', () => {
     const markdown = `## v1.16\n\n- 短版本条目\n\n## v1.16.0\n\n- 精确版本条目\n`;
     expect(extractVersionSection(markdown, '1.16.0')).not.toContain('短版本条目');
   });
 
-  it('assembleChangelog 接受自定义 primary 上限（与运行端 CHANGELOG_MAX_PRIMARY_ITEMS 解耦）', () => {
+  it('assembleChangelog 接受自定义 primary 上限', () => {
     const sections = [
       {
         title: '🚀 新增特性',

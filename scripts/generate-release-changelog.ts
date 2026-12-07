@@ -5,10 +5,12 @@
 import fs from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildReleaseChangelog } from '../build/lib/release-changelog.ts';
+import { parseArgs } from 'node:util';
+import { APP_IDENTITY } from '../build/lib/app-identity.ts';
 import { findRepoRoot } from '../build/lib/repo-paths.ts';
 import { changelogSchema } from '../packages/shared/src/schemas/updater.ts';
 import { encodeEmbeddedChangelog } from '../packages/shared/src/utils/changelog-codec.ts';
+import { buildReleaseChangelog } from '../packages/shared/src/utils/changelog-parser.ts';
 
 interface CliOptions {
   version: string;
@@ -16,36 +18,33 @@ interface CliOptions {
   fullLogUrl: string;
 }
 
-function parseArgs(argv: string[]): Partial<CliOptions> {
-  const options: Partial<CliOptions> = {};
-  for (let i = 0; i < argv.length; i += 2) {
-    const flag = argv[i];
-    const value = argv[i + 1];
-    if (flag === '--version') options.version = value;
-    else if (flag === '--changelog') options.changelogPath = value;
-    else if (flag === '--full-log-url') options.fullLogUrl = value;
-    else throw new Error(`未知参数: ${flag}（支持 --version / --changelog / --full-log-url）`);
-  }
-  return options;
-}
-
 function resolveOptions(argv: string[]): CliOptions {
-  const options = parseArgs(argv);
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      version: { type: 'string' },
+      changelog: { type: 'string' },
+      'full-log-url': { type: 'string' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
   // 路径一律基于脚本自身位置推导，不依赖工作目录（桌面快捷方式等场景 cwd 会偏移）
   const scriptDir = fileURLToPath(new URL('.', import.meta.url));
   const repoRoot = findRepoRoot(scriptDir);
 
-  // 版本优先级：命令行 > CI tag（GITHUB_REF_NAME，剥掉 v 前缀）> package.json
+  // 版本优先级：命令行 > CI tag（GITHUB_REF_NAME，剥掉 v 前缀）> 根 package.json 身份真源
   const version =
-    options.version ??
+    values.version ??
     (process.env.GITHUB_REF_NAME ? process.env.GITHUB_REF_NAME.replace(/^v/, '') : undefined) ??
-    JSON.parse(fs.readFileSync(resolve(repoRoot, 'package.json'), 'utf8')).version;
+    APP_IDENTITY.version;
 
-  const changelogPath = options.changelogPath ?? resolve(repoRoot, 'CHANGELOG.md');
+  const changelogPath = values.changelog ?? resolve(repoRoot, 'CHANGELOG.md');
 
   // fullLogUrl 由 CI 环境坐标拼出；本地手跑缺省时置空（运行端对空串有兜底）
   const fullLogUrl =
-    options.fullLogUrl ??
+    values['full-log-url'] ??
     (process.env.GITHUB_SERVER_URL && process.env.GITHUB_REPOSITORY && process.env.GITHUB_REF_NAME
       ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/blob/${process.env.GITHUB_REF_NAME}/CHANGELOG.md`
       : '');
