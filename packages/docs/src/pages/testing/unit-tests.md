@@ -33,14 +33,14 @@ flowchart LR
     RootCmd3["pnpm test:bench"] -->|"BENCHMARK=true"| Bench["性能基线 /testing/performance-baseline"]
 ```
 
-### 集中式配置与构建期常量对齐
+### 集中式配置与路径别名对齐
 
-Vitest 配置基于 `findRepoRoot(configDir)` 推导仓库根目录，避免依赖 `process.cwd()` 产生路径偏移；同时与渲染层共享 `__APP_INFO__` 编译期注入，保证消费 `shared/constants/app-info.ts` 的用例可直接求值。完整 `BENCHMARK=true` 隔离逻辑见 [性能基线（Benchmark）](/testing/performance-baseline)。
+Vitest 配置基于 `findRepoRoot(configDir)` 推导仓库根目录，避免依赖 `process.cwd()` 产生工作目录偏移；路径别名真源为 `packages/tsconfig/base.json`（Vite 8 原生 `tsconfigPaths`）。展示元数据已随 `AppRuntimeEnv.appInfo` 快照经 preload 注入，单测不再需要任何编译期常量 define。完整 `BENCHMARK=true` 隔离逻辑见 [性能基线（Benchmark）](/testing/performance-baseline)。
 
 → 源码：[.config/vitest.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.config/vitest.config.ts)
 
 ```ts
-// 节选：根路径推导、路径别名与编译期常量注入
+// 节选：根路径推导与路径别名
 const configDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = findRepoRoot(configDir);
 
@@ -50,10 +50,6 @@ export default defineConfig({
   // 别名真源：packages/tsconfig/base.json（Vite 8 原生 tsconfigPaths）
   resolve: {
     tsconfigPaths: true,
-  },
-  // 与 renderer 同一份构建期注入：shared/constants/app-info.ts 在单测里也要能求值
-  define: {
-    __APP_INFO__: JSON.stringify(APP_DISPLAY),
   },
   test: {
     environment: 'node',
@@ -99,12 +95,12 @@ describe('truncateRenderedLine', () => {
 
 ## 3. 桌面端避坑注意事项
 
-| 避坑要点                   | 事故表现与原因                                                                        | 本仓库对齐方案                                                                                     |
-| :------------------------- | :------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------- |
-| **漏跑 `pr-review` 单测**  | 根配置显式排除了 `packages/pr-review/**`，修改该包后只跑 `pnpm test` 会造成测试假绿。 | 改动 `packages/pr-review` 时必须额外执行 `pnpm test:pr-review`。                                   |
-| **编译期全局常量未定义**   | 单测引入引用 `__APP_INFO__` 的 `@app/shared` 常量文件时抛出 `ReferenceError`。        | `.config/vitest.config.ts` 的 `define` 与渲染层同步注入 `__APP_INFO__`，新增全局宏须两边对齐。     |
-| **测试硬编码破坏单一真源** | 在测试中手写阈值字面量（如 `2000`），源码常量变更后断言与实现脱节。                   | 测试文件直接 `import` 源码常量（如 `RENDERER_LINE_MAX_LENGTH`）做边界断言，保持真源联动。          |
-| **工作目录漂移与环境膨胀** | 在子包目录执行命令或引入 jsdom 导致路径失效与内存开销翻倍。                           | 配置文件收口 `.config/` 并用 `findRepoRoot` 定位；单测严守 `node` 环境，真实 DOM 交由 Playwright。 |
+| 避坑要点                   | 事故表现与原因                                                                          | 本仓库对齐方案                                                                                                |
+| :------------------------- | :-------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| **漏跑 `pr-review` 单测**  | 根配置显式排除了 `packages/pr-review/**`，修改该包后只跑 `pnpm test` 会造成测试假绿。   | 改动 `packages/pr-review` 时必须额外执行 `pnpm test:pr-review`。                                              |
+| **编译期全局常量未定义**   | 单测引入主进程编译期宏（如 `__RELEASE_NAME__`）的模块时，宏在 vitest 下为 `undefined`。 | 源码统一用 `typeof X !== 'undefined'` 守卫（见 `packages/main/src/env.ts`），新增全局宏必须保持同一防御姿势。 |
+| **测试硬编码破坏单一真源** | 在测试中手写阈值字面量（如 `2000`），源码常量变更后断言与实现脱节。                     | 测试文件直接 `import` 源码常量（如 `RENDERER_LINE_MAX_LENGTH`）做边界断言，保持真源联动。                     |
+| **工作目录漂移与环境膨胀** | 在子包目录执行命令或引入 jsdom 导致路径失效与内存开销翻倍。                             | 配置文件收口 `.config/` 并用 `findRepoRoot` 定位；单测严守 `node` 环境，真实 DOM 交由 Playwright。            |
 
 ## 延伸阅读
 

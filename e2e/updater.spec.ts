@@ -96,7 +96,7 @@ test.describe
         });
       });
 
-      // 断言应用信息区渲染（单一真源 APP_INFO：应用名 + 版本行 + 资源链接导航）
+      // 断言应用信息区渲染（单一真源 window.__APP_ENV__.appInfo：应用名 + 版本行 + 资源链接导航）
       await expect(updaterPage.getByText('Electron React Template')).toBeVisible();
       await expect(updaterPage.getByRole('link', { name: '仓库', exact: true })).toBeVisible();
       await expect(updaterPage.getByRole('link', { name: '开源仓库', exact: true })).toBeVisible();
