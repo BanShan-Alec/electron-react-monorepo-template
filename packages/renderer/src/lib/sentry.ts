@@ -9,13 +9,12 @@ import * as Sentry from '@sentry/electron/renderer';
  * 4. 彻底禁用性能追踪（Tracing / Profiling），采样率为 0
  */
 export function initSentry(): void {
-  const dsn = (typeof window !== 'undefined' && window.__APP_ENV__?.sentryDsn) || '';
+  // 快照单次读取（保留测试环境守卫；重复长链求值收敛为局部常量）
+  const runtimeEnv = typeof window !== 'undefined' ? window.__APP_ENV__ : undefined;
+  const dsn = runtimeEnv?.sentryDsn || '';
 
   // 基于 window.__APP_ENV__?.mode 判断是否为生产模式 (兜底 import.meta.env.PROD)
-  const isProd =
-    typeof window !== 'undefined' && window.__APP_ENV__?.mode
-      ? window.__APP_ENV__.mode === APP_ENV.PRODUCTION
-      : import.meta.env.PROD;
+  const isProd = runtimeEnv?.mode ? runtimeEnv.mode === APP_ENV.PRODUCTION : import.meta.env.PROD;
 
   // 严格守卫：仅 prod 模式且有有效 DSN 时激活
   const isEnabled = isProd && Boolean(dsn);
@@ -24,16 +23,15 @@ export function initSentry(): void {
     return;
   }
 
-  const appVersion = (typeof window !== 'undefined' && window.__APP_ENV__?.appVersion) || 'unknown';
+  const appVersion = runtimeEnv?.appVersion || 'unknown';
   const release =
-    (typeof window !== 'undefined' && window.__APP_ENV__?.releaseName) ||
-    `${(typeof window !== 'undefined' && window.__APP_ENV__?.appName) || 'electron-app'}@${appVersion}`;
+    runtimeEnv?.releaseName || `${runtimeEnv?.appName || 'electron-app'}@${appVersion}`;
 
   Sentry.init({
     dsn,
     enabled: true,
     // 部署拓扑轴：与主进程同源（快照 appMode），production / staging 共用同 DSN 靠 environment 区分
-    environment: (typeof window !== 'undefined' && window.__APP_ENV__?.appMode) || 'production',
+    environment: runtimeEnv?.appMode || 'production',
     release,
 
     // 彻底关闭行为监控（Breadcrumbs）

@@ -1,5 +1,5 @@
 import { APP_IDENTITY } from './app-identity';
-import { APP_MODE_CONFIGS } from './app-mode-configs';
+import { getAppModeConfigs } from './app-mode-configs';
 import { ensureRepoEnv } from './env';
 
 export interface SentryBuildOptions {
@@ -26,8 +26,10 @@ export function getSentryBuildOptions(fromDir: string): SentryBuildOptions {
     appName: APP_IDENTITY.name,
     appVersion: APP_IDENTITY.version,
     releaseName: `${APP_IDENTITY.name}@${APP_IDENTITY.version}`,
-    // DSN 已随拓扑默认值迁入模式表（.env.production / .env.staging），不再读根 .env
-    sentryDsn: APP_MODE_CONFIGS.production.sentryDsn,
+    // DSN 已随拓扑默认值迁入模式表，不再读根 .env：SourceMap 上传固定取 production
+    // 条目——两模式共用同 DSN 是既定决策（靠 Sentry environment 区分 staging），
+    // 若未来分叉 DSN，需同步调整此处归组逻辑
+    sentryDsn: getAppModeConfigs().production.sentryDsn,
     sentryOrg: process.env.SENTRY_ORG ?? '',
     sentryProject: process.env.SENTRY_PROJECT ?? '',
     sentryAuthToken: process.env.SENTRY_AUTH_TOKEN ?? '',

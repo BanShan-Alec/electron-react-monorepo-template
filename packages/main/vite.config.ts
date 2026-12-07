@@ -3,7 +3,7 @@ import path from 'node:path';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { defineConfig } from 'vite';
 import { APP_DISPLAY, APP_IDENTITY } from '../../build/lib/app-identity.ts';
-import { APP_MODE_CONFIGS } from '../../build/lib/app-mode-configs.ts';
+import { getAppModeConfigs } from '../../build/lib/app-mode-configs.ts';
 import { ensureRepoEnv } from '../../build/lib/env.ts';
 import { getSentryBuildOptions } from '../../build/lib/sentry-options.ts';
 
@@ -24,7 +24,7 @@ export default defineConfig({
     // 展示元数据随 AppRuntimeEnv 快照透传渲染层「关于」区（类型见 @app/shared/types/env）
     __APP_DISPLAY__: JSON.stringify(APP_DISPLAY),
     // 运行模式拓扑表全量内联（数据源根 .env.<mode>，构建期校验，见 build/lib/app-mode-configs.ts）
-    __APP_MODE_CONFIGS__: JSON.stringify(APP_MODE_CONFIGS),
+    __APP_MODE_CONFIGS__: JSON.stringify(getAppModeConfigs()),
     // 仅注入主进程 bundle：用于判定可执行文件是否落在构建时的仓库目录内（免安装副本识别）
     __BUILD_REPO_ROOT__: JSON.stringify(rootDir),
   },

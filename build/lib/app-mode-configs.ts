@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { APP_MODES, type AppMode } from '../../packages/shared/src/constants/env';
+import {
+  APP_MODE_ENV_KEYS,
+  APP_MODES,
+  type AppMode,
+} from '../../packages/shared/src/constants/env';
 import type { AppModeConfig } from '../../packages/shared/src/types/env';
 import { findRepoRoot } from './repo-paths';
 
@@ -12,7 +16,7 @@ import { findRepoRoot } from './repo-paths';
  *   绝不能把 staging 值写进构建机环境（否则会以外部注入身份压过运行期模式切换）；
  * - 构建期强校验：缺文件 / 键集不一致（缺失、多余或跨模式漂移）/ 必填空值
  *   任一命中即抛错终止构建——这是模式表相对「运行时读文件」的核心安全性质；
- * - 校验通过后导出 `APP_MODE_CONFIGS`，由 packages/main/vite.config.ts 经
+ * - 校验通过后经 getAppModeConfigs() 暴露，由 packages/main/vite.config.ts 经
  *   `define: __APP_MODE_CONFIGS__` 全量内联进主进程 bundle（一份产物拨模式）。
  *
  * 注意：文件名 `.env.production` 会被 Vite loadEnv 按 MODE=production 自动合并进
@@ -20,15 +24,10 @@ import { findRepoRoot } from './repo-paths';
  * 永远不会被任何 loadEnv 路径自动加载，只能经本模块显式解析。
  */
 
-/** 模式表文件键（EL_ 前缀防 OS 冲突；投影时一一对应 AppModeConfig 字段） */
-const MODE_FILE_KEYS = {
-  apiBaseUrl: 'EL_API_BASE_URL',
-  systemCode: 'EL_SYSTEM_CODE',
-  sentryDsn: 'EL_SENTRY_DSN',
-  updaterChannel: 'EL_DISTRIBUTION_CHANNEL',
-} as const satisfies Record<keyof AppModeConfig, string>;
-
-const EXPECTED_KEYS = Object.values(MODE_FILE_KEYS);
+/** 期望键全集与派生常量（模块级求值一次，避免校验循环内重复排序/拼接） */
+const EXPECTED_KEYS = Object.values(APP_MODE_ENV_KEYS);
+const SORTED_EXPECTED_KEYS = [...EXPECTED_KEYS].sort();
+const EXPECTED_KEY_LIST = EXPECTED_KEYS.join(' / ');
 
 /**
  * 极简 KEY=VALUE 解析（仅服务手写维护的模式表文件）。
@@ -59,13 +58,12 @@ function parseModeFile(content: string): Record<string, string> {
 function validateModeEntry(mode: AppMode, values: Record<string, string>): string[] {
   const problems: string[] = [];
   const actualKeys = Object.keys(values).sort();
-  const expected = [...EXPECTED_KEYS].sort();
 
-  const missing = expected.filter((key) => !(key in values));
+  const missing = SORTED_EXPECTED_KEYS.filter((key) => !(key in values));
   const extra = actualKeys.filter((key) => !(EXPECTED_KEYS as readonly string[]).includes(key));
   for (const key of missing) problems.push(`.env.${mode} 缺少键 ${key}`);
   for (const key of extra)
-    problems.push(`.env.${mode} 含未登记键 ${key}（模式表仅允许 ${EXPECTED_KEYS.join(' / ')}）`);
+    problems.push(`.env.${mode} 含未登记键 ${key}（模式表仅允许 ${EXPECTED_KEY_LIST}）`);
   for (const key of EXPECTED_KEYS) {
     if (key in values && !values[key].trim()) problems.push(`.env.${mode} 的 ${key} 为空值`);
   }
@@ -81,17 +79,21 @@ export function loadAppModeConfigs(
 
   for (const mode of APP_MODES) {
     const filePath = path.join(rootDir, `.env.${mode}`);
-    if (!fs.existsSync(filePath)) {
+    // 单次 readFileSync 触发 ENOENT 即缺文件：避免 existsSync+read 双 stat 的 TOCTOU 窗口
+    let content: string;
+    try {
+      content = fs.readFileSync(filePath, 'utf8');
+    } catch {
       problems.push(`.env.${mode} 不存在（模式表文件必须入库并成对维护）`);
       continue;
     }
-    const values = parseModeFile(fs.readFileSync(filePath, 'utf8'));
+    const values = parseModeFile(content);
     problems.push(...validateModeEntry(mode, values));
     configs[mode] = {
-      apiBaseUrl: values[MODE_FILE_KEYS.apiBaseUrl] ?? '',
-      systemCode: values[MODE_FILE_KEYS.systemCode] ?? '',
-      sentryDsn: values[MODE_FILE_KEYS.sentryDsn] ?? '',
-      updaterChannel: values[MODE_FILE_KEYS.updaterChannel] ?? '',
+      apiBaseUrl: values[APP_MODE_ENV_KEYS.apiBaseUrl] ?? '',
+      systemCode: values[APP_MODE_ENV_KEYS.systemCode] ?? '',
+      sentryDsn: values[APP_MODE_ENV_KEYS.sentryDsn] ?? '',
+      updaterChannel: values[APP_MODE_ENV_KEYS.updaterChannel] ?? '',
     };
   }
 
@@ -102,5 +104,20 @@ export function loadAppModeConfigs(
   return configs;
 }
 
-/** 全量模式表（构建期求值一次；缺字段 / 拓扑漂移在此时即构建失败） */
-export const APP_MODE_CONFIGS: Record<AppMode, AppModeConfig> = loadAppModeConfigs();
+let cachedConfigs: Record<AppMode, AppModeConfig> | undefined;
+
+/**
+ * 全量模式表（懒加载并记忆：首次调用时才读取校验真实仓库文件）。
+ *
+ * 懒加载使单测可以只导入校验函数（loadAppModeConfigs）而不触发对真实
+ * 仓库根模式表的 import 副作用；构建链路首次调用时缺文件 / 拓扑漂移
+ * 依然直接抛错终止构建。
+ */
+export function getAppModeConfigs(
+  rootDir = findRepoRoot(import.meta.dirname),
+): Record<AppMode, AppModeConfig> {
+  if (!cachedConfigs) {
+    cachedConfigs = loadAppModeConfigs(rootDir);
+  }
+  return cachedConfigs;
+}

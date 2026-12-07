@@ -1,5 +1,11 @@
 import path from 'node:path';
-import { APP_ENV, APP_MODES, type AppEnv, type AppMode } from '@app/shared/constants/env';
+import {
+  APP_ENV,
+  APP_MODE_ENV_KEYS,
+  APP_MODES,
+  type AppEnv,
+  type AppMode,
+} from '@app/shared/constants/env';
 import type { AppModeConfig, AppRuntimeEnv } from '@app/shared/types/env';
 import { APP_ENV_ARG_PREFIX, packRuntimeEnv } from '@app/shared/utils/env-packer';
 import { app } from 'electron';
@@ -117,14 +123,6 @@ export function resolveAppMode(): AppMode {
 
 export const currentAppMode: AppMode = resolveAppMode();
 
-/** AppModeConfig 字段 → process.env 投影键（EL_ 前缀防 OS 冲突；外部同名注入优先作逃生口） */
-const MODE_ENV_PROJECTION: Record<keyof AppModeConfig, string> = {
-  apiBaseUrl: 'EL_API_BASE_URL',
-  systemCode: 'EL_SYSTEM_CODE',
-  sentryDsn: 'EL_SENTRY_DSN',
-  updaterChannel: 'EL_DISTRIBUTION_CHANNEL',
-};
-
 /**
  * 将选中模式的拓扑配置投影至 process.env（入口最早期执行）：
  * - 回填源为编译期内联的模式表（`__APP_MODE_CONFIGS__`，数据源根 `.env.<mode>`）
@@ -140,7 +138,7 @@ export function applyModeConfig(
   if (!configs) return;
   const config = configs[mode];
   if (!config) return;
-  for (const [field, envKey] of Object.entries(MODE_ENV_PROJECTION) as [
+  for (const [field, envKey] of Object.entries(APP_MODE_ENV_KEYS) as [
     keyof AppModeConfig,
     string,
   ][]) {
