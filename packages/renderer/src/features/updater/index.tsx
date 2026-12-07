@@ -25,7 +25,7 @@ export const UpdaterFeature: React.FC = () => {
 
   return (
     <div className="h-screen w-screen flex flex-col bg-background text-foreground select-none overflow-hidden border border-border">
-      {/* 应用信息区：静音底 + 图标 + 版本 + 元数据 + 资源链接，兼作窗口拖拽区（单一真源 APP_INFO）；
+      {/* 应用信息区：静音底 + 图标 + 版本 + 元数据 + 资源链接，兼作窗口拖拽区（单一真源 window.__APP_ENV__.appInfo）；
           右上角悬浮「更多（偏好）+ 关闭」，底栏已移除（偏好挪进更多菜单） */}
       <div className="relative shrink-0">
         <AppInfoHeader currentVersion={snapshot.currentVersion} />

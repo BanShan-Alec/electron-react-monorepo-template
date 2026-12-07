@@ -1,25 +1,20 @@
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
-import { APP_INFO } from '@shared/constants/app-info';
 import type React from 'react';
 import { memo } from 'react';
+import { resolveAppInfo } from '@/lib/app-info';
 import { appTagline } from '@/lib/brand';
 import appIcon from '../../assets/app-icon.png?url';
 import { openExternal } from '../../utils/open-external';
 
 // 私有常量
-/** 资源链接导航项（顺序即展示顺序，来源统一为 APP_INFO 单一真源）
+/** 资源链接导航项（顺序即展示顺序，来源统一为 window.__APP_ENV__.appInfo 单一真源）
  * 注意：文案在组件渲染期取词（见 resourceLinkLabel）——t 宏在模块顶层求值会先于
  * i18n.activate 执行，直接拖垮整个 updater 入口的挂载
  */
-const RESOURCE_LINKS = [
-  { key: 'repository', url: APP_INFO.repositoryUrl },
-  { key: 'releases', url: APP_INFO.releasesUrl },
-  { key: 'issues', url: APP_INFO.issuesUrl },
-  { key: 'docs', url: APP_INFO.docsUrl },
-] as const;
+const RESOURCE_LINK_KEYS = ['repository', 'releases', 'issues', 'docs'] as const;
 
-type ResourceLinkKey = (typeof RESOURCE_LINKS)[number]['key'];
+type ResourceLinkKey = (typeof RESOURCE_LINK_KEYS)[number];
 
 /** 外链统一样式（详情行与资源导航共用 Motrix 的紧凑链接观感） */
 const LINK_CLASS =
@@ -56,7 +51,14 @@ const _AppInfoHeader = (props: AppInfoHeaderProps) => {
   // ③ 网络IO / 异步操作
 
   // ④ 数据转换 / 派生
+  const APP_INFO = resolveAppInfo(window.__APP_ENV__?.appInfo);
   const { license } = APP_INFO;
+  const resourceLinks = RESOURCE_LINK_KEYS.map((key) => ({
+    key,
+    url: APP_INFO[`${key}Url`],
+  }))
+    // 兑底形态下 url 为空串：隐藏可点元素，不产生死链
+    .filter((link): link is { key: ResourceLinkKey; url: string } => Boolean(link.url));
 
   // ⑤ 逻辑处理函数
   /** 外链统一走主进程白名单出口：拒绝 default 导航把渲染进程整页带走 */
@@ -103,26 +105,32 @@ const _AppInfoHeader = (props: AppInfoHeaderProps) => {
           <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-foreground-secondary">
             <span>
               {t`开发者`}{' '}
+              {APP_INFO.authorUrl ? (
+                <a
+                  href={APP_INFO.authorUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(event) => handleOpen(event, APP_INFO.authorUrl)}
+                  className={INLINE_LINK_CLASS}
+                >
+                  {APP_INFO.author}
+                </a>
+              ) : (
+                APP_INFO.author
+              )}
+            </span>
+            {APP_INFO.repositoryUrl && (
               <a
-                href={APP_INFO.authorUrl}
+                href={APP_INFO.repositoryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(event) => handleOpen(event, APP_INFO.authorUrl)}
+                onClick={(event) => handleOpen(event, APP_INFO.repositoryUrl)}
                 className={INLINE_LINK_CLASS}
               >
-                {APP_INFO.author}
+                {t`开源仓库`}
               </a>
-            </span>
-            <a
-              href={APP_INFO.repositoryUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(event) => handleOpen(event, APP_INFO.repositoryUrl)}
-              className={INLINE_LINK_CLASS}
-            >
-              {t`开源仓库`}
-            </a>
-            <span>{t`${license} 许可证`}</span>
+            )}
+            {license && <span>{t`${license} 许可证`}</span>}
           </div>
         </div>
       </div>
@@ -130,7 +138,7 @@ const _AppInfoHeader = (props: AppInfoHeaderProps) => {
       {/* 分隔线归 nav（与内容列同宽），负边距只作用于链接行，避免把 border-t 一起左移压到窗口边 */}
       <nav aria-label={t`相关资源`} className="mt-3 border-t border-border/60 pt-1">
         <div className="-mb-1 -ms-2 flex flex-wrap items-center gap-0.5">
-          {RESOURCE_LINKS.map((link) => (
+          {resourceLinks.map((link) => (
             <a
               key={link.key}
               href={link.url}

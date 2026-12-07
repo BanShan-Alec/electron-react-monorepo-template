@@ -1,13 +1,15 @@
 import packageJson from '../../package.json';
+import type { AppDisplayInfo } from '../../packages/shared/src/types/env.ts';
 
 /**
  * 应用身份单一事实源解析（根目录 package.json）
  *
  * 构建期基础设施模块，服务四处消费方：
  * - build/electron-builder.ts：安装包命名、快捷方式名、appId、OTA 发布源
- * - packages/main：编译期注入 GitHub 仓库坐标，供未打包形态手动 setFeedURL
- * - packages/renderer：构建期注入窗口标题（productName）与更新窗口「关于」区（APP_DISPLAY）
- * - 单元测试：.config/vitest.config.ts 注入同一份 APP_DISPLAY，与运行期同源
+ * - packages/main：编译期注入 GitHub 仓库坐标与展示元数据（APP_DISPLAY），
+ *   后者随 AppRuntimeEnv 快照透传至渲染层「关于」区
+ * - packages/renderer：构建期注入窗口标题（productName）
+ * - 单元测试：.config/vitest.config.ts 与各构建共用同一份解析结果
  *
  * .env 不参与身份与仓库坐标——应用名/标识/发布源属于产品身份，跟随代码仓库而非部署环境。
  * JSON 直接静态导入：Vite / tsx / jiti 均在加载期解析，缺失即构建失败，无需运行时容错。
@@ -27,19 +29,8 @@ export interface AppIdentity {
   repositoryName: string;
 }
 
-/** 更新窗口「关于」区展示的身份信息（构建期从根 package.json 注入 renderer） */
-export interface AppDisplayInfo {
-  /** 展示名（取 productName） */
-  name: string;
-  /** 作者名（author.name） */
-  author: string;
-  /** 作者主页（author.url） */
-  authorUrl: string;
-  /** 开源协议（license） */
-  license: string;
-  /** 仓库地址（repository.url 去 .git 后缀） */
-  repositoryUrl: string;
-}
+/** 更新窗口「关于」区展示的身份信息（构建期从根 package.json 注入主进程，随快照透传渲染层） */
+export type { AppDisplayInfo };
 
 const rootPkg = packageJson as {
   name?: string;
@@ -64,7 +55,10 @@ function requireDisplayField(value: string | undefined, field: string, hint: str
  * 支持 https://github.com/owner/repo.git、git@github.com:owner/repo.git 等格式，
  * repo 名允许包含点号（GitHub 允许），并容忍尾部斜杠。
  */
-export function parseGitHubRepo(repoUrl?: string): { owner?: string; repo?: string } {
+export function parseGitHubRepo(repoUrl?: string): {
+  owner?: string;
+  repo?: string;
+} {
   if (!repoUrl) return {};
   const match = repoUrl.match(/github\.com[/:]([^/]+)\/([^/]+?)(?:\.git)?\/?$/i);
   if (match) {
@@ -96,7 +90,8 @@ const authorUrl = typeof rootPkg.author === 'string' ? undefined : rootPkg.autho
 
 /**
  * 更新窗口「关于」区展示信息：单一事实源为根 package.json，
- * 经 vite `define` 以 `__APP_INFO__` 注入（值在构建期定型，运行时不再拼接字符串）。
+ * 经主进程 vite `define`（`__APP_DISPLAY__`）内联，随 `AppRuntimeEnv.appInfo` 快照透传渲染层
+ * （值在构建期定型，运行时不再拼接字符串）。
  */
 export const APP_DISPLAY: AppDisplayInfo = {
   name: productName,
