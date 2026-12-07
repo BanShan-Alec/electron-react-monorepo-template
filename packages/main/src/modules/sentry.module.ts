@@ -24,8 +24,8 @@ export function getSentryDsn(): string {
  * - 排除自动化测试（E2E 跑真实产物时 isPackaged === true，不门控会把测试噪声上报生产项目）
  * - 严格限制仅打包后（app.isPackaged）且配置有效 DSN 时才激活
  */
-export function isSentryEnabled(): boolean {
-  return !isTest && app.isPackaged && Boolean(getSentryDsn());
+export function isSentryEnabled(dsn: string = getSentryDsn()): boolean {
+  return !isTest && app.isPackaged && Boolean(dsn);
 }
 
 /**
@@ -35,7 +35,7 @@ export function isSentryEnabled(): boolean {
 export function initMainSentry(): void {
   try {
     const dsn = getSentryDsn();
-    const enabled = isSentryEnabled();
+    const enabled = isSentryEnabled(dsn);
 
     if (!enabled || !dsn) {
       logger.info('Initialization skipped: test run, not packaged or missing DSN');
