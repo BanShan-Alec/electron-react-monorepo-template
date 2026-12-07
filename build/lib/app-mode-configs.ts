@@ -49,6 +49,10 @@ function parseModeFile(content: string): Record<string, string> {
     ) {
       value = value.slice(1, -1);
     }
+    // 重复键：显式报错而非静默覆盖，避免构建期抓错能力被隐藏
+    if (key in result && result[key] !== value) {
+      throw new Error(`[app-mode-configs] 模式表键 ${key} 重复声明且值不同`);
+    }
     result[key] = value;
   }
   return result;
@@ -83,8 +87,13 @@ export function loadAppModeConfigs(
     let content: string;
     try {
       content = fs.readFileSync(filePath, 'utf8');
-    } catch {
-      problems.push(`.env.${mode} 不存在（模式表文件必须入库并成对维护）`);
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      problems.push(
+        code === 'ENOENT'
+          ? `.env.${mode} 不存在（模式表文件必须入库并成对维护）`
+          : `.env.${mode} 读取失败（${code ?? 'unknown'}）：${(err as Error).message}`,
+      );
       continue;
     }
     const values = parseModeFile(content);
@@ -104,7 +113,7 @@ export function loadAppModeConfigs(
   return configs;
 }
 
-let cachedConfigs: Record<AppMode, AppModeConfig> | undefined;
+const configCache = new Map<string, Record<AppMode, AppModeConfig>>();
 
 /**
  * 全量模式表（懒加载并记忆：首次调用时才读取校验真实仓库文件）。
@@ -116,8 +125,9 @@ let cachedConfigs: Record<AppMode, AppModeConfig> | undefined;
 export function getAppModeConfigs(
   rootDir = findRepoRoot(import.meta.dirname),
 ): Record<AppMode, AppModeConfig> {
-  if (!cachedConfigs) {
-    cachedConfigs = loadAppModeConfigs(rootDir);
-  }
-  return cachedConfigs;
+  const cached = configCache.get(rootDir);
+  if (cached) return cached;
+  const loaded = loadAppModeConfigs(rootDir);
+  configCache.set(rootDir, loaded);
+  return loaded;
 }

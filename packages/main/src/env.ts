@@ -138,10 +138,14 @@ export function applyModeConfig(
   if (!configs) return;
   const config = configs[mode];
   if (!config) return;
-  for (const [field, envKey] of Object.entries(APP_MODE_ENV_KEYS) as [
-    keyof AppModeConfig,
-    string,
-  ][]) {
+  // 显式字段映射，消除对 Object.entries 键类型断言的依赖
+  const pairs: ReadonlyArray<readonly [keyof AppModeConfig, string]> = [
+    ['apiBaseUrl', APP_MODE_ENV_KEYS.apiBaseUrl],
+    ['systemCode', APP_MODE_ENV_KEYS.systemCode],
+    ['sentryDsn', APP_MODE_ENV_KEYS.sentryDsn],
+    ['updaterChannel', APP_MODE_ENV_KEYS.updaterChannel],
+  ];
+  for (const [field, envKey] of pairs) {
     const value = config[field];
     if (process.env[envKey] === undefined && value !== undefined && value !== '') {
       process.env[envKey] = value;
