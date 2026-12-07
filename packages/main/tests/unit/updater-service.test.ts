@@ -3,7 +3,7 @@ import { AppError } from '@app/main/errors/AppError';
 import { UpdaterService, type UpdaterServiceDeps } from '@app/main/services/updater.service';
 import { getTracer } from '@app/main/telemetry/tracer';
 import { ErrorCode } from '@app/shared/constants/error-codes';
-import type { UpdaterCheckSource } from '@app/shared/types/updater';
+import type { UpdaterCheckSource } from '@app/shared/schemas/updater';
 import { encodeEmbeddedChangelog } from '@app/shared/utils/changelog-codec';
 import { net } from 'electron';
 import type { AppUpdater } from 'electron-updater';
@@ -724,10 +724,10 @@ ${items}
 });
 
 describe('内嵌 changelog 优先路径：release 正文 HTML 注释直达', () => {
-  it('正文含内嵌注释时直接消费，不再抓取 CHANGELOG.md，版本以事件为准', async () => {
+  it('正文含内嵌注释时同步单次写入快照且不触发抓取，版本以事件为准', () => {
     const embedded = encodeEmbeddedChangelog({
       ...MOCK_CHANGELOG,
-      version: '1.15.0',
+      version: '9.9.9',
       sections: [{ title: '🚀 新增特性', tier: 'primary', items: ['内嵌条目'] }],
     });
     const fetchChangelog = vi.fn().mockResolvedValue(changelogSample());
@@ -735,18 +735,18 @@ describe('内嵌 changelog 优先路径：release 正文 HTML 注释直达', () 
     const service = createService(updater, { fetchChangelog });
 
     emitAvailable(updater, '1.15.0', `📖 导航行\n${embedded}\n## What's Changed`);
-    await vi.waitFor(() => expect(service.getSnapshot().changelog).toBeTruthy());
 
+    // 同步直达：无需等待后台异步补发即可直接读取完整 changelog
     expect(fetchChangelog).not.toHaveBeenCalled();
     expect(service.getSnapshot().changelog?.sections[0].items).toEqual(['内嵌条目']);
-    // 版本字段以 update-available 事件为准，不信任正文载荷
+    // 版本字段以 update-available 事件为准，不信任正文载荷中的 9.9.9
     expect(service.getSnapshot().changelog?.version).toBe('1.15.0');
   });
 
-  it('数组形态 releaseNotes（旧版 electron-updater）也能提取内嵌注释', async () => {
+  it('数组形态 releaseNotes（旧版 electron-updater）也能同步提取内嵌注释', () => {
     const embedded = encodeEmbeddedChangelog({
       ...MOCK_CHANGELOG,
-      version: '1.15.0',
+      version: '9.9.9',
       sections: [{ title: '🚀 新增特性', tier: 'primary', items: ['数组载荷条目'] }],
     });
     const fetchChangelog = vi.fn().mockResolvedValue(null);
@@ -758,10 +758,36 @@ describe('内嵌 changelog 优先路径：release 正文 HTML 注释直达', () 
       releaseDate: '2026-12-01',
       releaseNotes: [{ note: `📖 导航行\n${embedded}` }],
     });
-    await vi.waitFor(() => expect(service.getSnapshot().changelog).toBeTruthy());
 
     expect(fetchChangelog).not.toHaveBeenCalled();
     expect(service.getSnapshot().changelog?.sections[0].items).toEqual(['数组载荷条目']);
+    expect(service.getSnapshot().changelog?.version).toBe('1.15.0');
+  });
+
+  it('同步命中内嵌 changelog 时仍消费并清空当次 pendingTraceId，不漏给下一轮事件', async () => {
+    const embedded = encodeEmbeddedChangelog({
+      ...MOCK_CHANGELOG,
+      version: '1.15.0',
+      sections: [{ title: '🚀 新增特性', tier: 'primary', items: ['内嵌条目'] }],
+    });
+    const fetchChangelog = vi.fn().mockResolvedValue(null);
+    const updater = createMockUpdater();
+    const service = createService(updater, {
+      fetchChangelog,
+      isPackaged: () => true,
+      hasAppUpdateConfig: () => false,
+    });
+
+    await getTracer().startActiveSpan('ipc.receive:updater.check', undefined, async () => {
+      await service.check('window-manual');
+    });
+    emitAvailable(updater, '1.15.0', embedded);
+    expect(fetchChangelog).not.toHaveBeenCalled();
+
+    // 后续事件走回退抓取链时，不得捡到上一次已被内嵌路径消费掉的 traceId
+    emitAvailable(updater, '1.16.0');
+    await vi.waitFor(() => expect(fetchChangelog).toHaveBeenCalledTimes(1));
+    expect(fetchChangelog.mock.calls[0][1]).toBeUndefined();
   });
 
   it('内嵌注释载荷损坏时回落既有抓取链', async () => {

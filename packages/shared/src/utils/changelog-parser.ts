@@ -1,19 +1,18 @@
-import type { Changelog, ChangelogSection } from '../../packages/shared/src/types/updater';
+import type { Changelog, ChangelogSection } from '../types/updater';
 
-// 发布期 changelog 归一化：从 changelogen 生成的 CHANGELOG.md 中提取目标版本小节并
-// 分级收敛成 Changelog 契约形状，供发版流水线内嵌进 release 正文（scripts/generate-release-changelog.ts）。
-// 规则与主进程运行时回退路径（updater.service.ts）保持行为一致——该回退路径服务存量
-// release（无内嵌注释），按计划保留一个大版本后随解析半区一并退役。
+// 更新日志解析与归一化（单一事实源）：供发布期脚本（scripts/generate-release-changelog.ts）
+// 与主进程运行时回退路径（updater.service.ts）共同消费。
+// 零 Node / Electron 依赖，不引入运行端日志或配置耦合；主进程可传入 CHANGELOG_MAX_PRIMARY_ITEMS
+// 覆盖展示条数上限。
 
 // 用户关心的分类（其余归档为 secondary，渲染层折叠）
 const CHANGELOG_PRIMARY_MARKERS = ['🚀', '🩹', '⚠️', '⚡'] as const;
 const CHANGELOG_PRIMARY_KEYWORDS = /新增特性|缺陷修复|行为变更|性能优化/u;
-// GitHub 自动生成 release notes 的样板段（CHANGELOG.md 主源不会出现，保留以对齐运行时行为）
+// GitHub 自动生成 release notes 的样板段（运行时回退路径消费；发布期 CHANGELOG.md 不含该段）
 const CHANGELOG_TITLELESS_SECTION = /What'?s Changed/iu;
 const CHANGELOG_DROPPED_SECTION = /Contributors/iu;
 // GitHub 自动生成日志的条目就是 PR 标题（conventional commit）：这些前缀对用户无信息量
 const CHANGELOG_ENGINEERING_PREFIX = /^(docs|chore|ci|test|tests|build|style|refactor)(\(|!|:)/i;
-// 与主进程 CHANGELOG_MAX_PRIMARY_ITEMS（packages/main/src/constants/updater.ts）保持一致
 const DEFAULT_MAX_PRIMARY_ITEMS = 20;
 
 function escapeRegExp(input: string): string {

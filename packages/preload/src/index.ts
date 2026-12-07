@@ -9,14 +9,11 @@ import type { StepInput } from '@app/shared/schemas/counter';
 import type { LogInput, PerformActionInput } from '@app/shared/schemas/diagnostics';
 import type { OpenDirectoryInput, OpenFileInput, SaveFileInput } from '@app/shared/schemas/dialog';
 import type { OpenExternalInput, ShowItemInFolderInput } from '@app/shared/schemas/shell';
+import type { UpdaterCheckInput } from '@app/shared/schemas/updater';
 import type { ElectronApi } from '@app/shared/types/api';
 import type { AppRuntimeEnv } from '@app/shared/types/env';
 import type { IpcCallOptions } from '@app/shared/types/telemetry';
-import type {
-  UpdaterCheckInput,
-  UpdaterProgress,
-  UpdaterSnapshot,
-} from '@app/shared/types/updater';
+import type { UpdaterProgress, UpdaterSnapshot } from '@app/shared/types/updater';
 import { APP_ENV_ARG_PREFIX, unpackRuntimeEnv } from '@app/shared/utils/env-packer';
 import { contextBridge, webUtils } from 'electron';
 import { loggerBridge } from './logger';

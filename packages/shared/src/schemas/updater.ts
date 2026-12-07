@@ -76,6 +76,8 @@ export const updaterSnapshotSchema = z.object({
  */
 export const updaterCheckSourceSchema = z.enum(['window-auto', 'window-manual', 'tray']);
 
+export type UpdaterCheckSource = z.infer<typeof updaterCheckSourceSchema>;
+
 /**
  * 窗口侧能发起的检查来源。托盘来源只在主进程内部产生（`tray.module.ts` 直接调
  * `service.check('tray')`），不进 IPC 契约：渲染层误标成 tray 只会静默丢掉 traceId，
@@ -86,6 +88,8 @@ export const updaterWindowCheckSourceSchema = updaterCheckSourceSchema.exclude([
 export const updaterCheckInputSchema = z.object({
   source: updaterWindowCheckSourceSchema,
 });
+
+export type UpdaterCheckInput = z.infer<typeof updaterCheckInputSchema>;
 
 export const updaterMockActionSchema = z.discriminatedUnion('type', [
   z.object({

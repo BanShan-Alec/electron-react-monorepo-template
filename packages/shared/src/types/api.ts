@@ -5,6 +5,7 @@ import type { StepInput } from '../schemas/counter';
 import type { LogInput, PerformActionInput } from '../schemas/diagnostics';
 import type { OpenDirectoryInput, OpenFileInput, SaveFileInput } from '../schemas/dialog';
 import type { OpenExternalInput, ShowItemInFolderInput } from '../schemas/shell';
+import type { UpdaterCheckInput } from '../schemas/updater';
 import type { CalculateResult } from './calculator';
 import type { CounterResult } from './counter';
 import type { ActionResult, OpenLogFolderResult } from './diagnostics';
@@ -12,7 +13,7 @@ import type { FileDialogResult, SaveFileDialogResult } from './dialog';
 import type { Result } from './result';
 import type { AutoLaunchStatus, PingResult, SystemInfo } from './system';
 import type { IpcCallOptions } from './telemetry';
-import type { UpdaterCheckInput, UpdaterProgress, UpdaterSnapshot } from './updater';
+import type { UpdaterProgress, UpdaterSnapshot } from './updater';
 import type { UsbDeviceItem } from './usb';
 
 export type Unsubscribe = () => void;
@@ -29,7 +30,7 @@ export type StickyEventSubscriber<T> = ((cb: (data: T) => void) => Unsubscribe) 
 
 /**
  * 普通事件推送通道：标准发布订阅，错过即错过，订阅必须成对释放（须由 preload createEventChannel 创建）。
- * T 为 void 时表示无载荷通知（主进程 send 不传 payload），回调零参。
+ * T 为 void 时表示无载荷通知（主进程 send 不传 payload，preload 透传 undefined，无参回调消费方无感）。
  */
 export type EventChannelSubscriber<T = void> = ([T] extends [void]
   ? (cb: () => void) => Unsubscribe

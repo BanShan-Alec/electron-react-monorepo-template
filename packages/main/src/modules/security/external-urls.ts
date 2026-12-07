@@ -22,7 +22,8 @@ function assertAllowedExternalUrl(
   try {
     parsedUrl = new URL(urlString);
   } catch {
-    throw new AppError(`Malformed external URL: ${urlString}`, ErrorCode.INVALID_ARGUMENT);
+    // 错误消息不回显完整 urlString：格式异常的输入同样可能携带敏感查询参数或凭据
+    throw new AppError('Malformed external URL', ErrorCode.INVALID_ARGUMENT);
   }
 
   if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
@@ -34,7 +35,11 @@ function assertAllowedExternalUrl(
   }
 
   if (!allowedOrigins.has(parsedUrl.origin)) {
-    throw new AppError(`Disallowed external URL: ${urlString}`, ErrorCode.INVALID_ARGUMENT);
+    // 只输出 origin，不带 pathname 与 search，避免敏感查询参数随日志/错误提示外泄
+    throw new AppError(
+      `Disallowed external URL origin (${parsedUrl.origin})`,
+      ErrorCode.INVALID_ARGUMENT,
+    );
   }
 
   return parsedUrl;

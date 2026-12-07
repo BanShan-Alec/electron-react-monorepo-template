@@ -81,8 +81,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # 生成内嵌 changelog 需要 tsx 运行仓库脚本(依赖 build/lib + @app/shared 契约)
-      - uses: ./.github/actions/setup-env
+      # 仅安装发版脚本所需的根 devDependencies（tsx）与 @app/shared（zod），
+      # 跳过 postinstall（install-electron / husky）与 Xvfb，避免 publish job 重复做全仓环境初始化
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Install changelog script dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter @app/shared --filter .
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
 
       - name: Resolve release identity
         id: identity
