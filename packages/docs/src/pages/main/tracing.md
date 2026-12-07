@@ -127,7 +127,7 @@ export async function invokeTraced<R = unknown, T = unknown>(
 
 | span 名                 | 覆盖区间                                         | 关键字段                                                     |
 | :---------------------- | :----------------------------------------------- | :----------------------------------------------------------- |
-| `app.initialization`    | 模块装配开始 → `await moduleRunner` 完成         | `initMs`（以进程启动为锚的总耗时）、事件 `app.modules_ready` |
+| `app.initialization`    | 模块装配开始 → `moduleRunner.whenReady()` 完成   | `initMs`（以进程启动为锚的总耗时）、事件 `app.modules_ready` |
 | `window.initialization` | `window.created` → `dom_ready` → `ready_to_show` | `window.name` / `window.id`、`duration_ms`                   |
 
 两者各起一条独立 trace，拼起来即「进程启动 → 窗口可显示」；启动阶段没有跨进程 trace 关联。
