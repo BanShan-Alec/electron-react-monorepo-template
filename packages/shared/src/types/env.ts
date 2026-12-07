@@ -1,6 +1,6 @@
-import type { AppEnv } from '../constants/env';
+import type { AppEnv, AppMode } from '../constants/env';
 
-export type { AppEnv };
+export type { AppEnv, AppMode };
 
 export interface EnvFlags {
   readonly isDev: boolean;
@@ -32,11 +32,32 @@ export interface AppDisplayInfo {
 }
 
 /**
+ * 单一运行模式的拓扑配置（模式表条目）。
+ *
+ * 单一事实源为仓库根 `.env.<mode>` 文件（入库）：构建期由
+ * `build/lib/app-mode-configs.ts` 解析校验（缺文件 / 键集不一致 / 必填空值即构建失败），
+ * 经主进程 vite `define`（`__APP_MODE_CONFIGS__`）全量内联进主进程 bundle，
+ * 运行时按 `EL_APP_MODE` 选定条目投影至 `process.env.EL_*`（仅补空位）。
+ */
+export interface AppModeConfig {
+  /** 基础 API 网关 URL（投影键 EL_API_BASE_URL） */
+  readonly apiBaseUrl: string;
+  /** 系统编号 / 业务标识（投影键 EL_SYSTEM_CODE） */
+  readonly systemCode: string;
+  /** 监控 Sentry DSN（投影键 EL_SENTRY_DSN；跨模式共用同 DSN，靠 environment 区分） */
+  readonly sentryDsn: string;
+  /** OTA 发布通道（投影键 EL_DISTRIBUTION_CHANNEL；当前两模式同为 latest，留作未来开关） */
+  readonly updaterChannel: string;
+}
+
+/**
  * 注入到渲染进程的全局只读运行时环境基座
  */
 export interface AppRuntimeEnv {
   /** 应用运行语义模式 ('development' | 'production' | 'test')，对齐 APP_ENV 枚举 */
   readonly mode: AppEnv;
+  /** 应用部署拓扑模式 ('production' | 'staging')，对齐 APP_MODES 枚举 */
+  readonly appMode: AppMode;
   /** 应用语义版本号 */
   readonly appVersion: string;
   /** 应用显示名称 */

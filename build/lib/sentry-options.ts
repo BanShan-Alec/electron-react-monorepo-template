@@ -1,4 +1,5 @@
 import { APP_IDENTITY } from './app-identity';
+import { APP_MODE_CONFIGS } from './app-mode-configs';
 import { ensureRepoEnv } from './env';
 
 export interface SentryBuildOptions {
@@ -25,7 +26,8 @@ export function getSentryBuildOptions(fromDir: string): SentryBuildOptions {
     appName: APP_IDENTITY.name,
     appVersion: APP_IDENTITY.version,
     releaseName: `${APP_IDENTITY.name}@${APP_IDENTITY.version}`,
-    sentryDsn: process.env.EL_SENTRY_DSN ?? '',
+    // DSN 已随拓扑默认值迁入模式表（.env.production / .env.staging），不再读根 .env
+    sentryDsn: APP_MODE_CONFIGS.production.sentryDsn,
     sentryOrg: process.env.SENTRY_ORG ?? '',
     sentryProject: process.env.SENTRY_PROJECT ?? '',
     sentryAuthToken: process.env.SENTRY_AUTH_TOKEN ?? '',

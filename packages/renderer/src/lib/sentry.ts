@@ -32,7 +32,8 @@ export function initSentry(): void {
   Sentry.init({
     dsn,
     enabled: true,
-    environment: 'production',
+    // 部署拓扑轴：与主进程同源（快照 appMode），production / staging 共用同 DSN 靠 environment 区分
+    environment: (typeof window !== 'undefined' && window.__APP_ENV__?.appMode) || 'production',
     release,
 
     // 彻底关闭行为监控（Breadcrumbs）

@@ -4,6 +4,7 @@ import { APP_FEATURES, buildSentryTags, SENTRY_TAGS } from '@app/shared/constant
 import * as Sentry from '@sentry/electron/main';
 import { app, type BrowserWindow } from 'electron';
 import type { AppModule } from '../AppModule';
+import { currentAppMode, isTest } from '../env';
 import { appLifecycle } from '../lifecycle';
 import type { ModuleContext } from '../ModuleContext';
 import { getLogManager } from './log.module';
@@ -20,10 +21,11 @@ export function getSentryDsn(): string {
 
 /**
  * 判断当前是否满足 Sentry 采集条件：
- * 严格限制仅打包后（app.isPackaged）且配置有效 DSN 时才激活
+ * - 排除自动化测试（E2E 跑真实产物时 isPackaged === true，不门控会把测试噪声上报生产项目）
+ * - 严格限制仅打包后（app.isPackaged）且配置有效 DSN 时才激活
  */
 export function isSentryEnabled(): boolean {
-  return app.isPackaged && Boolean(getSentryDsn());
+  return !isTest && app.isPackaged && Boolean(getSentryDsn());
 }
 
 /**
@@ -36,7 +38,7 @@ export function initMainSentry(): void {
     const enabled = isSentryEnabled();
 
     if (!enabled || !dsn) {
-      logger.info('Initialization skipped: not packaged or missing DSN');
+      logger.info('Initialization skipped: test run, not packaged or missing DSN');
       return;
     }
 
@@ -52,7 +54,8 @@ export function initMainSentry(): void {
     Sentry.init({
       dsn,
       enabled: true,
-      environment: app.isPackaged ? 'production' : process.env.MODE || 'development',
+      // 部署拓扑轴：production / staging 共用同 DSN，靠 environment 区分上报而不用多建项目
+      environment: currentAppMode,
       release,
 
       // 彻底关闭行为监控（Breadcrumbs / DOM / Console / Net 轨迹）

@@ -1,7 +1,6 @@
 /// <reference types="vite/client" />
 
-import type { RuntimeEnvKey } from '@app/shared/constants/env';
-import type { AppDisplayInfo } from '@app/shared/types/env';
+import type { AppDisplayInfo, AppMode, AppModeConfig } from '@app/shared/types/env';
 
 /**
  * Describes all existing environment variables and their types for Main Process.
@@ -29,11 +28,13 @@ declare global {
   const __BUILD_REPO_ROOT__: string;
   /** 编译期从根 package.json 解析的展示元数据（构建期校验缺字段即报错），随快照透传渲染层 */
   const __APP_DISPLAY__: AppDisplayInfo;
-  /** 编译期打包的 EL_* 白名单默认值，启动期在入口内存回填至 process.env */
-  const __BUNDLED_RUNTIME_ENV__: Partial<Record<RuntimeEnvKey, string>> | undefined;
+  /** 编译期从根 .env.<mode> 解析校验的运行模式拓扑表（全量内联，运行时按 EL_APP_MODE 选定投影） */
+  const __APP_MODE_CONFIGS__: Record<AppMode, AppModeConfig>;
 
   namespace NodeJS {
     interface ProcessEnv {
+      /** 运行模式拨钮（'production' | 'staging'，缺省/非法值回退 production；不内联、不入模式表） */
+      EL_APP_MODE?: string;
       EL_API_BASE_URL?: string;
       EL_SYSTEM_CODE?: string;
       EL_DISTRIBUTION_CHANNEL?: string;

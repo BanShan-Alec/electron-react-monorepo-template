@@ -1,11 +1,6 @@
 import path from 'node:path';
-import {
-  APP_ENV,
-  type AppEnv,
-  RUNTIME_ENV_KEYS,
-  type RuntimeEnvKey,
-} from '@app/shared/constants/env';
-import type { AppRuntimeEnv } from '@app/shared/types/env';
+import { APP_ENV, APP_MODES, type AppEnv, type AppMode } from '@app/shared/constants/env';
+import type { AppModeConfig, AppRuntimeEnv } from '@app/shared/types/env';
 import { APP_ENV_ARG_PREFIX, packRuntimeEnv } from '@app/shared/utils/env-packer';
 import { app } from 'electron';
 
@@ -105,26 +100,58 @@ export const devServerUrl: string | undefined =
     : undefined;
 
 /**
- * 打包态在入口最早期将构建期白名单默认值（EL_*）内存回填至 process.env：
+ * 解析当前运行模式（部署拓扑轴，与 AppEnv 语义环境正交）。
+ *
+ * 唯一控制源为环境变量 `EL_APP_MODE`：非法值告警并回退 production，
+ * 保证一份产物免重打包拨拓扑。此刻 log.module 尚未初始化，只能用裸 console。
+ */
+export function resolveAppMode(): AppMode {
+  const raw = process.env.EL_APP_MODE?.trim();
+  if (!raw) return 'production';
+  if ((APP_MODES as readonly string[]).includes(raw)) return raw as AppMode;
+  console.warn(
+    `[env] Unknown EL_APP_MODE "${raw}", falling back to "production". Valid values: ${APP_MODES.join(', ')}`,
+  );
+  return 'production';
+}
+
+export const currentAppMode: AppMode = resolveAppMode();
+
+/** AppModeConfig 字段 → process.env 投影键（EL_ 前缀防 OS 冲突；外部同名注入优先作逃生口） */
+const MODE_ENV_PROJECTION: Record<keyof AppModeConfig, string> = {
+  apiBaseUrl: 'EL_API_BASE_URL',
+  systemCode: 'EL_SYSTEM_CODE',
+  sentryDsn: 'EL_SENTRY_DSN',
+  updaterChannel: 'EL_DISTRIBUTION_CHANNEL',
+};
+
+/**
+ * 将选中模式的拓扑配置投影至 process.env（入口最早期执行）：
+ * - 回填源为编译期内联的模式表（`__APP_MODE_CONFIGS__`，数据源根 `.env.<mode>`）
  * - 仅在 process.env[key] === undefined 时写入，外部注入（含显式空字符串）始终优先
  * - 保证 dev 与 packed 下所有业务代码统一通过 process.env.EL_* ?? ... 读取
  */
-export function hydrateBundledRuntimeEnv(
-  defaults: Partial<Record<RuntimeEnvKey, string>> | undefined = typeof __BUNDLED_RUNTIME_ENV__ !==
-  'undefined'
-    ? __BUNDLED_RUNTIME_ENV__
+export function applyModeConfig(
+  configs: Record<AppMode, AppModeConfig> | undefined = typeof __APP_MODE_CONFIGS__ !== 'undefined'
+    ? __APP_MODE_CONFIGS__
     : undefined,
+  mode: AppMode = currentAppMode,
 ): void {
-  if (!defaults) return;
-  for (const key of RUNTIME_ENV_KEYS) {
-    const value = defaults[key];
-    if (process.env[key] === undefined && value !== undefined) {
-      process.env[key] = value;
+  if (!configs) return;
+  const config = configs[mode];
+  if (!config) return;
+  for (const [field, envKey] of Object.entries(MODE_ENV_PROJECTION) as [
+    keyof AppModeConfig,
+    string,
+  ][]) {
+    const value = config[field];
+    if (process.env[envKey] === undefined && value !== undefined && value !== '') {
+      process.env[envKey] = value;
     }
   }
 }
 
-hydrateBundledRuntimeEnv();
+applyModeConfig();
 
 /**
  * 编译期从根 package.json 的 repository.url 解析出的 GitHub 发布源坐标
@@ -147,6 +174,7 @@ export function getRuntimeEnvSnapshot(): AppRuntimeEnv {
 
   return {
     mode: currentAppEnv,
+    appMode: currentAppMode,
     appVersion: app.getVersion(),
     appName: app.getName(),
     channel: process.env.EL_DISTRIBUTION_CHANNEL || undefined,

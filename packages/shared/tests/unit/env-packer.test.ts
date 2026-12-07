@@ -7,6 +7,7 @@ describe('env-packer Codec', () => {
   it('correctly packs and unpacks full runtime env roundtrip', () => {
     const original: AppRuntimeEnv = {
       mode: APP_ENV.PRODUCTION,
+      appMode: 'production',
       appVersion: '1.2.0',
       appName: 'Electron React Template',
       channel: 'stable',
@@ -31,6 +32,7 @@ describe('env-packer Codec', () => {
   it('handles optional undefined fields correctly', () => {
     const minimal: AppRuntimeEnv = {
       mode: APP_ENV.TEST,
+      appMode: 'staging',
       appVersion: '0.0.1',
       appName: 'test-app',
     };
@@ -58,6 +60,7 @@ describe('env-packer Codec', () => {
   it('handles unicode, non-ASCII and special characters correctly', () => {
     const unicodeEnv: AppRuntimeEnv = {
       mode: APP_ENV.DEVELOPMENT,
+      appMode: 'staging',
       appVersion: '3.1.0-beta.1',
       appName: '企业级桌面客户端 🚀',
       channel: '测试渠道 #01',

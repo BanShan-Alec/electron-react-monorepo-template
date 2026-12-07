@@ -11,16 +11,13 @@ export const APP_ENV = {
 export type AppEnv = (typeof APP_ENV)[keyof typeof APP_ENV];
 
 /**
- * 统一运行时环境变量前缀与白名单键（防 OS 环境变量冲突 + 客户端入包边界唯一真源）
- * 带此前缀的变量才会随打包内联默认值并透传至主进程 / 渲染层运行时；不带前缀仅限构建/开发脚本使用。
+ * 应用运行模式枚举（拓扑切换轴）
+ *
+ * 与 AppEnv 正交：AppEnv 管「语义行为分叉」（开发 / 生产 / 自动化测试），
+ * AppMode 只管「部署拓扑」（API 网关、监控、发布通道）。
+ * 每个模式对应仓库根一份 `.env.<mode>` 模式拓扑文件（构建期校验并内联），
+ * 运行时由 `EL_APP_MODE` 环境变量选定，打包后免重打包切换。
  */
-export const RUNTIME_ENV_PREFIX = 'EL_' as const;
+export const APP_MODES = ['production', 'staging'] as const;
 
-export const RUNTIME_ENV_KEYS = [
-  `${RUNTIME_ENV_PREFIX}API_BASE_URL`,
-  `${RUNTIME_ENV_PREFIX}SYSTEM_CODE`,
-  `${RUNTIME_ENV_PREFIX}DISTRIBUTION_CHANNEL`,
-  `${RUNTIME_ENV_PREFIX}SENTRY_DSN`,
-] as const;
-
-export type RuntimeEnvKey = (typeof RUNTIME_ENV_KEYS)[number];
+export type AppMode = (typeof APP_MODES)[number];

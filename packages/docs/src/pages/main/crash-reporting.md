@@ -23,7 +23,7 @@ description: 主进程与渲染端双门禁收窄激活条件，渲染进程崩�
 ```mermaid
 flowchart LR
   subgraph Main["主进程（Main）"]
-    MG{"isSentryEnabled()<br/>app.isPackaged && DSN?"}
+    MG{"isSentryEnabled()<br/>!isTest && app.isPackaged && DSN?"}
     MG -->|是| MI["initMainSentry()<br/>maxBreadcrumbs=0, tracesSampleRate=0"]
     MI --> Listen["SentryModule 监听<br/>render-process-gone / unresponsive"]
     MG -->|否| MS["跳过初始化"]
@@ -38,20 +38,21 @@ flowchart LR
 
 ### 双端激活守卫与低噪音采样
 
-主进程在启动最早期调用 `initMainSentry()`，通过 `isSentryEnabled()` 校验 `app.isPackaged && Boolean(getSentryDsn())`（未打包的 `preview` 模式不激活主进程上报）：
+主进程在启动最早期调用 `initMainSentry()`，通过 `isSentryEnabled()` 校验 `!isTest && app.isPackaged && Boolean(getSentryDsn())`（未打包的 `preview` 模式不激活主进程上报；E2E 跑真实产物时 `isPackaged === true`，必须叠加 `!isTest` 门控才不会把自动化噪声上报生产项目）：
 
 → 源码：[packages/main/src/modules/sentry.module.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/modules/sentry.module.ts)
 
 ```ts
 // 节选：主进程激活守卫与最小化采样配置
 export function isSentryEnabled(): boolean {
-  return app.isPackaged && Boolean(getSentryDsn());
+  return !isTest && app.isPackaged && Boolean(getSentryDsn());
 }
 // ...
 Sentry.init({
   dsn,
   enabled: true,
-  environment: app.isPackaged ? 'production' : process.env.MODE || 'development',
+  // 部署拓扑轴：production / staging 共用同 DSN，靠 environment 区分上报
+  environment: currentAppMode,
   release,
   maxBreadcrumbs: 0,
   beforeBreadcrumb: () => null,
@@ -121,7 +122,7 @@ app.on('render-process-gone', (_event, webContents, details) => {
 - **SourceMap 隔离不由运行时负责**：
   - `hidden` SourceMap 生成、Vite 构建期上传与上传后物理删除由构建打包链保障，见 [源码映射隔离](/delivery/sourcemap)。
 - **开发态与未配 DSN 时全链路静默**：
-  - 本地 `pnpm dev` 或未配置 `EL_SENTRY_DSN` 时双端均跳过初始化。排查“为何没收到报错”前先核实是否已打包且注入有效 DSN。
+  - 本地 `pnpm dev`、自动化测试（`isTest` 门控）或模式表未配置有效 DSN 时双端均跳过初始化。排查“为何没收到报错”前先核实是否已打包且模式表（根 `.env.production` / `.env.staging`）内 DSN 有效。
 - **前端忽略无害噪声（`ignoreErrors`）**：
   - 渲染端 `initSentry` 已显式过滤 `ResizeObserver loop completed with undelivered notifications`、`ResizeObserver loop limit exceeded`、`Network Error`、`Failed to fetch`、`Load failed`，避免消耗事件配额。
 - **打包态退出会被 Sentry 拖长（最长约 2 秒，最坏约 4 秒）**：
