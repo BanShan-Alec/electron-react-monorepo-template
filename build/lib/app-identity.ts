@@ -1,5 +1,5 @@
 import packageJson from '../../package.json';
-import type { AppDisplayInfo } from '../../packages/shared/src/types/env.ts';
+import type { AppDisplayInfo } from '../../packages/shared/src/types/env';
 
 /**
  * 应用身份单一事实源解析（根目录 package.json）

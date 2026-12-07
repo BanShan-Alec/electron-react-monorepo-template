@@ -57,7 +57,7 @@ const _AppInfoHeader = (props: AppInfoHeaderProps) => {
     key,
     url: APP_INFO[`${key}Url`],
   }))
-    // 兑底形态下 url 为空串：隐藏可点元素，不产生死链
+    // 兜底形态下 url 为空串：隐藏可点元素，不产生死链
     .filter((link): link is { key: ResourceLinkKey; url: string } => Boolean(link.url));
 
   // ⑤ 逻辑处理函数

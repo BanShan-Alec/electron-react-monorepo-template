@@ -8,8 +8,9 @@ import type { AppDisplayInfo } from '@shared/types/env';
  *   经主进程 define 定型，随 AppRuntimeEnv 快照注入，渲染层不再持有独立编译期常量；
  * - 仓库子路径（releases / issues）与文档站地址在此派生，同样随注入值变化；
  * - 版本号不在此处：主进程 `app.getVersion()` 才是运行时真值（经快照透传）；
- * - `appInfo` 缺失（preload 解包失败 / 旧产物）时降级为安全兜底：链接类字段为空串，
- *   消费方按空串隐藏可点元素，不产生死链。
+ * - `appInfo` 缺失（preload 解包失败 / 旧产物）时降级为安全兜底：仓库派生链接
+ *   （releases / issues）为空串，消费方按空串隐藏可点元素，不产生死链；`docsUrl`
+ *   为项目常量（`PROJECT_DOCS_URL`），兜底形态下仍常驻。
  */
 export interface AppInfo extends AppDisplayInfo {
   releasesUrl: string;
@@ -17,9 +18,9 @@ export interface AppInfo extends AppDisplayInfo {
   docsUrl: string;
 }
 
-/** 解包失败等退化形态下的兜底展示元数据：仅保证渲染不炸，不伪造身份 */
+/** 解包失败等退化形态下的兜底展示元数据：仅保证渲染不炸，展示名与 build/lib/app-identity.ts 兜底保持一致 */
 const FALLBACK_APP_INFO: AppDisplayInfo = {
-  name: 'Electron App',
+  name: 'Electron React Template',
   author: '',
   authorUrl: '',
   license: '',
