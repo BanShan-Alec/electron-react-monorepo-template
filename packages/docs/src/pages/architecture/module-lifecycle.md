@@ -16,7 +16,7 @@ description: 采用 ModuleRunner 微内核将系统能力解耦为可插拔模�
 
 ## 2. 核心机制
 
-`initApp` 里的 `.init()` 链就是真实初始化时序：`init()` 对每个模块立即调用 `enable()`，同步完成的部分当场执行；返回的 Promise 从调用点就开始跑，只是被接到链尾，`await moduleRunner` 会等链上所有 Promise 落定。下图按代码顺序分阶段排列全部模块：
+`initApp` 里的 `.init()` 链就是真实初始化时序：`init()` 对每个模块立即调用 `enable()`，同步完成的部分当场执行；返回的 Promise 从调用点就开始跑，只是被接到链尾，`await moduleRunner.whenReady()` 会等链上所有 Promise 落定。下图按代码顺序分阶段排列全部模块：
 
 ```mermaid
 flowchart LR
@@ -55,7 +55,7 @@ flowchart LR
 
   subgraph finalize["冷启动耗时封板"]
     direction TB
-    READY_FIN["await moduleRunner 完成后<br/>app.initialization span 收尾"]
+    READY_FIN["await moduleRunner.whenReady() 完成后<br/>app.initialization span 收尾"]
   end
 
   foundation --> runtime
@@ -78,33 +78,25 @@ export interface AppModule {
 
 ### 微内核链式驱动（`ModuleRunner`）
 
-`ModuleRunner` 维护一条顺序 Promise 执行链：`init()` 立即调用 `enable()`，返回 Promise 时把它接到链尾；自身实现 `PromiseLike<void>`，入口一句 `await moduleRunner` 即可收敛整条链。对外只导出 `createModuleRunner()` 工厂，不直接暴露类定义：
+`ModuleRunner` 维护一条顺序 Promise 执行链：`init()` 立即调用 `enable()`，返回 Promise 时把它接到链尾；对外只导出 `createModuleRunner()` 工厂，不直接暴露类定义。等待链落定一律显式调用 `whenReady()`（返回整条链的 `Promise<void>`），**不得**给类挂 `then` 成员——隐式 thenable 会让 `await moduleRunner` 静默成立，可读性差且容易误用：
 
 → 源码：[packages/main/src/ModuleRunner.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/ModuleRunner.ts)
 
 ```ts
 // 节选：ModuleRunner 类（省略 import 与私有 createModuleContext）
-class ModuleRunner implements PromiseLike<void> {
-  private promise: Promise<void>;
+class ModuleRunner {
+  private promise: Promise<void> = Promise.resolve();
 
-  constructor() {
-    this.promise = Promise.resolve();
-  }
-
-  then<TResult1 = void, TResult2 = never>(
-    onfulfilled?: ((value: void) => TResult1 | PromiseLike<TResult1>) | null | undefined,
-    onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null | undefined,
-  ): PromiseLike<TResult1 | TResult2> {
-    // biome-ignore lint/suspicious/noExplicitAny: Delegate error handler to Promise#then
-    return this.promise.then(onfulfilled, onrejected as any);
-  }
-
-  init(module: AppModule) {
+  init(module: AppModule): this {
     const p = module.enable(this.createModuleContext());
-    if (p instanceof Promise) {
-      this.promise = this.promise.then(() => p);
-    }
+    // enable() 返回 void 或 Promise：一律接到链尾收敛，不用 instanceof 判断
+    this.promise = this.promise.then(() => p);
     return this;
+  }
+
+  /** 等待整条模块装配链落定。入口显式调用，替代隐式 thenable。 */
+  whenReady(): Promise<void> {
+    return this.promise;
   }
 }
 
@@ -138,7 +130,7 @@ const moduleRunner = createModuleRunner()
   .init(allowInternalOrigins(/* devServer origin 或 file:// + 'null' */))
   .init(allowExternalUrls(new Set(ALLOWED_EXTERNAL_URLS)));
 
-await moduleRunner;
+await moduleRunner.whenReady();
 startupSpan.addEvent('app.modules_ready');
 startupSpan.setAttributes({ initMs: Math.round(performance.now()) });
 startupSpan.end('OK');
