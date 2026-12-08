@@ -8,6 +8,7 @@ import { createModuleRunner } from './ModuleRunner';
 import { terminateAppOnLastWindowClose } from './modules/auto-terminate.module';
 import { createConfigModule, getAppConfigStore } from './modules/config.module';
 import { createIPCModule } from './modules/ipc.module';
+import { createIpcDevtoolsModule } from './modules/ipc-devtools.module';
 import { createLogModule } from './modules/log.module';
 import { createNativeThemeModule } from './modules/native-theme.module';
 import { allowInternalOrigins } from './modules/security/block-origins';
@@ -38,6 +39,7 @@ export async function initApp(initConfig: AppInitConfig) {
     .init(createConfigModule())
     .init(createNativeThemeModule())
     .init(createIPCModule())
+    .init(createIpcDevtoolsModule())
     .init(createHomeWindowModule({ initConfig }))
     .init(createUpdaterWindowModule({ initConfig }))
     .init(createTrayModule())

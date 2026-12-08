@@ -1,0 +1,68 @@
+# @app/ipc-devtools AGENTS.md — IPC 调试面板（dev-only DevTools 扩展）
+
+> 全局红线与全仓任务路由见 [根 AGENTS.md](../../AGENTS.md)。本文件为该包规则唯一真源。
+> 本包**不进生产产物**：`packages/main` 只在 dev（`app.isPackaged === false`）加载其 `dist/`，缺失时静默降级。
+
+## 1. 它是什么
+
+一个类 Network 面板的 DevTools 扩展：列出当前窗口的每一条 IPC 调用（`invoke` 请求-响应 与 `push` 事件推送），可看入参、出参、失败原因与耗时，用于事后排查。
+
+**非目标**：不是可观测性看板——不做 span 树、不做调用重放、不落盘、不做跨窗口聚合、不改任何业务代码。
+
+## 2. 目录与职责
+
+| 文件                                | 职责                                                                                                              |
+| :---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `public/manifest.json`              | MV3 清单：`devtools_page` + `background.service_worker`（`type: module`）                                         |
+| `devtools.html` / `src/devtools.ts` | DevTools 入口，创建 `IPC` 面板并把 `inspectedWindow` 的 `tabId` 交给 background                                   |
+| `src/background.ts`                 | service worker：与主进程 SW preload 收发消息，向 panel 转发记录与历史回放                                         |
+| `src/sw-preload.ts`                 | 注册到扩展 service worker 的 preload（`registerPreloadScript`），是主进程 ↔ 扩展的唯一桥                          |
+| `src/panel/`                        | React 面板：`App.tsx`（过滤/选中/键盘/布局）+ `Toolbar` / `RecordTable` / `DetailPane` / `JsonBlock`              |
+| `src/panel/utils/`                  | 纯函数层：`format` / `json-highlight` / `search`（含反向筛选）/ `sort`（时间与耗时排序）/ `persist` / `clipboard` |
+| `src/panel/hooks/`                  | `useIpcRecords`（数据源与暂停回放）+ `useDevtoolsTheme`（跟随 DevTools 亮/暗主题）                                |
+| `src/chrome.d.ts`                   | 扩展 API 的最小本地类型声明（不引入 `@types/chrome`）                                                             |
+| `tests/unit/`                       | 纯函数单测（`json-highlight` / `search` / `sort`）；根 `pnpm test` 直接收编                                       |
+| `vite.config.ts`                    | 页面产物构建（devtools / background / panel），`base: './'`，输出 `dist/`                                         |
+| `vite.preload.config.ts`            | `sw-preload.cjs` 构建（`emptyOutDir: false`，必须**在页面构建之后**执行）                                         |
+
+## 3. 数据链路（唯一支持路径）
+
+```
+handleTraced / emit / send ──► IpcRecorder（主进程内存环形缓冲）
+        │                              │  subscribe（live）
+        └─► IpcDevtoolsBridge ─────────┴─► session.registerPreloadScript(sw-preload.cjs)
+                                             └─► ServiceWorkerMain.send → 扩展 SW
+                                                     └─► chrome.runtime port ──► panel（React）
+```
+
+- 主进程侧：`packages/main/src/modules/ipc-devtools/`（`bridge.ts` 负责 preload 注册、SW 启动、历史分批下发；`extension-path.ts` 负责定位 `dist/`）。
+- 记录器：`packages/main/src/telemetry/ipc-recorder.ts`，按 `webContentsId` 分桶，条数与字节双上限（常量见 `@app/shared/constants/ipc-devtools`）。
+- 契约：`@app/shared/types/ipc-devtools`（`IpcRecord` 等）与 `@app/shared/constants/ipc-devtools`，**不进 `ElectronApi`、不经 preload、不加 Zod**。
+
+## 4. 硬约束
+
+1. **载荷只驻留内存**：不落盘、不写日志、不上报遥测；导出 JSON 只能由用户在详情页显式点击并二次确认。
+2. **面板默认隐藏 `DIAGNOSTICS_LOG` 记录**（工具栏开关），避免日志管道自噪。
+3. **隐藏载荷开关**默认关闭；开启后隐藏列表中的「载荷」列，详情需逐条「临时显示」。
+4. **无 Node 依赖**：扩展运行在 Chromium 页面/Worker 上下文，禁止 `node:*`、`__dirname`、`process`。
+5. **产物顺序**：修改 `sw-preload.ts` 后必须重跑完整 `pnpm --filter @app/ipc-devtools run build`（页面构建会清空 `dist/`）。
+6. **不新增运行时依赖**：React / Vite / TypeScript 均走 catalog；不得引入 `@types/chrome`、JSON 高亮库或打包器插件——着色用 `utils/json-highlight.ts` 自带的 ~90 行 tokenizer。
+7. **空载荷显示占位而不是 `undefined`**：`serializePayload` 对 `undefined` 返回 `text: null`，面板据此渲染「无入参 / 无出参」；不得把 `null` 或字面量 `undefined` 当成真实数据展示。
+8. **偏好只存开关与几何**：`localStorage`（`ipc-devtools:` 前缀）只允许布尔 / 数字 / 短字符串（排除通道、隐藏载荷、详情宽度等）；**任何载荷内容都不得写入**。
+9. **主题不靠继承**：扩展面板拿不到 DevTools 的主题 CSS，必须走 `useDevtoolsTheme`（`chrome.devtools.panels.themeName` + `setThemeChangeHandler`）写 `<html data-theme>`，配色只从 `styles.css` 的 token 取。
+
+## 4.1 面板交互契约
+
+- 工具栏（两行）：第一行放录制红点（暂停/继续）、清空 `⊘`、漏斗（折叠/展开过滤条）与三个全局开关（`隐藏载荷`/`显示日志通道`/`显示未归属`）；第二行放圆角过滤框、`反转` 复选框、多选通道下拉、类型与状态胶囊、已屏蔽通道标签。
+- 过滤与排序：搜索框空格分词、`-term` 为排除项，`反转` 复选框反转整个过滤框匹配；通道下拉支持多选聚焦（未选则显示全部），表格行右键菜单可一键「屏蔽通道」或「仅看通道」；表头「时间」与「耗时」支持升/降序切换（无耗时的 `push` 记录在耗时排序下沉底）。
+- 键盘：`↑`/`↓` 切行、`/` 聚焦搜索、`Esc` 关闭详情并取消选中；焦点在输入控件内时不抢键。
+- 布局：未选中行时表格占满 100% 宽度，点行从右侧展开详情（左上角 `×` 与页签同行），支持左缘拖拽调宽、双击恢复默认（420px）；耗时列附带按当前最大耗时归一化的 mini 瀑布条；计数与字节统计放底部状态栏。
+- 持久化：`selectedChannels` / `blockedChannels` / `invertSearch` / `filterOpen` / `hidePayloads` / `showLogs` / `showUnattributed` / `detailWidth` 跨会话保留；搜索文本、状态/类型筛选与排序不保留。
+
+## 5. 开发与验证
+
+- `pnpm dev` 会先一次性构建本包（`scripts/dev.ts` 的 `buildIpcDevtoolsExtension`），再启动 Electron；改了本包代码需重启 `pnpm dev` 或手动执行 `pnpm --filter @app/ipc-devtools run build` 后在 DevTools 里重载面板。
+- 面板出现在 **DevTools → IPC**；主进程日志会打印 `IPC 调试面板就绪（DevTools → IPC）`。
+- 环境变量 `IPC_DEVTOOLS=0` 关闭记录与扩展加载；`IPC_DEVTOOLS_EXT` 可覆盖扩展产物目录。
+- 门禁（根目录）：`pnpm typecheck && pnpm lint && pnpm test`。
+- 端到端自查（可选）：`pnpm dev` 后按 F12 打开 DevTools，IPC 面板应实时跟随；验证反向筛选、JSON 着色、折叠/拖拽与亮暗主题切换。

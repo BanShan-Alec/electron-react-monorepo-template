@@ -6,6 +6,7 @@ import { BrowserWindow, ipcMain } from 'electron';
 import { AppError } from '../errors/AppError';
 import { getLogManager, type IScopedLogger } from '../modules/log.module';
 import { getWindowName } from '../modules/window/window-registry';
+import { getIpcRecorder, serializePayload } from './ipc-recorder';
 import { getTracer, type Tracer } from './tracer';
 
 export interface SafeParseSchema<TInput> {
@@ -82,16 +83,31 @@ function toFailureResult(err: unknown): { success: false; error: string; code: s
   return { success: false, error: String(err), code: ErrorCode.INTERNAL_ERROR };
 }
 
+function roundMs(ms: number): number {
+  return Math.round(ms * 100) / 100;
+}
+
+/** 调试面板用的分段计时点（仅在记录器启用时创建） */
+interface ExecuteMarks {
+  validatedAt?: number;
+  handlerDoneAt?: number;
+}
+
 async function executeValidated<TInput, R>(
   rawData: unknown,
   ctx: IpcHandlerContext,
   schema: SafeParseSchema<TInput> | undefined,
   handler: IpcHandler<TInput, R>,
+  marks?: ExecuteMarks,
 ): Promise<Result<R>> {
   let validatedData: TInput;
   if (schema) {
     const parsed = schema.safeParse(rawData);
     if (!parsed.success) {
+      if (marks) {
+        marks.validatedAt = performance.now();
+        marks.handlerDoneAt = marks.validatedAt;
+      }
       return {
         success: false,
         error: parsed.error.issues[0]?.message ?? 'Invalid input',
@@ -102,14 +118,17 @@ async function executeValidated<TInput, R>(
   } else {
     validatedData = rawData as TInput;
   }
+  if (marks) marks.validatedAt = performance.now();
 
   try {
     // 契约：handler 必须以抛异常表达失败，不得直接返回 Result 形状的数据。
     // 这里无条件包成 { success: true, data }——若 handler 返回 Result，会被二次包装成
     // { success: true, data: { success: false, ... } }，错误被静默吞掉
     const data = await handler(validatedData, ctx);
+    if (marks) marks.handlerDoneAt = performance.now();
     return { success: true, data };
   } catch (err) {
+    if (marks) marks.handlerDoneAt = performance.now();
     return toFailureResult(err);
   }
 }
@@ -149,10 +168,58 @@ export function handleTraced<TInput = unknown, R = unknown>(
   const shouldTrace = options.trace !== false;
 
   register(channel, async (event: IpcMainInvokeEvent, rawInput: unknown): Promise<Result<R>> => {
+    // 调试面板记录器：未启用时以下所有采集分支都不执行，生产路径零额外开销
+    const recorder = getIpcRecorder();
+    const recording = recorder.isEnabled();
+    const receivedAtPerf = recording ? performance.now() : 0;
+    const startedAt = recording ? Date.now() : 0;
+    const marks: ExecuteMarks | undefined = recording ? {} : undefined;
+    let rawData: unknown;
+    let recordSuccess = true;
+    let resolvedWindow: { windowId?: number; windowName?: string } | undefined;
+
+    /** 统一出口：记录本次调用（成功 / 校验失败 / handler 抛错 / 外层异常都走这里） */
+    const finish = (result: Result<R>, traceId?: string): Result<R> => {
+      if (!recording) return result;
+      const totalMs = roundMs(performance.now() - receivedAtPerf);
+      const request = serializePayload(rawData);
+      const response = serializePayload(result);
+      const validatedAt = marks?.validatedAt;
+      const handlerDoneAt = marks?.handlerDoneAt;
+      recorder.record({
+        kind: 'invoke',
+        channel,
+        webContentsId: event.sender?.id ?? null,
+        windowId: resolvedWindow?.windowId,
+        windowName: resolvedWindow?.windowName,
+        startedAt,
+        durationMs: totalMs,
+        ok: result.success,
+        ...(result.success ? {} : { error: { message: result.error, code: result.code } }),
+        request: request.text,
+        response: response.text,
+        requestTruncated: request.truncated,
+        responseTruncated: response.truncated,
+        requestBytes: request.bytes,
+        responseBytes: response.bytes,
+        recordSuccess,
+        traced: shouldTrace,
+        ...(traceId ? { traceId } : {}),
+        ...(validatedAt !== undefined && handlerDoneAt !== undefined
+          ? {
+              timings: {
+                validateMs: roundMs(validatedAt - receivedAtPerf),
+                handlerMs: roundMs(handlerDoneAt - validatedAt),
+                totalMs,
+              },
+            }
+          : {}),
+      });
+      return result;
+    };
+
     try {
-      let rawData: unknown;
       let traceCarrier: Record<string, string | undefined> | undefined;
-      let recordSuccess = true;
 
       if (isTracedIpcPayload<unknown>(rawInput)) {
         rawData = rawInput.data;
@@ -164,11 +231,12 @@ export function handleTraced<TInput = unknown, R = unknown>(
         rawData = rawInput;
       }
 
-      const { windowId, windowName } = resolveWindow(event);
+      resolvedWindow = resolveWindow(event);
+      const { windowId, windowName } = resolvedWindow;
       const ctx: IpcHandlerContext = { event, windowId, windowName };
 
       if (!shouldTrace) {
-        return await executeValidated(rawData, ctx, options.schema, handler);
+        return finish(await executeValidated(rawData, ctx, options.schema, handler, marks));
       }
 
       const tracer = options.deps?.tracer ?? getTracer();
@@ -195,7 +263,7 @@ export function handleTraced<TInput = unknown, R = unknown>(
           if (recordSuccess) logger.debug(`${winTag}Handling ${channel}`);
           const startedAt = performance.now();
 
-          const result = await executeValidated(rawData, ctx, options.schema, handler);
+          const result = await executeValidated(rawData, ctx, options.schema, handler, marks);
           const cost = `${(performance.now() - startedAt).toFixed(1)}ms`;
           const enrichedResult: Result<R> = {
             ...result,
@@ -227,11 +295,11 @@ export function handleTraced<TInput = unknown, R = unknown>(
             }
           }
 
-          return enrichedResult;
+          return finish(enrichedResult, span.context.traceId);
         },
       );
     } catch (err) {
-      return toFailureResult(err);
+      return finish(toFailureResult(err));
     }
   });
 }
