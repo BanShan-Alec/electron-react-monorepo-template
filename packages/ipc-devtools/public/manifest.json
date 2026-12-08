@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "IPC Inspector",
+  "version": "0.0.0",
+  "description": "开发态调试面板：列出应用内所有 IPC 请求与推送（入参、出参、失败、耗时），行为对齐 Network 面板。",
+  "devtools_page": "devtools.html",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "minimum_chrome_version": "114"
+}
