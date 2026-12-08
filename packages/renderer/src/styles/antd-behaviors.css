@@ -13,10 +13,15 @@
 
   .app-loading-icon {
     vertical-align: -0.125em;
+    /* svg 自身做查询容器：cqw 即 1em 盒宽的 1%，描边由此按字号缩放 */
+    container-type: inline-size;
   }
 
   /* 旋内层 <g> 而不是外层 <svg>：1em 盒子恒定，小尺寸下描边不抖 */
   .app-loading-spin {
+    /* 描边粗细单一来源：小字号维持 2.42/12 ≈ 20.17% 恒比例（与原版一致），
+     * 约 ≥24.8px 起封顶 5px，大尺寸圆环不再过粗（如 Spin large 的 40px）。 */
+    stroke-width: min(20.17cqw, 5px);
     animation: app-loading-rotate 1s linear infinite;
     transform-box: fill-box;
     transform-origin: center;
