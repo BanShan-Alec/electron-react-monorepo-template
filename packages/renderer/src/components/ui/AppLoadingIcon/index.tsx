@@ -29,7 +29,7 @@ const _AppLoadingIcon = (props: AppLoadingIconProps) => {
       className={clsx('app-loading-icon', className)}
       style={style}
     >
-      <g className="app-loading-spin" strokeWidth="2.42">
+      <g className="app-loading-spin">
         <path
           d="M1.35561 5.96553C1.36473 4.7336 1.86287 3.55573 2.74043 2.69107C3.618 1.82642 4.80311 1.34578 6.03505 1.35491C7.26698 1.36403 8.44485 1.86217 9.30951 2.73973C10.1742 3.6173 10.6548 4.80241 10.6457 6.03434"
           stroke={`url(#${idTop})`}
@@ -88,6 +88,8 @@ export interface AppLoadingIconProps {
  * 按钮、文本按钮与 Spin 上都正确。
  *
  * 旋转挂在内层 <g>（.app-loading-spin）：外层 1em 盒子不动，小尺寸下描边
- * 不会抖。关键帧见 src/styles/antd-behaviors.css。
+ * 不会抖。描边粗细不在本文件（单一来源，避免两处各写一个数）：
+ * antd-behaviors.css 里 min(20.17cqw, 5px)，小字号保持原 2.42/12 恒比例，
+ * 大尺寸封顶 5px。关键帧同样见 src/styles/antd-behaviors.css。
  */
 export const AppLoadingIcon = memo(_AppLoadingIcon);
