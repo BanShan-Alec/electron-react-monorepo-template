@@ -171,6 +171,31 @@ async function startRendererDevServer(): Promise<ViteDevServer> {
   return server;
 }
 
+/**
+ * 构建 IPC 调试面板的 DevTools 扩展产物（dev-only）。
+ *
+ * 页面产物与 service worker preload 分属两个 Vite 配置：前者会清空 dist，
+ * 因此必须先页面后 preload。主进程启动时按 `resolveExtensionPaths` 定位产物，
+ * 缺失时静默降级（面板不出现），所以这里失败也不该阻断开发会话。
+ *
+ * 固定用 production mode：扩展是静态资源，不需要 HMR；而 development 条件会
+ * 让 `vite/modulepreload-polyfill` 解析失败（vite 的 exports 未在该条件下导出它）。
+ */
+async function buildIpcDevtoolsExtension(): Promise<void> {
+  const root = path.join(ROOT_DIR, 'packages', 'ipc-devtools');
+  try {
+    await build({ root, mode: 'production', configLoader: 'bundle' });
+    await build({
+      root,
+      mode: 'production',
+      configLoader: 'bundle',
+      configFile: path.join(root, 'vite.preload.config.ts'),
+    });
+  } catch (err) {
+    console.warn(`${LOG_PREFIX} IPC 调试面板扩展构建失败，本次会话不提供 IPC 面板：`, err);
+  }
+}
+
 /** 开发入口:编排渲染进程服务器与两个 watch 构建,副作用只发生在此。 */
 async function startDevServer(): Promise<void> {
   console.log(`${LOG_PREFIX} mode=development: Vite dev server + preload/main watch`);
@@ -194,7 +219,10 @@ async function startDevServer(): Promise<void> {
   const preloadReloaderPlugin = createPreloadReloaderPlugin(rendererWatchServer);
   const electronLauncherPlugin = createElectronLauncherPlugin();
 
-  // 4. Watch and build packages with their respective plugins
+  // 4. 一次性构建 DevTools 扩展产物（IPC 调试面板），供主进程启动时加载
+  await buildIpcDevtoolsExtension();
+
+  // 5. Watch and build packages with their respective plugins
   await build({
     mode: config.mode,
     root: path.join(ROOT_DIR, 'packages', 'preload'),
