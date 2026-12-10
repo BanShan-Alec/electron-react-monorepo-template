@@ -54,7 +54,7 @@ jobs:
        (startsWith(github.event.comment.body, '/review') || startsWith(github.event.comment.body, '/ocr')))
 ```
 
-在 `alibaba/open-code-review@30b0606…`（v1.14.10，已锁 SHA）步骤中，关键治理策略围绕减噪、权限收敛与防限流设置：
+在 `alibaba/open-code-review@main`（跟踪上游默认分支，不锁 SHA）步骤中，关键治理策略围绕减噪、权限收敛与防限流设置：
 
 - **增量审查与去重**：`checkpoint_range: "true"` 与 `incremental: "true"` 仅对最新推送的提交范围增量扫描，避免重复覆盖历史行内位置。
 - **单看板与线程自净**：`sticky_summary: "true"` 原地更新置顶看板，`resolve_outdated: "true"` 在代码修复后自动关闭对应旧线程，`route_severity_below: ""` 禁止低优建议灌入看板。
