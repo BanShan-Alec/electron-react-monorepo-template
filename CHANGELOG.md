@@ -22,6 +22,11 @@
 
 - **contributing:** 补充分支、工作树与归档的清理纪律 ([#134](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/134))
 
+### 🔧 CI/CD
+
+- **ci:** 锁定 action SHA、归一化 LLM URL、降并发与单轮复核以止住 429 ([#141](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/141))
+- **ci:** 跟踪上游 main 拉最新版，归一化补空值守卫 ([#142](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/142))
+
 ### ❤️ Contributors
 
 - 半山Alec ([@BanShan-Alec](https://github.com/BanShan-Alec))
