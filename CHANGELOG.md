@@ -1,5 +1,31 @@
 # Changelog
 
+## v1.15.5
+
+[compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.15.4...v1.15.5)
+
+### 🚀 新增特性 (Features)
+
+- **ipc-devtools:** 新增开发态 DevTools IPC 请求链路调试面板 ([#138](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/138))
+
+### 🩹 缺陷修复 (Bug Fixes)
+
+- **renderer:** 加载图标大尺寸圆环封顶 5px ([#139](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/139))
+- **review:** 修复代码审查发现的契约归位、同步直达与日志脱敏等问题 ([#137](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/137))
+
+### 💅 代码重构 (Refactoring)
+
+- **main:** 把 ModuleRunner 的隐式 thenable 改为显式 whenReady() ([#135](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/135))
+- **shared:** 将 **APP_INFO** 编译期常量并入 AppRuntimeEnv 快照 ([#136](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/136))
+
+### 📖 文档更新 (Documentation)
+
+- **contributing:** 补充分支、工作树与归档的清理纪律 ([#134](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/134))
+
+### ❤️ Contributors
+
+- 半山Alec ([@BanShan-Alec](https://github.com/BanShan-Alec))
+
 ## v1.15.4
 
 [compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.15.3...v1.15.4)
