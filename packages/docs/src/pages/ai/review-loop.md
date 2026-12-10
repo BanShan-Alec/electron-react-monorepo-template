@@ -54,11 +54,11 @@ jobs:
        (startsWith(github.event.comment.body, '/review') || startsWith(github.event.comment.body, '/ocr')))
 ```
 
-在 `alibaba/open-code-review@main` 步骤中，关键治理策略围绕减噪、权限收敛与防限流设置：
+在 `alibaba/open-code-review@main`（跟踪上游默认分支，不锁 SHA）步骤中，关键治理策略围绕减噪、权限收敛与防限流设置：
 
 - **增量审查与去重**：`checkpoint_range: "true"` 与 `incremental: "true"` 仅对最新推送的提交范围增量扫描，避免重复覆盖历史行内位置。
 - **单看板与线程自净**：`sticky_summary: "true"` 原地更新置顶看板，`resolve_outdated: "true"` 在代码修复后自动关闭对应旧线程，`route_severity_below: ""` 禁止低优建议灌入看板。
-- **限流与产物保留期**：`review_concurrency: "4"` 为上游 LLM 供应商留出并发余量；`upload_artifacts: "false"` 交由后续步骤统一将审查产物（`/tmp/ocr-result.json` 与 `/tmp/ocr-stderr.log`）保留 1 天。
+- **限流与产物保留期**：`review_concurrency: "2"` + `effort: "low"`（单轮复核）从并发与总轮数两个方向压低请求速率；`review_task_timeout: "15"`（预算 = 本值 × 轮数）与 job 的 `timeout-minutes: 20` 对齐；`upload_artifacts: "false"` 交由后续步骤统一将审查产物（`$RUNNER_TEMP/ocr-review.*/ocr-result.json` 与 `ocr-stderr.log`）保留 1 天。
 
 ### 本地闭环入口指针
 
@@ -70,13 +70,13 @@ jobs:
 
 ## 3. 桌面端避坑注意事项与失败排查
 
-| 故障症状 / 避坑要点            | 原因分析                                                                              | 仓库对齐方案与排查手段                                                                            |
-| :----------------------------- | :------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------ |
-| **工作流报 HTTP 403 权限不足** | 未声明写权限时，`resolve_outdated` 或发表行内评论会被 `GITHUB_TOKEN` 拒绝。           | 在工作流顶部显式授予 `permissions: contents: write` 与 `pull-requests: write`。                   |
-| **Actions 跑出红叉或缺少密钥** | 仓库未配置 `OCR_LLM_URL` / `OCR_LLM_TOKEN` / `OCR_LLM_MODEL`，或外部 Fork PR 无密钥。 | 通过 `if` 跳过 Fork PR；未启用 AI 评审时删该 workflow 文件，且 `AI Code Review` 保持非 required。 |
-| **评论 `/review` 无任何反应**  | PR 非 `open` 状态、评论未以 `/review` 或 `/ocr` 开头，或评论者无协作者权限。          | 对照 `if` 条件确认 PR 状态与账号权限（`OWNER / MEMBER / COLLABORATOR`）。                         |
-| **LLM 429 限流导致部分失败**   | PR 变动文件较多时并发请求突破供应商每 Key 并发上限。                                  | 工作流显式设置 `review_concurrency: "4"` 削峰，必要时可再次评论 `/review` 补跑。                  |
-| **`pr-review merge` 被拒绝**   | 仓库启用 `strict: true` 分支保护，分支落后于 `main` 或 5 项必选门禁未全绿。           | 先执行 `git merge origin/main` 同步主干并推送，等 CI 全绿后再合并。                               |
+| 故障症状 / 避坑要点            | 原因分析                                                                              | 仓库对齐方案与排查手段                                                                                  |
+| :----------------------------- | :------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------ |
+| **工作流报 HTTP 403 权限不足** | 未声明写权限时，`resolve_outdated` 或发表行内评论会被 `GITHUB_TOKEN` 拒绝。           | 在工作流顶部显式授予 `permissions: contents: write` 与 `pull-requests: write`。                         |
+| **Actions 跑出红叉或缺少密钥** | 仓库未配置 `OCR_LLM_URL` / `OCR_LLM_TOKEN` / `OCR_LLM_MODEL`，或外部 Fork PR 无密钥。 | 通过 `if` 跳过 Fork PR；未启用 AI 评审时删该 workflow 文件，且 `AI Code Review` 保持非 required。       |
+| **评论 `/review` 无任何反应**  | PR 非 `open` 状态、评论未以 `/review` 或 `/ocr` 开头，或评论者无协作者权限。          | 对照 `if` 条件确认 PR 状态与账号权限（`OWNER / MEMBER / COLLABORATOR`）。                               |
+| **LLM 429 限流导致部分失败**   | 并发组数叠加多轮复核，请求速率突破供应商每 Key 的 rpm/tpm 限额。                      | `review_concurrency: "2"` + `effort: "low"` + `max_tokens_budget` 三道限流；必要时评论 `/review` 补跑。 |
+| **`pr-review merge` 被拒绝**   | 仓库启用 `strict: true` 分支保护，分支落后于 `main` 或 5 项必选门禁未全绿。           | 先执行 `git merge origin/main` 同步主干并推送，等 CI 全绿后再合并。                                     |
 
 ## 延伸阅读
 

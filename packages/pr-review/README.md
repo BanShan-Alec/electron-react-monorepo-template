@@ -57,6 +57,35 @@ flowchart TD
 - 当你在后续 commit 中修改了原来报错的代码行后，GitHub 会自动将其标记为 `isOutdated`。
 - Bot 在下一轮审查确认该位置没有再次报错后，会自动调用 GraphQL API 将该 Review Thread 标记为 **Resolved**；人类回复过或已被新发现覆盖的 Thread 受保护，不会被自动关闭。
 
+### 1.5 门禁定位与审查范围
+
+- **非必需检查**：`AI Code Review` 不在分支保护的必需检查内（必需项为 `typecheck` / `lint` / `e2e` / `test` / `docs`），失败不阻塞合并，但要当真实信号读——它失败意味着本次评审零覆盖。
+- **本仓失败模式是限流**：10 次运行中 4 次失败，日志均为 `429 rpm exhausted` / `inference exceeds tpm/rpm limit`，不是超时也不是协议错。因此并发压到 2、`effort` 降到 `low`，从“同时在飞的组数”和“总轮数”两个方向降请求速率。
+- **审查范围可用规则文件收窄**：仓库根 `.opencodereview/rule.json` 由 OCR 自动发现（project 层），支持 `include`（绕过默认扩展名/测试文件过滤）、`exclude`（命中即不审，优先级高于 include）、`rules`（按 path 指定规则文本）。本仓当前**没有**该文件——仓库最大受控文件是 474KB 的 `pnpm-lock.yaml`，不存在需要豁免的巨型单文件。
+- **本地验证范围不花 token**：加规则后跑 `ocr review --preview`，会直接列出 `Will review` / `Excluded from review` 及命中门（如 `user_exclude`）。
+
+### 1.6 耗时模型与调速旋钮
+
+OCR 的墙钟**不由并发决定**，而由单组内那条串行的 `plan → tool loop → 复核轮` 链路决定：`--concurrency` 只在语义组之间并行，组内始终一次一个 LLM 调用（上游 #1681 量化：1 文件 +378 行 → 68 次串行 tool call → 9m07s；#2113：2 文件塌成 1 组、并发 8 仍 ~9.5min）。小 PR 尤其吃亏——文件少就分不出组。
+
+一次实测（snapword 的 PR #89，2 文件 / 18 行，37 分钟后人工取消）：
+
+| 指标         | 数值                                                                                                       |
+| ------------ | ---------------------------------------------------------------------------------------------------------- |
+| 分组         | 1 组（日志：`Skipping LLM grouping for 2 file(s), 18 changed line(s)`）                                    |
+| 工具调用     | 366 次（`code_search` 334 / `file_read` 22 / `file_find` 10）                                              |
+| 工具自身耗时 | 每次 2–35ms（不是瓶颈）                                                                                    |
+| 等模型耗时   | **2187s / 2224s ≈ 98%**                                                                                    |
+| 真实卡点     | 模型在仓内反复搜 `open-code-review` / `OCR_REPORT_DIR`（这些是第三方包实现，仓里没有），搜不到就换模式再搜 |
+
+因此调速只认三个旋钮：
+
+- **`effort`**（`low`/`medium`/`high` = 1/2/3 轮复核）：唯一能线性减少请求数与墙钟的开关；
+- **`review_task_timeout`**：单任务分钟数，**会乘以轮数**（`low`=×1）。写默认之外的数时务必自己乘一遍：`40` 配 `medium` 实为 80min，会永远先被 job 的 `timeout-minutes` 硬杀，OCR 自己的超时保护从未生效（现场只看到 `cancelled`）；
+- **`max_tokens_budget`**：每轮请求前检查，超限的组给最后一轮提交后标 `failed(budget)`，不再派发后续组——防的就是上面那种无界搜库。纯预算导致的部分评审 `exit 0`（有可用覆盖），全失败才非 0。
+
+当前版本（v1.14.10）**没有** `--grouping per-file`（上游 #2117 未合并），所以多文件小 PR 吃不到并发；要提速只能靠上面三个旋钮，或把 PR 拆小以减少单组内上下文。
+
 ---
 
 ## 2. 与 AI Agent 协同修复的最佳实践
