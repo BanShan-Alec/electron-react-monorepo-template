@@ -307,10 +307,6 @@ msgstr "启动时自动检查更新"
 msgid "回到渲染进程"
 msgstr "回到渲染进程"
 
-#: src/features/updater/components/ChangelogCard/index.tsx
-msgid "在 GitHub 查看完整日志"
-msgstr "在 GitHub 查看完整日志"
-
 #: src/features/docs/components/DocsView/index.tsx
 msgid "在浏览器中打开"
 msgstr "在浏览器中打开"
@@ -536,6 +532,10 @@ msgstr "文档站加载超时"
 msgid "新版本已准备好安装，重启后完成升级。"
 msgstr "新版本已准备好安装，重启后完成升级。"
 
+#: src/features/updater/components/ChangelogCard/index.tsx
+msgid "新版本更新日志"
+msgstr "新版本更新日志"
+
 #: src/features/updater/components/HeaderActions/index.tsx
 msgid "无法保存此设置"
 msgstr "无法保存此设置"
@@ -565,7 +565,6 @@ msgid "更新已可安装"
 msgstr "更新已可安装"
 
 #: src/features/updater/components/AppInfoHeader/index.tsx
-#: src/features/updater/components/ChangelogCard/index.tsx
 msgid "更新日志"
 msgstr "更新日志"
 
@@ -596,6 +595,10 @@ msgstr "本次调用未携带 traceId"
 #: src/features/ping/components/PingCard/index.tsx
 msgid "极速"
 msgstr "极速"
+
+#: src/features/updater/components/ChangelogCard/index.tsx
+msgid "查看全部版本日志"
+msgstr "查看全部版本日志"
 
 #: src/features/settings/components/SettingsCard/index.tsx
 msgid "检查最新版本与下载安装"
@@ -694,6 +697,10 @@ msgstr "版本 v{currentVersion} 是当前可用的最新版本。"
 #: src/features/updater/status-mapping.ts
 msgid "现在下载，并在准备好时自行选择重启安装。"
 msgstr "现在下载，并在准备好时自行选择重启安装。"
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "现场回执"
+msgstr "现场回执"
 
 #: src/features/logging/components/LoggingCard/index.tsx
 msgid "生产分级日志 (LogManager)"
@@ -820,6 +827,7 @@ msgid "调用成功"
 msgstr "调用成功"
 
 #: src/components/layout/Header/index.tsx
+#: src/features/architecture/components/ArchitectureView/index.tsx
 msgid "调用链路"
 msgstr "调用链路"
 
@@ -919,7 +927,3 @@ msgstr "页面首屏正忙于挂载各功能组件与渲染，测速回调在任
 #: src/features/docs/components/DocsView/index.tsx
 msgid "项目文档站"
 msgstr "项目文档站"
-
-#: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "现场回执"
-msgstr "现场回执"

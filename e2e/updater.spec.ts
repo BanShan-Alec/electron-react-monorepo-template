@@ -121,10 +121,11 @@ test.describe
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute('href', 'https://github.com/ban-shan/repo');
 
+      // 日志卡标题限定「新版本」：跨版本更新时不能让本版日志被读成全部版本的日志
+      await expect(updaterPage.getByText('新版本更新日志')).toBeVisible();
+
       // 完整日志外链
-      await expect(
-        updaterPage.getByRole('button', { name: '在 GitHub 查看完整日志' }),
-      ).toBeVisible();
+      await expect(updaterPage.getByRole('button', { name: '查看全部版本日志' })).toBeVisible();
 
       // 验证外链白名单安全防御：非白名单域名被拦截
       const disallowedResult = await updaterPage.evaluate(async () => {
