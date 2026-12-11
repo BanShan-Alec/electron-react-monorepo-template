@@ -168,7 +168,7 @@ function DeviceList({ items }: { items: Item[] }) {
 
 `src/components/ui/AppLoadingIcon` 是本仓唯一的加载图形，经 `AppProviders` 的 `ConfigProvider` 一处挂到 `button.loadingIcon` / `spin.indicator` / `select.loadingIcon`；业务侧只写 `loading`，不自己拼图标。
 
-- 自绘双弧 + 发丝连线的 1em SVG（描边粗细单一来源在 `src/styles/antd-behaviors.css`：`min(20.17cqw, 5px)`，svg 自身 `container-type: inline-size` 作查询容器——小字号维持原 `strokeWidth=2.42` 的 20.17% 恒比例，约 ≥25px 封顶 5px，大尺寸圆环不过粗；`useId` 去掉冒号后供三段 `linearGradient` 用，避免多实例串色）。旋转挂在 1em 盒内的 `<g>`（`transform-box: fill-box`），小尺寸下描边不抖；关键帧与描边规则在 `src/styles/antd-behaviors.css`。
+- 自绘双弧 + 发丝连线的 1em SVG（描边粗细单一来源在 `src/styles/antd-behaviors.css`：`min(18cqw, 5px)` + `vector-effect: non-scaling-stroke`，svg 自身 `container-type: inline-size` 作查询容器——`cqw` 是查询容器行内尺寸的 1%，所以 `18cqw` 就是图标边的 18%（12px 字号下 2.16px，原 2.42/12≈20% 在 12–16px 偏厚而下调），约 ≥28px 封顶 5px，大尺寸圆环不过粗；**两件必须成对**：viewBox 把内部长度按 `1em/12` 放大，只写 px 不加 `non-scaling-stroke` 会把 5px 画成 `5×em/12`（40px 图标 ≈ 16.7px，环心糊成方块）；`useId` 去掉冒号后供三段 `linearGradient` 用，避免多实例串色）。旋转挂在 1em 盒内的 `<g>`（`transform-box: fill-box`），小尺寸下描边不抖；关键帧与描边规则在 `src/styles/antd-behaviors.css`。
 - 只收 `className` / `style`，不 `...rest` 透传；`aria-hidden="true"`，语义交给宿主 Button / Spin。
 - `.ant-spin-dot` 的盒规则会把自定义节点压进 1em，Spin 的 `indicator` 不给更大的节点。
 
