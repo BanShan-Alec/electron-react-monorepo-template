@@ -112,7 +112,7 @@ const _ChangelogCard = (props: ChangelogCardProps) => {
       title={
         <div className="flex items-center justify-between py-1">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-foreground text-sm">{t`更新日志`}</span>
+            <span className="font-semibold text-foreground text-sm">{t`新版本更新日志`}</span>
             {version && (
               <Tag color="blue" className="font-mono text-xs font-medium">
                 {`v${version}`}
@@ -180,7 +180,7 @@ const _ChangelogCard = (props: ChangelogCardProps) => {
             className="h-auto! w-fit shrink-0 p-0! text-xs!"
             onClick={() => openExternal(changelog.fullLogUrl)}
           >
-            {t`在 GitHub 查看完整日志`}
+            {t`查看全部版本日志`}
           </Button>
         )}
       </div>

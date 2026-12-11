@@ -150,8 +150,7 @@ msgstr "Download progress"
 
 #: src/features/architecture/components/ArchitectureView/index.tsx
 msgid "下面五段代码取自本仓库当前源码：契约在编译期防漂移，Zod 在边界拦脏数据，traceparent 从渲染端一路带到主进程。右上角可以切到现场演示：traceId 在发起前就上屏，返回后给出解包后的 data 与往返耗时。"
-msgstr ""
-"The five snippets below come from this repo's current source: contracts stop drift at compile time, Zod blocks dirty data at the boundary, and traceparent travels from the renderer all the way into the main process. Switch to the live run in the top right corner: the traceId is on screen before the request goes out, and the unpacked data plus the round-trip time come back with the result."
+msgstr "The five snippets below come from this repo's current source: contracts stop drift at compile time, Zod blocks dirty data at the boundary, and traceparent travels from the renderer all the way into the main process. Switch to the live run in the top right corner: the traceId is on screen before the request goes out, and the unpacked data plus the round-trip time come back with the result."
 
 #: src/features/architecture/components/ArchitectureView/index.tsx
 msgid "不感知 IPC 与窗口的纯 TypeScript 单例，纯 Node 环境毫秒级单测"
@@ -307,10 +306,6 @@ msgstr "Check at launch"
 #: src/features/architecture/components/ArchitectureView/index.tsx
 msgid "回到渲染进程"
 msgstr "Back to the renderer"
-
-#: src/features/updater/components/ChangelogCard/index.tsx
-msgid "在 GitHub 查看完整日志"
-msgstr "View full changelog on GitHub"
 
 #: src/features/docs/components/DocsView/index.tsx
 msgid "在浏览器中打开"
@@ -537,6 +532,10 @@ msgstr "Documentation loading timed out"
 msgid "新版本已准备好安装，重启后完成升级。"
 msgstr "The new version is ready to install. Restart to finish."
 
+#: src/features/updater/components/ChangelogCard/index.tsx
+msgid "新版本更新日志"
+msgstr "What's new in the new version"
+
 #: src/features/updater/components/HeaderActions/index.tsx
 msgid "无法保存此设置"
 msgstr "Couldn't save this setting"
@@ -566,7 +565,6 @@ msgid "更新已可安装"
 msgstr "Update ready to install"
 
 #: src/features/updater/components/AppInfoHeader/index.tsx
-#: src/features/updater/components/ChangelogCard/index.tsx
 msgid "更新日志"
 msgstr "Changelog"
 
@@ -597,6 +595,10 @@ msgstr "This call carried no traceId"
 #: src/features/ping/components/PingCard/index.tsx
 msgid "极速"
 msgstr "Fast"
+
+#: src/features/updater/components/ChangelogCard/index.tsx
+msgid "查看全部版本日志"
+msgstr "View the full changelog"
 
 #: src/features/settings/components/SettingsCard/index.tsx
 msgid "检查最新版本与下载安装"
@@ -695,6 +697,10 @@ msgstr "Version v{currentVersion} is the latest available release."
 #: src/features/updater/status-mapping.ts
 msgid "现在下载，并在准备好时自行选择重启安装。"
 msgstr "Download it now and choose when to restart and install."
+
+#: src/features/architecture/components/ArchitectureView/index.tsx
+msgid "现场回执"
+msgstr "Live receipt"
 
 #: src/features/logging/components/LoggingCard/index.tsx
 msgid "生产分级日志 (LogManager)"
@@ -821,6 +827,7 @@ msgid "调用成功"
 msgstr "Call succeeded"
 
 #: src/components/layout/Header/index.tsx
+#: src/features/architecture/components/ArchitectureView/index.tsx
 msgid "调用链路"
 msgstr "Call chain"
 
@@ -920,7 +927,3 @@ msgstr "The page is busy mounting feature components during initial load, queuin
 #: src/features/docs/components/DocsView/index.tsx
 msgid "项目文档站"
 msgstr "Project documentation"
-
-#: src/features/architecture/components/ArchitectureView/index.tsx
-msgid "现场回执"
-msgstr "Live receipt"
