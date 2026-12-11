@@ -89,7 +89,9 @@ export interface AppLoadingIconProps {
  *
  * 旋转挂在内层 <g>（.app-loading-spin）：外层 1em 盒子不动，小尺寸下描边
  * 不会抖。描边粗细不在本文件（单一来源，避免两处各写一个数）：
- * antd-behaviors.css 里 min(20.17cqw, 5px)，小字号保持原 2.42/12 恒比例，
- * 大尺寸封顶 5px。关键帧同样见 src/styles/antd-behaviors.css。
+ * antd-behaviors.css 里 min(18cqw, 5px)，即图标边的 18%（12px 字号下 2.16px），
+ * 约 ≥27.8px 起封顶 5px；配套的 vector-effect: non-scaling-stroke 也在那里——viewBox
+ * 会把用户单位再放大 1em/12 倍，少了它两个 px 就不是设备像素，封顶不成立。
+ * 关键帧同样见 src/styles/antd-behaviors.css。
  */
 export const AppLoadingIcon = memo(_AppLoadingIcon);
