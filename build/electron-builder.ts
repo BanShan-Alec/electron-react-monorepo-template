@@ -6,6 +6,25 @@ import { APP_IDENTITY } from './lib/app-identity';
 // 基于当前构建脚本目录确定全局确定的根目录
 const ROOT_DIR = join(__dirname, '..');
 
+/**
+ * IPC 调试面板扩展产物目录（未打包目录：manifest.json + sw-preload.cjs）
+ *
+ * 打包态不能放进 asar：`session.registerPreloadScript` 需要真实的文件路径。
+ * 随包分发并由主进程默认加载（`IPC_DEVTOOLS=0` 可关闭）。
+ */
+const IPC_DEVTOOLS_DIST = join(ROOT_DIR, 'packages', 'ipc-devtools', 'dist');
+
+/** 扩展产物是否可用（缺失时静默跳过，不阻断打包） */
+function hasIpcDevtoolsDist(): boolean {
+  const ready = fs.existsSync(join(IPC_DEVTOOLS_DIST, 'manifest.json'));
+  if (!ready) {
+    console.warn(
+      '[electron-builder] 未找到 packages/ipc-devtools/dist，本次打包不含 IPC 调试面板（先执行 pnpm --filter @app/ipc-devtools build）',
+    );
+  }
+  return ready;
+}
+
 const config: Configuration = {
   appId: APP_IDENTITY.appId,
   productName: APP_IDENTITY.productName,
@@ -58,6 +77,17 @@ const config: Configuration = {
       to: 'buildResources',
       filter: ['**/*'],
     },
+    // IPC 调试面板扩展：落在 resources/ipc-devtools，主进程按 process.resourcesPath 定位
+    ...(hasIpcDevtoolsDist()
+      ? [
+          {
+            from: IPC_DEVTOOLS_DIST,
+            to: 'ipc-devtools',
+            // 与 asar 同口径排除 SourceMap，防止面板源码随安装包外流
+            filter: ['**/*', '!**/*.map'],
+          },
+        ]
+      : []),
   ],
   /**
    * 采用 package.json 的 name (electron-react-monorepo-template)，零空格小写规范

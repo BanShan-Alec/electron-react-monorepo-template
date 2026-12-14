@@ -1,7 +1,9 @@
-# @app/ipc-devtools AGENTS.md — IPC 调试面板（dev-only DevTools 扩展）
+# @app/ipc-devtools AGENTS.md — IPC 调试面板（默认启用的 DevTools 扩展）
 
 > 全局红线与全仓任务路由见 [根 AGENTS.md](../../AGENTS.md)。本文件为该包规则唯一真源。
-> 本包**不进生产产物**：`packages/main` 只在 dev（`app.isPackaged === false`）加载其 `dist/`，缺失时静默降级。
+> 本包**默认启用**：dev 与打包态（`app.isPackaged === true`）都会由 `packages/main` 加载扩展并装配记录器；
+> 打包产物经 `extraResources` 把 `dist/` 拷到 `resources/ipc-devtools`（**不进 asar**，SW preload 需要真实路径）。
+> 只有 `IPC_DEVTOOLS=0` 关闭；自动化测试环境（E2E / Vitest）默认关闭，见 §4.2。
 
 ## 1. 它是什么
 
@@ -35,7 +37,7 @@ handleTraced / emit / send ──► IpcRecorder（主进程内存环形缓冲�
                                                      └─► chrome.runtime port ──► panel（React）
 ```
 
-- 主进程侧：`packages/main/src/modules/ipc-devtools/`（`bridge.ts` 负责 preload 注册、SW 启动、历史分批下发；`extension-path.ts` 负责定位 `dist/`）。
+- 主进程侧：`packages/main/src/modules/ipc-devtools/`（`bridge.ts` 负责 preload 注册、SW 启动、历史分批下发；`extension-path.ts` 负责定位 `dist/` 与 `resources/ipc-devtools`；`activation.ts` 决定是否启用）。
 - 记录器：`packages/main/src/telemetry/ipc-recorder.ts`，按 `webContentsId` 分桶，条数与字节双上限（常量见 `@app/shared/constants/ipc-devtools`）。
 - 契约：`@app/shared/types/ipc-devtools`（`IpcRecord` 等）与 `@app/shared/constants/ipc-devtools`，**不进 `ElectronApi`、不经 preload、不加 Zod**。
 
@@ -50,6 +52,20 @@ handleTraced / emit / send ──► IpcRecorder（主进程内存环形缓冲�
 7. **空载荷显示占位而不是 `undefined`**：`serializePayload` 对 `undefined` 返回 `text: null`，面板据此渲染「无入参 / 无出参」；不得把 `null` 或字面量 `undefined` 当成真实数据展示。
 8. **偏好只存开关与几何**：`localStorage`（`ipc-devtools:` 前缀）只允许布尔 / 数字 / 短字符串（排除通道、隐藏载荷、详情宽度等）；**任何载荷内容都不得写入**。
 9. **主题不靠继承**：扩展面板拿不到 DevTools 的主题 CSS，必须走 `useDevtoolsTheme`（`chrome.devtools.panels.themeName` + `setThemeChangeHandler`）写 `<html data-theme>`，配色只从 `styles.css` 的 token 取。
+10. **打包分发不得绕过启用策略**：扩展产物经 `build/electron-builder.ts` 的 `extraResources` 落到 `resources/ipc-devtools`（**位于 asar 外**，`registerPreloadScript` 需要真实文件路径），filter 必须同时排除 `**/*.map`；启用判定只走 `modules/ipc-devtools/activation.ts`（默认启用、`IPC_DEVTOOLS=0` 关闭），不得另开一套隐式开关。
+11. **载荷暴露面随默认启用扩大**：打包态终端用户现在可以直接打开面板，因此载荷仍只驻留内存、不落盘、不上报（同上第 1 条）；任何「自动导出 / 顺手上报」逻辑均为破坏性变更。
+
+## 4.2 启用矩阵
+
+| 形态                                        | 默认 | `IPC_DEVTOOLS=0` | `IPC_DEVTOOLS=1` |
+| :------------------------------------------ | :--- | :--------------- | :--------------- |
+| dev（`pnpm dev`）                           | 启用 | 关闭             | 启用             |
+| 打包（`.exe` / `.app` / AppImage）          | 启用 | 关闭             | 启用             |
+| `pnpm preview`（`MODE=production`，未打包） | 启用 | 关闭             | 启用             |
+| 自动化测试（`MODE=test` / Vitest）          | 关闭 | 关闭             | 启用             |
+
+- 扩展目录定位顺序：`IPC_DEVTOOLS_EXT` 覆盖 > `resources/ipc-devtools`（仅打包态传入 `process.resourcesPath`）> 仓库内 `packages/ipc-devtools/dist` 三种推导形态。
+- 未启用时主进程只留一行 info 日志，不装配记录器、不注入窗口身份；自动化测试环境默认关闭，避免扩展加载拖慢并干扰用例。
 
 ## 4.1 面板交互契约
 
@@ -63,6 +79,7 @@ handleTraced / emit / send ──► IpcRecorder（主进程内存环形缓冲�
 
 - `pnpm dev` 会先一次性构建本包（`scripts/dev.ts` 的 `buildIpcDevtoolsExtension`），再启动 Electron；改了本包代码需重启 `pnpm dev` 或手动执行 `pnpm --filter @app/ipc-devtools run build` 后在 DevTools 里重载面板。
 - 面板出现在 **DevTools → IPC**；主进程日志会打印 `IPC 调试面板就绪（DevTools → IPC）`。
-- 环境变量 `IPC_DEVTOOLS=0` 关闭记录与扩展加载；`IPC_DEVTOOLS_EXT` 可覆盖扩展产物目录。
+- 环境变量 `IPC_DEVTOOLS=0` 关闭记录与扩展加载（任何形态）；自动化测试环境默认关闭，`IPC_DEVTOOLS=1` 可在测试里强制开启；`IPC_DEVTOOLS_EXT` 可覆盖扩展产物目录。
+- 打包态自查：`pnpm build:unpack` 后确认 `dist/win-unpacked/resources/ipc-devtools/manifest.json` 存在（`scripts/verify-postbuild.ts` 已硬校验），直接启动二进制打开 DevTools → IPC 即应可用。
 - 门禁（根目录）：`pnpm typecheck && pnpm lint && pnpm test`。
 - 端到端自查（可选）：`pnpm dev` 后按 F12 打开 DevTools，IPC 面板应实时跟随；验证反向筛选、JSON 着色、折叠/拖拽与亮暗主题切换。
