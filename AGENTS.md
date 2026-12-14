@@ -20,15 +20,15 @@ Playwright（E2E，真实 Electron 窗口）· pnpm 12 monorepo · Node >= 24
 
 ## 3. 包索引（包级入口在 AGENTS.md，专项细则按指针）
 
-| 包                  | 职责                                                   | 规则入口 / 专项细则                                                                                                  |
-| ------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `@app/main`         | 主进程：Controller/Service 分层、窗口与系统生命周期    | [packages/main/AGENTS.md](packages/main/AGENTS.md)                                                                   |
-| `@app/preload`      | 安全桥接层：contextBridge 暴露 `window.api`            | [packages/preload/AGENTS.md](packages/preload/AGENTS.md)                                                             |
-| `@app/renderer`     | React 界面层：Feature 驱动 + LinguiJS                  | [packages/renderer/AGENTS.md](packages/renderer/AGENTS.md)（视觉另见 [DESIGN.md](packages/renderer/docs/DESIGN.md)） |
-| `@app/ipc-devtools` | dev-only DevTools 扩展：IPC 请求链路面板（类 Network） | [packages/ipc-devtools/AGENTS.md](packages/ipc-devtools/AGENTS.md)                                                   |
-| `@app/shared`       | 跨端契约单一事实源：Schema / 通道 / 类型               | [packages/shared/AGENTS.md](packages/shared/AGENTS.md)                                                               |
-| `@app/pr-review`    | PR 生命周期与 OCR 审查工具链                           | [packages/pr-review/AGENTS.md](packages/pr-review/AGENTS.md)                                                         |
-| `@app/docs`         | 解决方案合集文档站（Vocs，GitHub Pages 部署）          | [packages/docs/AGENTS.md](packages/docs/AGENTS.md)                                                                   |
+| 包                  | 职责                                                                                 | 规则入口 / 专项细则                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `@app/main`         | 主进程：Controller/Service 分层、窗口与系统生命周期                                  | [packages/main/AGENTS.md](packages/main/AGENTS.md)                                                                   |
+| `@app/preload`      | 安全桥接层：contextBridge 暴露 `window.api`                                          | [packages/preload/AGENTS.md](packages/preload/AGENTS.md)                                                             |
+| `@app/renderer`     | React 界面层：Feature 驱动 + LinguiJS                                                | [packages/renderer/AGENTS.md](packages/renderer/AGENTS.md)（视觉另见 [DESIGN.md](packages/renderer/docs/DESIGN.md)） |
+| `@app/ipc-devtools` | DevTools 扩展：IPC 请求链路面板（类 Network，默认全形态加载，`IPC_DEVTOOLS=0` 关闭） | [packages/ipc-devtools/AGENTS.md](packages/ipc-devtools/AGENTS.md)                                                   |
+| `@app/shared`       | 跨端契约单一事实源：Schema / 通道 / 类型                                             | [packages/shared/AGENTS.md](packages/shared/AGENTS.md)                                                               |
+| `@app/pr-review`    | PR 生命周期与 OCR 审查工具链                                                         | [packages/pr-review/AGENTS.md](packages/pr-review/AGENTS.md)                                                         |
+| `@app/docs`         | 解决方案合集文档站（Vocs，GitHub Pages 部署）                                        | [packages/docs/AGENTS.md](packages/docs/AGENTS.md)                                                                   |
 
 ## 4. 全栈流转范式与任务路由
 

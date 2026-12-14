@@ -1,11 +1,12 @@
 import { IPC_DEVTOOLS_WC_ID_GLOBAL } from '@app/shared/constants/ipc-devtools';
 import { app, BrowserWindow, session, type WebContents } from 'electron';
 import type { AppModule } from '../AppModule';
-import { isDev } from '../env';
+import { isPackaged, isTest } from '../env';
 import type { ModuleContext } from '../ModuleContext';
 import { getIpcRecorder } from '../telemetry/ipc-recorder';
+import { resolveIpcDevtoolsActivation } from './ipc-devtools/activation';
 import { IpcDevtoolsBridge } from './ipc-devtools/bridge';
-import { IPC_DEVTOOLS_DISABLED_ENV, resolveExtensionPaths } from './ipc-devtools/extension-path';
+import { resolveExtensionPaths } from './ipc-devtools/extension-path';
 import { getLogManager } from './log.module';
 
 /**
@@ -47,18 +48,23 @@ function injectWindowIdentity(window: BrowserWindow): void {
 }
 
 /**
- * IPC 调试面板模块（dev-only）
+ * IPC 调试面板模块（默认启用）
  *
- * 仅在开发态启用：生产包既不加载扩展，也不打开记录器，零运行时成本。
+ * dev 与打包态默认装配记录器并加载扩展；扩展产物随包分发在 `resources/ipc-devtools`，
+ * `IPC_DEVTOOLS=0` 可关闭（自动化测试环境默认关闭）。
  * 启用后每个窗口的 DevTools 会出现「IPC」面板，行为对齐 Network 面板。
  */
 export class IpcDevtoolsModule implements AppModule {
   private readonly logger = getLogManager().scoped(this);
 
   public enable(_context: ModuleContext): void {
-    if (!isDev) return;
-    if (process.env[IPC_DEVTOOLS_DISABLED_ENV] === '0') {
-      this.logger.info('IPC 面板已通过环境变量关闭');
+    const activation = resolveIpcDevtoolsActivation({ isTest, env: process.env });
+    if (!activation.enabled) {
+      this.logger.info(
+        activation.reason === 'env-off'
+          ? 'IPC 面板已通过环境变量关闭'
+          : 'IPC 面板未启用（自动化测试环境默认关闭，IPC_DEVTOOLS=1 可开启）',
+      );
       return;
     }
 
@@ -69,7 +75,12 @@ export class IpcDevtoolsModule implements AppModule {
   }
 
   private async startBridge(): Promise<void> {
-    const paths = resolveExtensionPaths(app.getAppPath());
+    // 打包态扩展落在 resources/ipc-devtools（app.getAppPath() 指向 app.asar，推导不出来）
+    const paths = resolveExtensionPaths(
+      app.getAppPath(),
+      process.env,
+      isPackaged ? process.resourcesPath : undefined,
+    );
     if (!paths) {
       this.logger.warn(
         '未找到 DevTools 扩展产物，IPC 面板不可用（先执行 pnpm --filter @app/ipc-devtools build）',

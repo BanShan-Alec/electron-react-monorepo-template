@@ -40,6 +40,13 @@ describe('extensionCandidates', () => {
 
     expect(candidates).toEqual([path.resolve('/custom/ext')]);
   });
+
+  it('传入 resourcesPath 时把打包态落点排在最前', () => {
+    const candidates = extensionCandidates('/app/resources/app.asar', {}, '/app/resources');
+
+    expect(candidates[0]).toBe(path.join('/app/resources', 'ipc-devtools'));
+    expect(candidates).toHaveLength(4);
+  });
 });
 
 describe('resolveExtensionPaths', () => {
@@ -74,6 +81,20 @@ describe('resolveExtensionPaths', () => {
     fs.writeFileSync(path.join(dist, 'sw-preload.cjs'), '');
 
     expect(resolveExtensionPaths(appPath, {})).toEqual({
+      extensionPath: dist,
+      swPreloadPath: path.join(dist, 'sw-preload.cjs'),
+    });
+  });
+
+  it('打包态从 resources/ipc-devtools 命中（app.asar 旁的真实目录）', () => {
+    const resourcesPath = fs.mkdtempSync(path.join(os.tmpdir(), 'ipc-devtools-res-'));
+    tempDirs.push(resourcesPath);
+    const dist = path.join(resourcesPath, 'ipc-devtools');
+    fs.mkdirSync(dist, { recursive: true });
+    fs.writeFileSync(path.join(dist, 'manifest.json'), '{}');
+    fs.writeFileSync(path.join(dist, 'sw-preload.cjs'), '');
+
+    expect(resolveExtensionPaths('/nowhere/app.asar', {}, resourcesPath)).toEqual({
       extensionPath: dist,
       swPreloadPath: path.join(dist, 'sw-preload.cjs'),
     });
