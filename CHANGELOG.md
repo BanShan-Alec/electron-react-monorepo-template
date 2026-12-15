@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.16.0
+
+[compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.15.5...v1.16.0)
+
+### 🚀 新增特性 (Features)
+
+- **updater:** 日志卡标题限定「新版本」，完整日志链接改称「查看全部版本日志」 ([#144](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/144))
+- **ipc-devtools:** IPC 面板默认全形态启用，扩展随包分发 ([#145](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/145))
+
+### 🩹 缺陷修复 (Bug Fixes)
+
+- **renderer:** 加载图标大尺寸糊成方块，描边改回设备像素并降到 18% ([#143](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/143))
+- **e2e:** Linux 跳过窗口 bounds 跨进程恢复用例 ([#146](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/146))
+
+### ❤️ Contributors
+
+- 半山Alec ([@BanShan-Alec](https://github.com/BanShan-Alec))
+
 ## v1.15.5
 
 [compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.15.4...v1.15.5)
