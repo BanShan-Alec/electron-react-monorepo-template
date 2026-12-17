@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { defineConfig } from 'vite';
+import { IPC_DEVTOOLS_BRIDGE_FILE } from '../shared/src/constants/ipc-devtools.ts';
 
 const currentDir = import.meta.dirname;
 
@@ -19,7 +20,7 @@ export default defineConfig({
     lib: {
       entry: path.resolve(currentDir, 'src/extension-bridge.ts'),
       formats: ['cjs'],
-      fileName: () => 'extension-bridge.cjs',
+      fileName: () => IPC_DEVTOOLS_BRIDGE_FILE,
     },
     rollupOptions: {
       external: ['electron'],

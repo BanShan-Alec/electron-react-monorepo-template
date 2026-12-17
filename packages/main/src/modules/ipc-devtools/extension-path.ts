@@ -1,5 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  IPC_DEVTOOLS_BRIDGE_FILE,
+  IPC_DEVTOOLS_MANIFEST_FILE,
+} from '@app/shared/constants/ipc-devtools';
 
 /** DevTools 扩展产物的定位结果 */
 export interface IpcDevtoolsPaths {
@@ -60,10 +64,10 @@ export function resolveExtensionPaths(
   resourcesPath?: string,
 ): IpcDevtoolsPaths | null {
   for (const dir of extensionCandidates(appPath, env, resourcesPath)) {
-    const manifest = path.join(dir, 'manifest.json');
+    const manifest = path.join(dir, IPC_DEVTOOLS_MANIFEST_FILE);
     if (!fs.existsSync(manifest)) continue;
 
-    const extensionBridgePath = path.join(dir, 'extension-bridge.cjs');
+    const extensionBridgePath = path.join(dir, IPC_DEVTOOLS_BRIDGE_FILE);
     if (!fs.existsSync(extensionBridgePath)) continue;
 
     return { extensionPath: dir, extensionBridgePath };

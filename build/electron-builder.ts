@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import { join } from 'node:path';
 import type { AfterPackContext, Configuration } from 'electron-builder';
+import { IPC_DEVTOOLS_MANIFEST_FILE } from '../packages/shared/src/constants/ipc-devtools';
 import { APP_IDENTITY } from './lib/app-identity';
 
-// 基于当前构建脚本目录确定全局确定的根目录
+// 基于当前构建脚本目录确定全局确定的根目录（electron-builder 以 CJS 加载 TS 配置，此处不能用 import.meta.dirname）
 const ROOT_DIR = join(__dirname, '..');
 
 /**
@@ -16,7 +17,7 @@ const IPC_DEVTOOLS_DIST = join(ROOT_DIR, 'packages', 'ipc-devtools', 'dist');
 
 /** 扩展产物是否可用（缺失时静默跳过，不阻断打包） */
 function hasIpcDevtoolsDist(): boolean {
-  const ready = fs.existsSync(join(IPC_DEVTOOLS_DIST, 'manifest.json'));
+  const ready = fs.existsSync(join(IPC_DEVTOOLS_DIST, IPC_DEVTOOLS_MANIFEST_FILE));
   if (!ready) {
     console.warn(
       '[electron-builder] 未找到 packages/ipc-devtools/dist，本次打包不含 IPC 调试面板（先执行 pnpm --filter @app/ipc-devtools build）',

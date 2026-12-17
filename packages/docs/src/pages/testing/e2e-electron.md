@@ -105,14 +105,13 @@ const cleanup = async () => {
 
 ### 单 Worker 串行配置与运行命令
 
-配置层强制关闭并发（`workers: 1`、`fullyParallel: false`），并在失败时保留 trace 与截图；日常通过 `pnpm test:e2e`（需先有构建产物）或 `pnpm test:e2e:build`（先 `pnpm run build` 再测）执行，异常退出时自动留存 `test-results/` 供排查。
+配置层强制关闭并发（`workers: 1`、`fullyParallel: false`），并在失败时保留 trace 与截图；日常通过 `pnpm test:e2e`（需先有构建产物）或 `pnpm test:e2e:build`（先 `pnpm run build` 再测）执行，异常退出时自动留存 `e2e/test-results/` 供排查。
 
 → 源码：[e2e/playwright.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/playwright.config.ts)
 
 ```ts
 // 节选：强制单 Worker 串行执行，避免多窗口焦点与系统资源争抢
 export default defineConfig({
-  testDir: path.join(ROOT_DIR, 'e2e'),
   timeout: 45000,
   fullyParallel: false,
   workers: 1, // Electron E2E must run sequentially to avoid display/process lock conflicts

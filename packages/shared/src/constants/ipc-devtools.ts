@@ -11,6 +11,12 @@ export const IPC_DEVTOOLS_MAIN_TO_SW_CHANNEL = 'ipc-devtools:main-to-sw';
 /** 扩展 service worker 扩展桥 → 主进程（ServiceWorkerMain.ipc.on） */
 export const IPC_DEVTOOLS_SW_TO_MAIN_CHANNEL = 'ipc-devtools:sw-to-main';
 
+/** 扩展未打包目录中的 MV3 清单文件名 */
+export const IPC_DEVTOOLS_MANIFEST_FILE = 'manifest.json';
+
+/** 扩展桥产物文件名（CommonJS，注册到扩展 service worker 的 preload） */
+export const IPC_DEVTOOLS_BRIDGE_FILE = 'extension-bridge.cjs';
+
 /** 面板 ↔ service worker 的 runtime.Port 名 */
 export const IPC_DEVTOOLS_PANEL_PORT = 'ipc-devtools-panel';
 

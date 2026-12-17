@@ -29,7 +29,7 @@ function resolveOptions(argv: string[]): CliOptions {
     allowPositionals: false,
   });
 
-  // 路径一律基于脚本自身位置推导，不依赖工作目录（桌面快捷方式等场景 cwd 会偏移）
+  // 路径基于 REPO_ROOT（build/lib/repo-paths.ts 物理位置锚定）推导，不依赖工作目录（桌面快捷方式等场景 cwd 会偏移）
   const repoRoot = REPO_ROOT;
 
   // 版本优先级：命令行 > CI tag（GITHUB_REF_NAME，剥掉 v 前缀）> 根 package.json 身份真源

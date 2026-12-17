@@ -41,7 +41,7 @@
 ## 四、pnpm 运行时机制
 
 - pnpm 12 起，非 auth/registry 的设置只从 `pnpm-workspace.yaml` 读（`.npmrc` 只剩 registry）；构建审批、`minimumReleaseAge` 等机制以该文件内联注释为准。
-- **`.npmrc` 的 npmmirror 是区域偏好**：非中国大陆环境可删除该行或换成官方源；`.nvmrc` 钉 Node 主版本供 `nvm use` / CI 读取，与 `engines.node`（可接受范围）职责不同，两者不可互替。
+- **`.npmrc` 的 npmmirror 是区域偏好**：非中国大陆环境可删除该行或换成官方源；`.nvmrc` 钉 Node 主版本供 `nvm use` 等版本管理器读取，与 `engines.node`（可接受范围）职责不同，两者不可互替。
 - **electron 镜像**：写在根 `postinstall` 的 `ELECTRON_MIRROR` 里；不要写进 `package.json` 的 `config.electron_mirror`，也不要放 `.npmrc`。
 
 ## 五、Node 脚本与构建配置

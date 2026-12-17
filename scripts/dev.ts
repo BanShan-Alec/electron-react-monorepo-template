@@ -175,7 +175,7 @@ async function startRendererDevServer(): Promise<ViteDevServer> {
  * 构建 IPC 调试面板的 DevTools 扩展产物（dev-only）。
  *
  * 页面产物与扩展桥（extension-bridge.cjs）分属两个 Vite 配置：前者会清空 dist，
- * 因此必须先页面后 preload。主进程启动时按 `resolveExtensionPaths` 定位产物，
+ * 因此必须先页面后扩展桥。主进程启动时按 `resolveExtensionPaths` 定位产物，
  * 缺失时静默降级（面板不出现），所以这里失败也不该阻断开发会话。
  *
  * 固定用 production mode：扩展是静态资源，不需要 HMR；而 development 条件会

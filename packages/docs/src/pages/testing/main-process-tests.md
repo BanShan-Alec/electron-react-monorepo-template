@@ -93,7 +93,7 @@ it('does not quit when minimizeToTray is true and not quitting', () => {
   const terminator = new ApplicationTerminatorOnLastWindowClose();
   terminator.enable({
     app: mockApp,
-  } as unknown as import('@app/main/ModuleContext').ModuleContext);
+  } as unknown as import('@app/main/runtime/module-context').ModuleContext);
 
   mockApp.emit('window-all-closed');
 

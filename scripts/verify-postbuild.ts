@@ -5,6 +5,10 @@ import { _electron as electron, type Page } from '@playwright/test';
 import { APP_IDENTITY } from '../build/lib/app-identity.ts';
 import { ensureRepoEnv } from '../build/lib/env.ts';
 import { getDistDir } from '../build/lib/repo-paths.ts';
+import {
+  IPC_DEVTOOLS_BRIDGE_FILE,
+  IPC_DEVTOOLS_MANIFEST_FILE,
+} from '../packages/shared/src/constants/ipc-devtools.ts';
 
 /** electron-updater 打包态读取的发布配置文件（与 electron-builder 生成物同名） */
 const APP_UPDATE_CONFIG_FILE = 'app-update.yml';
@@ -238,10 +242,16 @@ async function verifyPostbuild(options: PostbuildVerificationOptions = {}): Prom
 
   // 1.5 IPC 调试面板扩展分发完整性：仓库有产物时必须落到 resources/ipc-devtools
   //     （不能只依赖 asar：扩展桥需要真实文件路径；缺失时只是面板不可用，不易察觉）
-  const ipcDevtoolsSource = path.join(rootDir, 'packages', 'ipc-devtools', 'dist', 'manifest.json');
+  const ipcDevtoolsSource = path.join(
+    rootDir,
+    'packages',
+    'ipc-devtools',
+    'dist',
+    IPC_DEVTOOLS_MANIFEST_FILE,
+  );
   if (fs.existsSync(ipcDevtoolsSource)) {
     const resourcesDir = path.dirname(artifact.asarPath);
-    for (const entry of ['manifest.json', 'extension-bridge.cjs']) {
+    for (const entry of [IPC_DEVTOOLS_MANIFEST_FILE, IPC_DEVTOOLS_BRIDGE_FILE]) {
       const bundled = path.join(resourcesDir, 'ipc-devtools', entry);
       if (!fs.existsSync(bundled)) {
         throw new Error(
