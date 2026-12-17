@@ -9,32 +9,17 @@ import path from 'node:path';
  */
 
 /**
- * 本文件所在目录（ESM 与 CJS 语义加载器双兼容）
- *
- * 优先 `import.meta.dirname`（Node ESM、Vite 配置打包、jiti、tsx、vitest 均提供）；
- * 降级到 `__dirname`（esbuild 式 CJS 输出会把 `import.meta` 换成空对象，取不到 dirname）。
- *
- * 边界：转译后仍保留 `import.meta` 语法的 CJS 加载器（如 Playwright 的 `.ts` 配置转译）
- * 会直接语法报错，本模块无法在那种上下文里使用——那里的配置应改用相对路径或 `__dirname`。
- */
-function resolveModuleDir(): string {
-  const metaDir: string | undefined = import.meta.dirname;
-  if (metaDir) {
-    return metaDir;
-  }
-  if (typeof __dirname === 'string') {
-    return __dirname;
-  }
-  throw new Error('[repo-paths] 当前加载器未提供 import.meta.dirname 或 __dirname，无法锚定仓库根');
-}
-
-/**
  * 仓库根目录：由本文件物理位置锚定（`build/lib/` 上溯两级）。
  *
  * 不依赖调用方目录深度，也不需要调用方传自己的目录；模块加载即校验锚点，
  * 文件被挪到别的层级会立刻失败，而不是静默算错根目录。
+ *
+ * 仅支持提供 `import.meta.dirname` 的加载器（tsx / Vite / Vitest / jiti），
+ * 本仓全部构建期入口均属此类。转译后仍保留 `import.meta` 语法的 CJS 加载器
+ * （如 Playwright 的 `.ts` 配置）会在解析期直接报错，那里的配置改用相对路径或
+ * `__dirname`，不要引入本模块。
  */
-export const REPO_ROOT = path.resolve(resolveModuleDir(), '../..');
+export const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 
 if (
   !fs.existsSync(path.join(REPO_ROOT, 'package.json')) ||
