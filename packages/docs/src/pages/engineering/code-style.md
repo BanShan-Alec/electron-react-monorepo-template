@@ -71,7 +71,7 @@ description: Biome 统一接管格式化、Lint、导入排序与架构红线，
 "lint:fix": "biome check --write .",
 "format": "biome format --write .",
 "lint-staged": {
-  "*.{js,ts,mts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,md,yml,yaml}": [
+  "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,md,yml,yaml}": [
     "biome check --write --no-errors-on-unmatched"
   ]
 }

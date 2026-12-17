@@ -11,8 +11,11 @@ import path from 'node:path';
 /**
  * 本文件所在目录（ESM 与 CJS 语义加载器双兼容）
  *
- * 优先 `import.meta.dirname`（Node ESM、Vite 配置打包、jiti 均提供）；
- * 降级到 `__dirname`（仅 CJS 语义加载器）；两者都没有时立即报错，不猜工作目录。
+ * 优先 `import.meta.dirname`（Node ESM、Vite 配置打包、jiti、tsx、vitest 均提供）；
+ * 降级到 `__dirname`（esbuild 式 CJS 输出会把 `import.meta` 换成空对象，取不到 dirname）。
+ *
+ * 边界：转译后仍保留 `import.meta` 语法的 CJS 加载器（如 Playwright 的 `.ts` 配置转译）
+ * 会直接语法报错，本模块无法在那种上下文里使用——那里的配置应改用相对路径或 `__dirname`。
  */
 function resolveModuleDir(): string {
   const metaDir: string | undefined = import.meta.dirname;

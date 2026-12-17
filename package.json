@@ -39,7 +39,7 @@
     "test:pr-review": "pnpm --filter @app/pr-review run test",
     "test:watch": "vitest",
     "test:bench": "cross-env BENCHMARK=true vitest run",
-    "test:e2e": "playwright test -c e2e/playwright.config.mts",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "test:e2e:build": "pnpm run build && pnpm run test:e2e",
     "verify:prebuild": "tsx scripts/verify-prebuild.ts",
     "verify:postbuild": "tsx scripts/verify-postbuild.ts",
@@ -56,7 +56,7 @@
     "postinstall": "cross-env ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ install-electron"
   },
   "lint-staged": {
-    "*.{js,ts,mts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,md,yml,yaml}": [
+    "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,md,yml,yaml}": [
       "biome check --write --no-errors-on-unmatched"
     ]
   },
