@@ -3,9 +3,10 @@ import { join } from 'node:path';
 import type { AfterPackContext, Configuration } from 'electron-builder';
 import { IPC_DEVTOOLS_MANIFEST_FILE } from '../packages/shared/src/constants/ipc-devtools';
 import { APP_IDENTITY } from './lib/app-identity';
+import { REPO_ROOT } from './lib/repo-paths';
 
-// 基于当前构建脚本目录确定全局确定的根目录（electron-builder 以 CJS 加载 TS 配置，此处不能用 import.meta.dirname）
-const ROOT_DIR = join(__dirname, '..');
+// electron-builder 的 .ts 配置经 jiti 加载（支持 import.meta.dirname），仓库根统一取 REPO_ROOT
+const ROOT_DIR = REPO_ROOT;
 
 /**
  * IPC 调试面板扩展产物目录（未打包目录：manifest.json + extension-bridge.cjs）
