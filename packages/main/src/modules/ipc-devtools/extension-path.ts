@@ -5,8 +5,8 @@ import path from 'node:path';
 export interface IpcDevtoolsPaths {
   /** 未打包扩展目录（含 manifest.json） */
   extensionPath: string;
-  /** service worker preload 脚本（CommonJS） */
-  swPreloadPath: string;
+  /** 扩展桥脚本（CommonJS，注册到扩展 service worker 的 preload） */
+  extensionBridgePath: string;
 }
 
 /** 覆盖扩展目录的环境变量：产物不在默认位置时用它指路 */
@@ -63,10 +63,10 @@ export function resolveExtensionPaths(
     const manifest = path.join(dir, 'manifest.json');
     if (!fs.existsSync(manifest)) continue;
 
-    const swPreloadPath = path.join(dir, 'sw-preload.cjs');
-    if (!fs.existsSync(swPreloadPath)) continue;
+    const extensionBridgePath = path.join(dir, 'extension-bridge.cjs');
+    if (!fs.existsSync(extensionBridgePath)) continue;
 
-    return { extensionPath: dir, swPreloadPath };
+    return { extensionPath: dir, extensionBridgePath };
   }
   return null;
 }

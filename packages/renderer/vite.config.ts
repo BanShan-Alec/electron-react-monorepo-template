@@ -11,8 +11,8 @@ import { appTitlePlugin } from './plugins/app-title.ts';
 import { startupShellInlinePlugin } from './plugins/startup/shell-plugin.ts';
 
 const currentDir = import.meta.dirname;
-const rootDir = ensureRepoEnv(currentDir);
-const sentryOptions = getSentryBuildOptions(currentDir);
+const rootDir = ensureRepoEnv();
+const sentryOptions = getSentryBuildOptions();
 
 // https://vite.dev/config/
 export default defineConfig({

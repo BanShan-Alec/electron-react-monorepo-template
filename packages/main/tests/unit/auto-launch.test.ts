@@ -11,7 +11,7 @@ vi.mock('electron', () => ({
   },
 }));
 
-vi.mock('@app/main/env', async (importOriginal) => ({
+vi.mock('@app/main/env/runtime-env', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   isPackaged: true,
   currentAppEnv: 'production',

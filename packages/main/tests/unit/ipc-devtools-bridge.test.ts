@@ -108,7 +108,7 @@ describe('IpcDevtoolsBridge.start', () => {
     const bridge = new IpcDevtoolsBridge({
       session,
       extensionPath: '/ext',
-      swPreloadPath: '/ext/sw-preload.cjs',
+      extensionBridgePath: '/ext/extension-bridge.cjs',
       recorder,
       pollIntervalMs: 60_000,
     });
@@ -149,7 +149,7 @@ describe('IpcDevtoolsBridge.start', () => {
     const bridge = new IpcDevtoolsBridge({
       session,
       extensionPath: '/ext',
-      swPreloadPath: '/ext/sw-preload.cjs',
+      extensionBridgePath: '/ext/extension-bridge.cjs',
       recorder,
       pollIntervalMs: 60_000,
       retryDelayMs: 5,
@@ -174,7 +174,7 @@ describe('IpcDevtoolsBridge.start', () => {
     const bridge = new IpcDevtoolsBridge({
       session,
       extensionPath: '/ext',
-      swPreloadPath: '/ext/sw-preload.cjs',
+      extensionBridgePath: '/ext/extension-bridge.cjs',
       recorder,
       pollIntervalMs: 60_000,
       startRetries: 1,

@@ -7,7 +7,7 @@ import { APP_IDENTITY } from './lib/app-identity';
 const ROOT_DIR = join(__dirname, '..');
 
 /**
- * IPC 调试面板扩展产物目录（未打包目录：manifest.json + sw-preload.cjs）
+ * IPC 调试面板扩展产物目录（未打包目录：manifest.json + extension-bridge.cjs）
  *
  * 打包态不能放进 asar：`session.registerPreloadScript` 需要真实的文件路径。
  * 随包分发并由主进程默认加载（`IPC_DEVTOOLS=0` 可关闭）。

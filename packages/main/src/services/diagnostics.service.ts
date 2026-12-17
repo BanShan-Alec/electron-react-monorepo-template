@@ -3,7 +3,7 @@ import type { LogInput, PerformActionInput } from '@app/shared/schemas/diagnosti
 import type { ActionResult } from '@app/shared/types/diagnostics';
 import { BrowserWindow } from 'electron';
 import { RENDER_LOG_THROTTLE_LIMIT, RENDER_LOG_THROTTLE_WINDOW_MS } from '../constants/logging';
-import { AppError } from '../errors/AppError';
+import { AppError } from '../errors/app-error';
 import { getLogManager } from '../modules/log.module';
 import { openExternalUrl } from '../modules/security/external-urls';
 

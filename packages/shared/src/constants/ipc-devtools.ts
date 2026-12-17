@@ -8,7 +8,7 @@
 /** 主进程 → 扩展 service worker（ServiceWorkerMain.send） */
 export const IPC_DEVTOOLS_MAIN_TO_SW_CHANNEL = 'ipc-devtools:main-to-sw';
 
-/** 扩展 service worker preload → 主进程（ServiceWorkerMain.ipc.on） */
+/** 扩展 service worker 扩展桥 → 主进程（ServiceWorkerMain.ipc.on） */
 export const IPC_DEVTOOLS_SW_TO_MAIN_CHANNEL = 'ipc-devtools:sw-to-main';
 
 /** 面板 ↔ service worker 的 runtime.Port 名 */

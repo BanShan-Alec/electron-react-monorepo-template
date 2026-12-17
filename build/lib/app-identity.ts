@@ -9,7 +9,7 @@ import type { AppDisplayInfo } from '../../packages/shared/src/types/env';
  * - packages/main：编译期注入 GitHub 仓库坐标与展示元数据（APP_DISPLAY），
  *   后者随 AppRuntimeEnv 快照透传至渲染层「关于」区
  * - packages/renderer：构建期注入窗口标题（productName）
- * - 单元测试：.config/vitest.config.ts 与各构建共用同一份解析结果
+ * - 单元测试：根 vitest.config.ts 与各构建共用同一份解析结果
  *
  * .env 不参与身份与仓库坐标——应用名/标识/发布源属于产品身份，跟随代码仓库而非部署环境。
  * JSON 直接静态导入：Vite / tsx / jiti 均在加载期解析，缺失即构建失败，无需运行时容错。

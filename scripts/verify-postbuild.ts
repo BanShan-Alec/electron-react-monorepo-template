@@ -187,7 +187,7 @@ function analyzeAsarSize(asarPath: string): void {
  * 3. 真实拉起已打包程序执行 Playwright Smoke 烟雾健康检查（验证 body.app-startup-ready 揭幕与无未捕获异常）
  */
 async function verifyPostbuild(options: PostbuildVerificationOptions = {}): Promise<void> {
-  const rootDir = ensureRepoEnv(__dirname, 'production');
+  const rootDir = ensureRepoEnv('production');
   const distDir = options.distDir ? path.resolve(rootDir, options.distDir) : getDistDir(rootDir);
   const maxAsarSizeMb = options.maxAsarSizeMb ?? Number(process.env.MAX_ASAR_SIZE_MB || 10);
 
@@ -237,11 +237,11 @@ async function verifyPostbuild(options: PostbuildVerificationOptions = {}): Prom
   console.log('✅ [verify-postbuild] asar 体积门禁检查通过！');
 
   // 1.5 IPC 调试面板扩展分发完整性：仓库有产物时必须落到 resources/ipc-devtools
-  //     （不能只依赖 asar：SW preload 需要真实文件路径；缺失时只是面板不可用，不易察觉）
+  //     （不能只依赖 asar：扩展桥需要真实文件路径；缺失时只是面板不可用，不易察觉）
   const ipcDevtoolsSource = path.join(rootDir, 'packages', 'ipc-devtools', 'dist', 'manifest.json');
   if (fs.existsSync(ipcDevtoolsSource)) {
     const resourcesDir = path.dirname(artifact.asarPath);
-    for (const entry of ['manifest.json', 'sw-preload.cjs']) {
+    for (const entry of ['manifest.json', 'extension-bridge.cjs']) {
       const bundled = path.join(resourcesDir, 'ipc-devtools', entry);
       if (!fs.existsSync(bundled)) {
         throw new Error(

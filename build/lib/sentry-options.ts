@@ -17,8 +17,8 @@ export interface SentryBuildOptions {
  *
  * 构建期基础设施模块：环境由 build/lib/env.ts 单点幂等注入 process.env，身份由 build/lib/app-identity.ts 单点解析。
  */
-export function getSentryBuildOptions(fromDir: string): SentryBuildOptions {
-  const rootDir = ensureRepoEnv(fromDir, 'production');
+export function getSentryBuildOptions(): SentryBuildOptions {
+  const rootDir = ensureRepoEnv('production');
 
   return {
     rootDir,

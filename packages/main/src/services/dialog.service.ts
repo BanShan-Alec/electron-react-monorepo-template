@@ -3,7 +3,7 @@ import { ErrorCode } from '@app/shared/constants/error-codes';
 import type { OpenDirectoryInput, OpenFileInput, SaveFileInput } from '@app/shared/schemas/dialog';
 import type { FileDialogResult, SaveFileDialogResult } from '@app/shared/types/dialog';
 import { app, BrowserWindow, dialog, shell } from 'electron';
-import { AppError } from '../errors/AppError';
+import { AppError } from '../errors/app-error';
 import { openExternalUrl } from '../modules/security/external-urls';
 
 export class DialogService {

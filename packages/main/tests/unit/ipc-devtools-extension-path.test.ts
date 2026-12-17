@@ -14,7 +14,7 @@ function makeExtensionDir(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ipc-devtools-'));
   tempDirs.push(dir);
   fs.writeFileSync(path.join(dir, 'manifest.json'), '{}');
-  fs.writeFileSync(path.join(dir, 'sw-preload.cjs'), '');
+  fs.writeFileSync(path.join(dir, 'extension-bridge.cjs'), '');
   return dir;
 }
 
@@ -54,9 +54,9 @@ describe('resolveExtensionPaths', () => {
     expect(resolveExtensionPaths('/nowhere', {})).toBeNull();
   });
 
-  it('manifest 与 sw-preload.cjs 都在时才返回路径', () => {
+  it('manifest 与 extension-bridge.cjs 都在时才返回路径', () => {
     const dir = makeExtensionDir();
-    fs.rmSync(path.join(dir, 'sw-preload.cjs'));
+    fs.rmSync(path.join(dir, 'extension-bridge.cjs'));
 
     expect(resolveExtensionPaths('/nowhere', { [IPC_DEVTOOLS_EXT_ENV]: dir })).toBeNull();
   });
@@ -68,7 +68,7 @@ describe('resolveExtensionPaths', () => {
 
     expect(resolved).toEqual({
       extensionPath: dir,
-      swPreloadPath: path.join(dir, 'sw-preload.cjs'),
+      extensionBridgePath: path.join(dir, 'extension-bridge.cjs'),
     });
   });
 
@@ -78,11 +78,11 @@ describe('resolveExtensionPaths', () => {
     const dist = path.join(appPath, 'packages', 'ipc-devtools', 'dist');
     fs.mkdirSync(dist, { recursive: true });
     fs.writeFileSync(path.join(dist, 'manifest.json'), '{}');
-    fs.writeFileSync(path.join(dist, 'sw-preload.cjs'), '');
+    fs.writeFileSync(path.join(dist, 'extension-bridge.cjs'), '');
 
     expect(resolveExtensionPaths(appPath, {})).toEqual({
       extensionPath: dist,
-      swPreloadPath: path.join(dist, 'sw-preload.cjs'),
+      extensionBridgePath: path.join(dist, 'extension-bridge.cjs'),
     });
   });
 
@@ -92,11 +92,11 @@ describe('resolveExtensionPaths', () => {
     const dist = path.join(resourcesPath, 'ipc-devtools');
     fs.mkdirSync(dist, { recursive: true });
     fs.writeFileSync(path.join(dist, 'manifest.json'), '{}');
-    fs.writeFileSync(path.join(dist, 'sw-preload.cjs'), '');
+    fs.writeFileSync(path.join(dist, 'extension-bridge.cjs'), '');
 
     expect(resolveExtensionPaths('/nowhere/app.asar', {}, resourcesPath)).toEqual({
       extensionPath: dist,
-      swPreloadPath: path.join(dist, 'sw-preload.cjs'),
+      extensionBridgePath: path.join(dist, 'extension-bridge.cjs'),
     });
   });
 });

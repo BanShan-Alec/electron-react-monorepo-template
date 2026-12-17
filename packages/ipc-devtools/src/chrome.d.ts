@@ -23,7 +23,7 @@ export interface ExtensionPanel {
 /**
  * service worker 主世界挂载的三个全局。
  *
- * background.ts 写入，sw-preload.ts 经 `executeInMainWorld` 读取；
+ * background.ts 写入，extension-bridge.ts 经 `executeInMainWorld` 读取；
  * 两侧都用 `globalThis as unknown as SwGlobals` 收口，不污染全局类型空间。
  */
 export interface SwGlobals {

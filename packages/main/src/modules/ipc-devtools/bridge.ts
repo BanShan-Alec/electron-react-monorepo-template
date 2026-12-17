@@ -18,7 +18,7 @@ import type { IpcRecorder } from '../../telemetry/ipc-recorder';
 export interface IpcDevtoolsBridgeOptions {
   session: Session;
   extensionPath: string;
-  swPreloadPath: string;
+  extensionBridgePath: string;
   recorder: IpcRecorder;
   pollIntervalMs?: number;
   /** 启动 service worker 的额外重试次数（首启时注册可能晚于 loadExtension） */
@@ -79,12 +79,12 @@ export class IpcDevtoolsBridge {
 
   /** 加载扩展并接上 service worker；成功返回 true */
   public async start(): Promise<boolean> {
-    const { session: ses, extensionPath, swPreloadPath, recorder } = this.options;
+    const { session: ses, extensionPath, extensionBridgePath, recorder } = this.options;
 
     ses.registerPreloadScript({
       type: 'service-worker',
-      id: 'ipc-devtools-sw-preload',
-      filePath: swPreloadPath,
+      id: 'ipc-devtools-extension-bridge',
+      filePath: extensionBridgePath,
     });
 
     const extension = await ses.extensions.loadExtension(extensionPath, { allowFileAccess: true });

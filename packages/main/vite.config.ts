@@ -7,8 +7,8 @@ import { ensureRepoEnv } from '../../build/lib/env.ts';
 import { getSentryBuildOptions } from '../../build/lib/sentry-options.ts';
 import { RUNTIME_ENV_KEYS, type RuntimeEnvKey } from '../shared/src/constants/env.ts';
 
-const rootDir = ensureRepoEnv(__dirname, 'production');
-const sentryOptions = getSentryBuildOptions(__dirname);
+const rootDir = ensureRepoEnv('production');
+const sentryOptions = getSentryBuildOptions();
 const isDev = process.env.MODE === 'development';
 
 // 仅打包带 EL_ 前缀的运行时白名单默认值，入口启动时内存回填至 process.env
