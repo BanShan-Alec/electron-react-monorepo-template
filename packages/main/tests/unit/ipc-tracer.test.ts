@@ -5,6 +5,7 @@ import type { IpcMainInvokeEvent } from 'electron';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { AppError } from '../../src/errors/app-error';
+import { getIpcRecorder } from '../../src/telemetry/ipc-recorder';
 import {
   type HandleTracedDeps,
   handleTraced,
@@ -76,7 +77,9 @@ describe('IPC Dispatch Seam (handleTraced)', () => {
     );
 
     const payload: TracedIpcPayload<{ a: number; b: number }> = {
-      __trace_carrier: { traceparent: `00-${parentTraceId}-${clientSpanId}-01` },
+      __trace_carrier: {
+        traceparent: `00-${parentTraceId}-${clientSpanId}-01`,
+      },
       data: { a: 2, b: 3 },
     };
 
@@ -100,7 +103,10 @@ describe('IPC Dispatch Seam (handleTraced)', () => {
 
     handleTraced(
       'demo:validate',
-      { schema: z.object({ count: z.number().min(1, 'count must be >= 1') }), deps },
+      {
+        schema: z.object({ count: z.number().min(1, 'count must be >= 1') }),
+        deps,
+      },
       handler,
     );
 
@@ -194,6 +200,54 @@ describe('IPC Dispatch Seam (handleTraced)', () => {
     expect(res).toMatchObject({ success: true, data: { ok: true } });
     expect(logger.debug).not.toHaveBeenCalled();
     expect(endedSpans).toHaveLength(0);
+  });
+
+  it('marks callerTraceId only when the caller preassigned callOptions.traceId on a traced channel', async () => {
+    const { deps, invoke } = createTestHarness();
+    const recorder = getIpcRecorder();
+    const callerTraceId = '4bf92f3577b34da6a3ce929d0e0e4736';
+    recorder.setEnabled(true);
+    recorder.clearAll();
+
+    try {
+      handleTraced('demo:caller-trace', { deps }, () => ({ ok: true }));
+      handleTraced('demo:generated-trace', { deps }, () => ({ ok: true }));
+      handleTraced('demo:untraced', { deps, trace: false }, () => ({
+        ok: true,
+      }));
+
+      await invoke('demo:caller-trace', {
+        __trace_carrier: {
+          traceparent: `00-${callerTraceId}-00f067aa0ba902b7-01`,
+        },
+        callOptions: { traceId: callerTraceId },
+        data: undefined,
+      });
+      await invoke('demo:generated-trace', {
+        __trace_carrier: {
+          traceparent: '00-4bf92f3577b34da6a3ce929d0e0e4737-00f067aa0ba902b7-01',
+        },
+        data: undefined,
+      });
+      await invoke('demo:untraced', {
+        callOptions: { traceId: callerTraceId },
+        data: undefined,
+      });
+
+      const records = recorder.getHistory(7);
+      const byChannel = new Map(records.map((record) => [record.channel, record]));
+
+      expect(byChannel.get('demo:caller-trace')).toMatchObject({
+        callerTraceId: true,
+        traceId: callerTraceId,
+      });
+      expect(byChannel.get('demo:generated-trace')?.callerTraceId).toBeUndefined();
+      expect(byChannel.get('demo:untraced')?.callerTraceId).toBeUndefined();
+      expect(byChannel.get('demo:untraced')?.traceId).toBeUndefined();
+    } finally {
+      recorder.clearAll();
+      recorder.setEnabled(false);
+    }
   });
 
   it('catches errors thrown during window resolution or tracing setup without leaking rejections', async () => {

@@ -472,6 +472,64 @@ body {
   border-color: color-mix(in srgb, var(--warn) 50%, transparent);
 }
 
+.strict-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.strict-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: transparent;
+  color: var(--accent);
+  font: 11px / 1.4 var(--sans);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.strict-tag:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.strict-tip {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: 320px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: var(--shadow);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.strict-wrap:hover .strict-tip,
+.strict-wrap:focus-within .strict-tip {
+  display: block;
+}
+
+.strict-tip strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.strict-tip ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.strict-tip li + li {
+  margin-top: 3px;
+}
+
 .banner {
   padding: 4px 8px;
   background: color-mix(in srgb, var(--warn) 16%, transparent);

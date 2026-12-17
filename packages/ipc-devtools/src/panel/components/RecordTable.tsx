@@ -1,5 +1,5 @@
 import type { IpcRecord } from '@app/shared/types/ipc-devtools';
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { copyText } from '../utils/clipboard';
 import {
   formatBytes,
@@ -112,6 +112,11 @@ const Row = memo(function Row({
             ⊘
           </span>
         ) : null}
+        {record.callerTraceId ? (
+          <span className="badge" title="调用方主动传入 traceId（callOptions.traceId）">
+            T
+          </span>
+        ) : null}
         {record.traced === false ? (
           <span className="badge" title="该通道未创建 span">
             ∅
@@ -184,7 +189,7 @@ function SortIndicator({ sort, field }: { sort: SortState; field: SortField }): 
 }
 
 /** 请求列表：列对齐 Network 面板（序号 / 时间 / 类型 / 通道 / 窗口 / 状态 / 耗时瀑布 / 载荷 / traceId） */
-export function RecordTable(props: RecordTableProps): React.JSX.Element {
+export const RecordTable = memo(function RecordTable(props: RecordTableProps): React.JSX.Element {
   const [menu, setMenu] = useState<ContextMenuState | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -216,15 +221,15 @@ export function RecordTable(props: RecordTableProps): React.JSX.Element {
     };
   }, [menu]);
 
-  const openContextMenu = (
-    event: React.MouseEvent<HTMLTableRowElement>,
-    record: IpcRecord,
-  ): void => {
-    event.preventDefault();
-    const x = Math.min(event.clientX, Math.max(8, window.innerWidth - 220));
-    const y = Math.min(event.clientY, Math.max(8, window.innerHeight - 110));
-    setMenu({ x, y, record });
-  };
+  const openContextMenu = useCallback(
+    (event: React.MouseEvent<HTMLTableRowElement>, record: IpcRecord): void => {
+      event.preventDefault();
+      const x = Math.min(event.clientX, Math.max(8, window.innerWidth - 220));
+      const y = Math.min(event.clientY, Math.max(8, window.innerHeight - 110));
+      setMenu({ x, y, record });
+    },
+    [],
+  );
 
   if (props.records.length === 0) {
     return (
@@ -351,4 +356,4 @@ export function RecordTable(props: RecordTableProps): React.JSX.Element {
       ) : null}
     </div>
   );
-}
+});

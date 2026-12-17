@@ -49,6 +49,12 @@ declare global {
           callback?: (result: unknown, exceptionInfo: ExtensionEvalExceptionInfo) => void,
         ): void;
       };
+      network: {
+        onNavigated: {
+          addListener(listener: (url: string) => void): void;
+          removeListener(listener: (url: string) => void): void;
+        };
+      };
       panels: {
         /** 当前 DevTools 主题：'default'（亮）或 'dark' */
         themeName?: string;

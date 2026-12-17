@@ -1,11 +1,12 @@
 import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import type { IpcRecord } from '@app/shared/types/ipc-devtools';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { DetailPane } from './components/DetailPane';
 import { RecordTable } from './components/RecordTable';
 import { type KindFilter, type StatusFilter, Toolbar } from './components/Toolbar';
 import { useDevtoolsTheme } from './hooks/useDevtoolsTheme';
 import { useIpcRecords } from './hooks/useIpcRecords';
+import { useStrictModeEnabled } from './hooks/useStrictModeEnabled';
 import { formatBytes, recordBytes, recordStatus } from './utils/format';
 import {
   loadFlag,
@@ -16,6 +17,7 @@ import {
   saveStringList,
 } from './utils/persist';
 import { matchesChannel, matchesSearchTerms, parseSearchTerms } from './utils/search';
+import { recordSearchTerm } from './utils/search-history';
 import {
   DEFAULT_SORT,
   nextSortState,
@@ -44,6 +46,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
 /** 面板主体：两行工具栏 + 可排序请求列表 + 按需展开详情 + 底部状态栏 */
 export function App(): React.JSX.Element {
   useDevtoolsTheme();
+  const strictMode = useStrictModeEnabled();
 
   const { records, status, webContentsId, identityError, loading, paused, setPaused, clear } =
     useIpcRecords();
@@ -63,6 +66,12 @@ export function App(): React.JSX.Element {
   const [showLogs, setShowLogsState] = useState(() => loadFlag('showLogs', false));
   const [showUnattributed, setShowUnattributedState] = useState(() =>
     loadFlag('showUnattributed', true),
+  );
+  const [hideUnrecordedSuccess, setHideUnrecordedSuccessState] = useState(() =>
+    loadFlag('hideUnrecordedSuccess', false),
+  );
+  const [searchHistory, setSearchHistory] = useState<string[]>(() =>
+    loadStringList('searchHistory'),
   );
   const [sort, setSort] = useState<SortState>(DEFAULT_SORT);
   const [detailWidth, setDetailWidthState] = useState(() =>
@@ -104,6 +113,23 @@ export function App(): React.JSX.Element {
     setShowUnattributedState(value);
     saveFlag('showUnattributed', value);
   }, []);
+  const setHideUnrecordedSuccess = useCallback((value: boolean) => {
+    setHideUnrecordedSuccessState(value);
+    saveFlag('hideUnrecordedSuccess', value);
+  }, []);
+  const commitSearch = useCallback((term: string) => {
+    setSearchHistory((prev) => {
+      const next = recordSearchTerm(prev, term);
+      if (next.length === prev.length && next.every((item, index) => item === prev[index])) {
+        return prev;
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    saveStringList('searchHistory', searchHistory);
+  }, [searchHistory]);
   const setDetailWidth = useCallback((value: number) => {
     setDetailWidthState(value);
     saveNumber('detailWidth', value);
@@ -160,13 +186,18 @@ export function App(): React.JSX.Element {
     return Array.from(set).sort();
   }, [records, selectedChannels, blockedSet]);
 
-  const terms = useMemo(() => parseSearchTerms(search), [search]);
+  // 输入框本身跟高优先级的 search 即时回显；过滤/排序/渲染降级为可打断的过渡更新，
+  // 快速输入或 ↑/↓ 快切历史时 React 会丢弃中间结果，只渲染最后一次。
+  const deferredSearch = useDeferredValue(search);
+  const filtering = search !== deferredSearch;
+  const terms = useMemo(() => parseSearchTerms(deferredSearch), [deferredSearch]);
 
   const filtered = useMemo(
     () =>
       records.filter((record) => {
         if (!showLogs && record.channel === IPC_CHANNELS.DIAGNOSTICS_LOG) return false;
         if (!showUnattributed && record.webContentsId === null) return false;
+        if (hideUnrecordedSuccess && record.recordSuccess === false) return false;
         if (!matchesChannel(record, selectedChannelSet, blockedSet)) return false;
         if (kindFilter !== 'all' && record.kind !== kindFilter) return false;
         if (!matchesStatus(record, statusFilter)) return false;
@@ -182,6 +213,7 @@ export function App(): React.JSX.Element {
       kindFilter,
       showLogs,
       showUnattributed,
+      hideUnrecordedSuccess,
     ],
   );
 
@@ -276,9 +308,13 @@ export function App(): React.JSX.Element {
         controller.abort();
         saveNumber('detailWidth', latest);
       };
-      window.addEventListener('pointermove', onMove, { signal: controller.signal });
+      window.addEventListener('pointermove', onMove, {
+        signal: controller.signal,
+      });
       window.addEventListener('pointerup', onUp, { signal: controller.signal });
-      window.addEventListener('pointercancel', onUp, { signal: controller.signal });
+      window.addEventListener('pointercancel', onUp, {
+        signal: controller.signal,
+      });
     },
     [clampDetailWidth, detailWidth],
   );
@@ -331,6 +367,11 @@ export function App(): React.JSX.Element {
         onShowLogsChange={setShowLogs}
         showUnattributed={showUnattributed}
         onShowUnattributedChange={setShowUnattributed}
+        hideUnrecordedSuccess={hideUnrecordedSuccess}
+        onHideUnrecordedSuccessChange={setHideUnrecordedSuccess}
+        searchHistory={searchHistory}
+        onSearchCommit={commitSearch}
+        strictMode={strictMode}
         paused={paused}
         onTogglePause={() => setPaused(!paused)}
         onClear={() => {
@@ -381,7 +422,7 @@ export function App(): React.JSX.Element {
 
       <footer className="footer">
         <span className="footer-stats">
-          显示 {sorted.length} / {records.length} 条 ·{' '}
+          显示 {sorted.length} / {records.length} 条{filtering ? ' · 过滤中…' : ''} ·{' '}
           {hidePayloads ? '载荷已隐藏' : formatBytes(totalFilteredBytes)} ·{' '}
           {webContentsId === null ? '窗口身份未知' : `webContents #${webContentsId}`} ·
           载荷仅驻留内存
