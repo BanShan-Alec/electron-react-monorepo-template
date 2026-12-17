@@ -189,7 +189,7 @@ function SortIndicator({ sort, field }: { sort: SortState; field: SortField }): 
 }
 
 /** 请求列表：列对齐 Network 面板（序号 / 时间 / 类型 / 通道 / 窗口 / 状态 / 耗时瀑布 / 载荷 / traceId） */
-export function RecordTable(props: RecordTableProps): React.JSX.Element {
+export const RecordTable = memo(function RecordTable(props: RecordTableProps): React.JSX.Element {
   const [menu, setMenu] = useState<ContextMenuState | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -356,4 +356,4 @@ export function RecordTable(props: RecordTableProps): React.JSX.Element {
       ) : null}
     </div>
   );
-}
+});

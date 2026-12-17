@@ -1,6 +1,6 @@
 import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import type { IpcRecord } from '@app/shared/types/ipc-devtools';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { DetailPane } from './components/DetailPane';
 import { RecordTable } from './components/RecordTable';
 import { type KindFilter, type StatusFilter, Toolbar } from './components/Toolbar';
@@ -186,7 +186,11 @@ export function App(): React.JSX.Element {
     return Array.from(set).sort();
   }, [records, selectedChannels, blockedSet]);
 
-  const terms = useMemo(() => parseSearchTerms(search), [search]);
+  // 输入框本身跟高优先级的 search 即时回显；过滤/排序/渲染降级为可打断的过渡更新，
+  // 快速输入或 ↑/↓ 快切历史时 React 会丢弃中间结果，只渲染最后一次。
+  const deferredSearch = useDeferredValue(search);
+  const filtering = search !== deferredSearch;
+  const terms = useMemo(() => parseSearchTerms(deferredSearch), [deferredSearch]);
 
   const filtered = useMemo(
     () =>
@@ -418,7 +422,7 @@ export function App(): React.JSX.Element {
 
       <footer className="footer">
         <span className="footer-stats">
-          显示 {sorted.length} / {records.length} 条 ·{' '}
+          显示 {sorted.length} / {records.length} 条{filtering ? ' · 过滤中…' : ''} ·{' '}
           {hidePayloads ? '载荷已隐藏' : formatBytes(totalFilteredBytes)} ·{' '}
           {webContentsId === null ? '窗口身份未知' : `webContents #${webContentsId}`} ·
           载荷仅驻留内存
