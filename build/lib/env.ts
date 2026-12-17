@@ -9,22 +9,23 @@ export interface EnsureRepoEnvOptions {
 }
 
 /**
- * 幂等加载仓库根 .env / .env.[mode] 到 process.env，并返回仓库根目录路径。
+ * 幂等加载仓库根 .env / .env.[mode] 到 process.env。
  *
  * 规则：
  * - 外部注入（Shell / CI / cross-env）始终优先：仅当 process.env[key] === undefined 时回填
  * - 按 `${rootDir}::${mode}` 在进程内幂等缓存，避免构建链与 Vite 配置多次重复读盘
+ * - 不返回仓库根：仓库根单一来源是 `repo-paths.ts` 的 `REPO_ROOT` 常量
  */
 export function ensureRepoEnv(
   defaultMode = 'production',
   options: EnsureRepoEnvOptions = {},
-): string {
+): void {
   const rootDir = options.rootDir ?? REPO_ROOT;
   const mode = process.env.MODE || defaultMode;
   const cacheKey = `${rootDir}::${mode}`;
 
   if (loadedRepoEnvKeys.has(cacheKey)) {
-    return rootDir;
+    return;
   }
 
   const values = loadEnv(mode, rootDir, '');
@@ -35,7 +36,6 @@ export function ensureRepoEnv(
   }
 
   loadedRepoEnvKeys.add(cacheKey);
-  return rootDir;
 }
 
 /**

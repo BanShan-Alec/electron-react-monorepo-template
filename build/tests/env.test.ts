@@ -48,10 +48,9 @@ describe('ensureRepoEnv', () => {
     fs.rmSync(tempRoot, { recursive: true, force: true });
   });
 
-  it('returns the injected rootDir and fills undefined process.env keys from .env', () => {
-    const resolvedRoot = ensureRepoEnv('production', { rootDir: tempRoot });
+  it('fills undefined process.env keys from the injected rootDir .env', () => {
+    ensureRepoEnv('production', { rootDir: tempRoot });
 
-    expect(resolvedRoot).toBe(tempRoot);
     expect(process.env.TEST_REPO_ENV_BASE).toBe('from-dot-env');
     expect(process.env.TEST_REPO_ENV_MODE_ONLY).toBeUndefined();
   });
@@ -75,8 +74,7 @@ describe('ensureRepoEnv', () => {
     fs.writeFileSync(path.join(tempRoot, '.env'), 'TEST_REPO_ENV_BASE=changed-on-disk\n', 'utf8');
     delete process.env.TEST_REPO_ENV_BASE;
 
-    const secondRoot = ensureRepoEnv('production', { rootDir: tempRoot });
-    expect(secondRoot).toBe(tempRoot);
+    ensureRepoEnv('production', { rootDir: tempRoot });
     expect(process.env.TEST_REPO_ENV_BASE).toBeUndefined();
   });
 

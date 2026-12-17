@@ -18,6 +18,8 @@
 
 **文件命名约定**：非 React 组件的 `.ts` 一律 kebab-case（`app-module.ts`、`runtime-env.ts`、`*.controller.ts` / `*.service.ts` / `*.module.ts`）；React 组件 `.tsx` 用 PascalCase（见 `packages/renderer`）。
 
+**辅助目录**：`errors/`（`AppError` 体系）与 `constants/`（主进程内部常量）不在上表约束内。
+
 ## 2. 核心架构铁律
 
 1. **单向调用禁止逆流**：依赖链路严格遵循 `IPC 事件 ➔ Controller ➔ Service`，Service 严禁引入 `ipcMain`、`IpcMainInvokeEvent` 或向渲染端回推消息。

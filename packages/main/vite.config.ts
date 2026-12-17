@@ -4,10 +4,12 @@ import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { defineConfig } from 'vite';
 import { APP_DISPLAY, APP_IDENTITY } from '../../build/lib/app-identity.ts';
 import { ensureRepoEnv } from '../../build/lib/env.ts';
+import { REPO_ROOT } from '../../build/lib/repo-paths.ts';
 import { getSentryBuildOptions } from '../../build/lib/sentry-options.ts';
 import { RUNTIME_ENV_KEYS, type RuntimeEnvKey } from '../shared/src/constants/env.ts';
 
-const rootDir = ensureRepoEnv('production');
+ensureRepoEnv('production');
+const rootDir = REPO_ROOT;
 const sentryOptions = getSentryBuildOptions();
 const isDev = process.env.MODE === 'development';
 

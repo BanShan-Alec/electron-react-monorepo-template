@@ -4,7 +4,7 @@ import path from 'node:path';
 import { _electron as electron, type Page } from '@playwright/test';
 import { APP_IDENTITY } from '../build/lib/app-identity.ts';
 import { ensureRepoEnv } from '../build/lib/env.ts';
-import { getDistDir } from '../build/lib/repo-paths.ts';
+import { getDistDir, REPO_ROOT } from '../build/lib/repo-paths.ts';
 import {
   IPC_DEVTOOLS_BRIDGE_FILE,
   IPC_DEVTOOLS_MANIFEST_FILE,
@@ -191,7 +191,8 @@ function analyzeAsarSize(asarPath: string): void {
  * 3. 真实拉起已打包程序执行 Playwright Smoke 烟雾健康检查（验证 body.app-startup-ready 揭幕与无未捕获异常）
  */
 async function verifyPostbuild(options: PostbuildVerificationOptions = {}): Promise<void> {
-  const rootDir = ensureRepoEnv('production');
+  ensureRepoEnv('production');
+  const rootDir = REPO_ROOT;
   const distDir = options.distDir ? path.resolve(rootDir, options.distDir) : getDistDir(rootDir);
   const maxAsarSizeMb = options.maxAsarSizeMb ?? Number(process.env.MAX_ASAR_SIZE_MB || 10);
 

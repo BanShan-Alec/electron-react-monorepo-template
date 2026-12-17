@@ -28,7 +28,7 @@
 
 **配置文件**
 
-1. 工具要求固定位置（tsc 要根 `tsconfig.json`、pnpm 要 `pnpm-workspace.yaml`、husky 要 `.husky/`）→ 放它要求的位置。根目录只允许这些固定项：`package.json`、`tsconfig.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml`、`biome.json`、`vitest.config.ts`、`commitlint.config.ts`、`changelog.config.ts`、`.npmrc`、`.nvmrc`、`.env` / `.env.example`、`.gitignore`、`.gitattributes`、`.editorconfig`、`.husky/`。其它配置不许放根。
+1. 工具要求固定位置（tsc 要根 `tsconfig.json`、pnpm 要 `pnpm-workspace.yaml`、husky 要 `.husky/`）→ 放它要求的位置。根目录只允许这些固定项：`package.json`、`tsconfig.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml`、`biome.json`、`vitest.config.ts`、`commitlint.config.ts`、`changelog.config.ts`、`.npmrc`、`.nvmrc`、`.env` / `.env.example`、`.gitignore`、`.gitattributes`、`.editorconfig`、`.husky/`。其它配置不许放根；新增跨包编排配置须同步登记进本清单。
 2. 配置有明确归属包 → 跟着代码进包。例：只服务主进程的工具，配置进 `packages/main/`，生成/校验命令收敛为该包的 `scripts`。
 
 **依赖**
@@ -47,7 +47,7 @@
 ## 五、Node 脚本与构建配置
 
 - 脚本与构建配置统一 ESM（`import` / `export`）：`scripts/*.ts`、`build/*.ts`、各包 `vite.config.ts`。
-- 仓库根一律用 `build/lib/repo-paths.ts` 的 `REPO_ROOT` 常量推导，不要用 `process.cwd()`；环境变量统一用 `build/lib/env.ts` 的 `ensureRepoEnv()`，不要各自调 `loadEnv`。
+- 仓库根一律用 `build/lib/repo-paths.ts` 的 `REPO_ROOT` 常量推导，不要用 `process.cwd()`（例外：electron-builder 以 CJS 加载的 `build/electron-builder.ts` 沿用 `__dirname`）；环境变量统一用 `build/lib/env.ts` 的 `ensureRepoEnv()`，不要各自调 `loadEnv`。
 
 ## 六、文档同步纪律（架构规约与代码同源）
 
