@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ConnectionStatus } from '../hooks/useIpcRecords';
+import { type HistoryCursor, IDLE_CURSOR, navigateHistory } from '../utils/search-history';
 
 export type StatusFilter = 'all' | 'failed';
 export type KindFilter = 'all' | 'invoke' | 'push';
@@ -27,6 +28,11 @@ export interface ToolbarProps {
   onShowLogsChange: (value: boolean) => void;
   showUnattributed: boolean;
   onShowUnattributedChange: (value: boolean) => void;
+  hideUnrecordedSuccess: boolean;
+  onHideUnrecordedSuccessChange: (value: boolean) => void;
+  searchHistory: string[];
+  onSearchCommit: (value: string) => void;
+  strictMode: boolean;
   paused: boolean;
   onTogglePause: () => void;
   onClear: () => void;
@@ -181,6 +187,43 @@ function ChannelMultiSelect({
   );
 }
 
+/** 「React Strict Mode」标签：纯展示，hover/focus 弹出自定义说明卡片（Esc 关闭） */
+function StrictModeTag(): React.JSX.Element {
+  const [dismissed, setDismissed] = useState(false);
+
+  return (
+    <div className="strict-wrap">
+      <button
+        type="button"
+        className="strict-tag"
+        aria-describedby="strict-mode-tip"
+        onMouseEnter={() => setDismissed(false)}
+        onFocus={() => setDismissed(false)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setDismissed(true);
+        }}
+      >
+        React Strict Mode
+      </button>
+      {dismissed ? null : (
+        <div className="strict-tip" role="tooltip" id="strict-mode-tip">
+          <strong>已开启 React StrictMode（仅开发构建生效）</strong>
+          <ul>
+            <li>
+              开发态下 React 会双调用 render / state 初始化函数 / effect（mount → unmount →
+              mount），用来暴露不纯渲染与缺失的 cleanup。
+            </li>
+            <li>
+              副作用会成对出现：IPC 请求、订阅、定时器各触发两次，本面板会看到重复请求，属正常现象。
+            </li>
+            <li>排查重复请求时先看这里：先确认是否 StrictMode 导致，再查业务代码。</li>
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /**
  * 两行式 Network 风格工具栏：
  * - 第一行（动作栏）：录制红点 / 清空 / 漏斗显隐过滤栏 / 全局开关 / 连接状态
@@ -188,6 +231,42 @@ function ChannelMultiSelect({
  */
 export function Toolbar(props: ToolbarProps): React.JSX.Element {
   const recording = !props.paused;
+  const [historyCursor, setHistoryCursor] = useState<HistoryCursor>(IDLE_CURSOR);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  const moveCursorToEnd = (): void => {
+    requestAnimationFrame(() => {
+      const input = searchInputRef.current;
+      input?.setSelectionRange(input.value.length, input.value.length);
+    });
+  };
+
+  const applyHistory = (direction: 'up' | 'down'): void => {
+    const step = navigateHistory(props.searchHistory, historyCursor, props.search, direction);
+    setHistoryCursor(step.cursor);
+    if (step.value !== props.search) {
+      props.onSearchChange(step.value);
+      moveCursorToEnd();
+    }
+  };
+
+  const commitSearch = (): void => {
+    props.onSearchCommit(props.search);
+    setHistoryCursor(IDLE_CURSOR);
+  };
+
+  const onSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      applyHistory('up');
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      applyHistory('down');
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      commitSearch();
+    }
+  };
 
   return (
     <div className="toolbar-wrap">
@@ -251,11 +330,23 @@ export function Toolbar(props: ToolbarProps): React.JSX.Element {
           />
           显示未归属
         </label>
+        <label
+          className="toggle"
+          title="隐藏成功响应未记录（recordSuccess: false）的调用，如轮询类请求"
+        >
+          <input
+            type="checkbox"
+            checked={props.hideUnrecordedSuccess}
+            onChange={(event) => props.onHideUnrecordedSuccessChange(event.target.checked)}
+          />
+          隐藏未记录成功响应
+        </label>
 
         <span className="spacer" />
 
         {props.loading ? <span className="summary">回放历史…</span> : null}
         <span className={`status status-${props.status}`}>{STATUS_LABEL[props.status]}</span>
+        {props.strictMode ? <StrictModeTag /> : null}
       </div>
 
       {props.filterOpen ? (
@@ -265,18 +356,27 @@ export function Toolbar(props: ToolbarProps): React.JSX.Element {
               <FunnelIcon />
             </span>
             <input
+              ref={searchInputRef}
               type="search"
               className="search"
-              placeholder="过滤通道 / traceId / 错误（- 前缀排除）"
+              placeholder="过滤通道 / traceId / 错误（- 前缀排除，↑/↓ 历史）"
               value={props.search}
-              onChange={(event) => props.onSearchChange(event.target.value)}
+              onChange={(event) => {
+                props.onSearchChange(event.target.value);
+                setHistoryCursor(IDLE_CURSOR);
+              }}
+              onKeyDown={onSearchKeyDown}
+              onBlur={commitSearch}
               aria-label="过滤"
             />
             {props.search ? (
               <button
                 type="button"
                 className="filter-clear"
-                onClick={() => props.onSearchChange('')}
+                onClick={() => {
+                  props.onSearchChange('');
+                  setHistoryCursor(IDLE_CURSOR);
+                }}
                 aria-label="清除过滤文本"
                 title="清除过滤文本"
               >

@@ -33,7 +33,10 @@ export interface HandleTracedDeps {
     channel: string,
     listener: (event: IpcMainInvokeEvent, rawInput: unknown) => Promise<unknown>,
   ) => void;
-  resolveWindow?: (event: IpcMainInvokeEvent) => { windowId?: number; windowName?: string };
+  resolveWindow?: (event: IpcMainInvokeEvent) => {
+    windowId?: number;
+    windowName?: string;
+  };
   tracer?: Tracer;
   logger?: IScopedLogger;
 }
@@ -73,12 +76,20 @@ function formatWindowTag(windowName?: string, windowId?: number): string {
   return '';
 }
 
-function toFailureResult(err: unknown): { success: false; error: string; code: string } {
+function toFailureResult(err: unknown): {
+  success: false;
+  error: string;
+  code: string;
+} {
   if (err instanceof AppError) {
     return { success: false, error: err.message, code: err.code };
   }
   if (err instanceof Error) {
-    return { success: false, error: err.message, code: ErrorCode.INTERNAL_ERROR };
+    return {
+      success: false,
+      error: err.message,
+      code: ErrorCode.INTERNAL_ERROR,
+    };
   }
   return { success: false, error: String(err), code: ErrorCode.INTERNAL_ERROR };
 }
@@ -176,6 +187,7 @@ export function handleTraced<TInput = unknown, R = unknown>(
     const marks: ExecuteMarks | undefined = recording ? {} : undefined;
     let rawData: unknown;
     let recordSuccess = true;
+    let callerTraceId = false;
     let resolvedWindow: { windowId?: number; windowName?: string } | undefined;
 
     /** 统一出口：记录本次调用（成功 / 校验失败 / handler 抛错 / 外层异常都走这里） */
@@ -204,6 +216,7 @@ export function handleTraced<TInput = unknown, R = unknown>(
         responseBytes: response.bytes,
         recordSuccess,
         traced: shouldTrace,
+        ...(callerTraceId && traceId ? { callerTraceId: true } : {}),
         ...(traceId ? { traceId } : {}),
         ...(validatedAt !== undefined && handlerDoneAt !== undefined
           ? {
@@ -224,6 +237,7 @@ export function handleTraced<TInput = unknown, R = unknown>(
       if (isTracedIpcPayload<unknown>(rawInput)) {
         rawData = rawInput.data;
         recordSuccess = rawInput.callOptions?.recordSuccess !== false;
+        callerTraceId = rawInput.callOptions?.traceId !== undefined;
         if (rawInput.__trace_carrier) {
           traceCarrier = rawInput.__trace_carrier as Record<string, string | undefined>;
         }

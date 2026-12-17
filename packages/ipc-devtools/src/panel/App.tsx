@@ -6,6 +6,7 @@ import { RecordTable } from './components/RecordTable';
 import { type KindFilter, type StatusFilter, Toolbar } from './components/Toolbar';
 import { useDevtoolsTheme } from './hooks/useDevtoolsTheme';
 import { useIpcRecords } from './hooks/useIpcRecords';
+import { useStrictModeEnabled } from './hooks/useStrictModeEnabled';
 import { formatBytes, recordBytes, recordStatus } from './utils/format';
 import {
   loadFlag,
@@ -16,6 +17,7 @@ import {
   saveStringList,
 } from './utils/persist';
 import { matchesChannel, matchesSearchTerms, parseSearchTerms } from './utils/search';
+import { recordSearchTerm } from './utils/search-history';
 import {
   DEFAULT_SORT,
   nextSortState,
@@ -44,6 +46,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
 /** 面板主体：两行工具栏 + 可排序请求列表 + 按需展开详情 + 底部状态栏 */
 export function App(): React.JSX.Element {
   useDevtoolsTheme();
+  const strictMode = useStrictModeEnabled();
 
   const { records, status, webContentsId, identityError, loading, paused, setPaused, clear } =
     useIpcRecords();
@@ -63,6 +66,12 @@ export function App(): React.JSX.Element {
   const [showLogs, setShowLogsState] = useState(() => loadFlag('showLogs', false));
   const [showUnattributed, setShowUnattributedState] = useState(() =>
     loadFlag('showUnattributed', true),
+  );
+  const [hideUnrecordedSuccess, setHideUnrecordedSuccessState] = useState(() =>
+    loadFlag('hideUnrecordedSuccess', false),
+  );
+  const [searchHistory, setSearchHistory] = useState<string[]>(() =>
+    loadStringList('searchHistory'),
   );
   const [sort, setSort] = useState<SortState>(DEFAULT_SORT);
   const [detailWidth, setDetailWidthState] = useState(() =>
@@ -103,6 +112,20 @@ export function App(): React.JSX.Element {
   const setShowUnattributed = useCallback((value: boolean) => {
     setShowUnattributedState(value);
     saveFlag('showUnattributed', value);
+  }, []);
+  const setHideUnrecordedSuccess = useCallback((value: boolean) => {
+    setHideUnrecordedSuccessState(value);
+    saveFlag('hideUnrecordedSuccess', value);
+  }, []);
+  const commitSearch = useCallback((term: string) => {
+    setSearchHistory((prev) => {
+      const next = recordSearchTerm(prev, term);
+      if (next.length === prev.length && next.every((item, index) => item === prev[index])) {
+        return prev;
+      }
+      saveStringList('searchHistory', next);
+      return next;
+    });
   }, []);
   const setDetailWidth = useCallback((value: number) => {
     setDetailWidthState(value);
@@ -167,6 +190,7 @@ export function App(): React.JSX.Element {
       records.filter((record) => {
         if (!showLogs && record.channel === IPC_CHANNELS.DIAGNOSTICS_LOG) return false;
         if (!showUnattributed && record.webContentsId === null) return false;
+        if (hideUnrecordedSuccess && record.recordSuccess === false) return false;
         if (!matchesChannel(record, selectedChannelSet, blockedSet)) return false;
         if (kindFilter !== 'all' && record.kind !== kindFilter) return false;
         if (!matchesStatus(record, statusFilter)) return false;
@@ -182,6 +206,7 @@ export function App(): React.JSX.Element {
       kindFilter,
       showLogs,
       showUnattributed,
+      hideUnrecordedSuccess,
     ],
   );
 
@@ -276,9 +301,13 @@ export function App(): React.JSX.Element {
         controller.abort();
         saveNumber('detailWidth', latest);
       };
-      window.addEventListener('pointermove', onMove, { signal: controller.signal });
+      window.addEventListener('pointermove', onMove, {
+        signal: controller.signal,
+      });
       window.addEventListener('pointerup', onUp, { signal: controller.signal });
-      window.addEventListener('pointercancel', onUp, { signal: controller.signal });
+      window.addEventListener('pointercancel', onUp, {
+        signal: controller.signal,
+      });
     },
     [clampDetailWidth, detailWidth],
   );
@@ -331,6 +360,11 @@ export function App(): React.JSX.Element {
         onShowLogsChange={setShowLogs}
         showUnattributed={showUnattributed}
         onShowUnattributedChange={setShowUnattributed}
+        hideUnrecordedSuccess={hideUnrecordedSuccess}
+        onHideUnrecordedSuccessChange={setHideUnrecordedSuccess}
+        searchHistory={searchHistory}
+        onSearchCommit={commitSearch}
+        strictMode={strictMode}
         paused={paused}
         onTogglePause={() => setPaused(!paused)}
         onClear={() => {

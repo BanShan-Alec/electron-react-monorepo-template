@@ -112,6 +112,11 @@ const Row = memo(function Row({
             ⊘
           </span>
         ) : null}
+        {record.callerTraceId ? (
+          <span className="badge" title="调用方主动传入 traceId（callOptions.traceId）">
+            T
+          </span>
+        ) : null}
         {record.traced === false ? (
           <span className="badge" title="该通道未创建 span">
             ∅

@@ -13,19 +13,19 @@
 
 ## 2. 目录与职责
 
-| 文件                                | 职责                                                                                                              |
-| :---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `public/manifest.json`              | MV3 清单：`devtools_page` + `background.service_worker`（`type: module`）                                         |
-| `devtools.html` / `src/devtools.ts` | DevTools 入口，创建 `IPC` 面板并把 `inspectedWindow` 的 `tabId` 交给 background                                   |
-| `src/background.ts`                 | service worker：与主进程 SW preload 收发消息，向 panel 转发记录与历史回放                                         |
-| `src/sw-preload.ts`                 | 注册到扩展 service worker 的 preload（`registerPreloadScript`），是主进程 ↔ 扩展的唯一桥                          |
-| `src/panel/`                        | React 面板：`App.tsx`（过滤/选中/键盘/布局）+ `Toolbar` / `RecordTable` / `DetailPane` / `JsonBlock`              |
-| `src/panel/utils/`                  | 纯函数层：`format` / `json-highlight` / `search`（含反向筛选）/ `sort`（时间与耗时排序）/ `persist` / `clipboard` |
-| `src/panel/hooks/`                  | `useIpcRecords`（数据源与暂停回放）+ `useDevtoolsTheme`（跟随 DevTools 亮/暗主题）                                |
-| `src/chrome.d.ts`                   | 扩展 API 的最小本地类型声明（不引入 `@types/chrome`）                                                             |
-| `tests/unit/`                       | 纯函数单测（`json-highlight` / `search` / `sort`）；根 `pnpm test` 直接收编                                       |
-| `vite.config.ts`                    | 页面产物构建（devtools / background / panel），`base: './'`，输出 `dist/`                                         |
-| `vite.preload.config.ts`            | `sw-preload.cjs` 构建（`emptyOutDir: false`，必须**在页面构建之后**执行）                                         |
+| 文件                                | 职责                                                                                                                                                              |
+| :---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public/manifest.json`              | MV3 清单：`devtools_page` + `background.service_worker`（`type: module`）                                                                                         |
+| `devtools.html` / `src/devtools.ts` | DevTools 入口，创建 `IPC` 面板并把 `inspectedWindow` 的 `tabId` 交给 background                                                                                   |
+| `src/background.ts`                 | service worker：与主进程 SW preload 收发消息，向 panel 转发记录与历史回放                                                                                         |
+| `src/sw-preload.ts`                 | 注册到扩展 service worker 的 preload（`registerPreloadScript`），是主进程 ↔ 扩展的唯一桥                                                                          |
+| `src/panel/`                        | React 面板：`App.tsx`（过滤/选中/键盘/布局）+ `Toolbar` / `RecordTable` / `DetailPane` / `JsonBlock`                                                              |
+| `src/panel/utils/`                  | 纯函数层：`format` / `json-highlight` / `search`（含反向筛选）/ `search-history`（搜索历史 ↑/↓ 游标）/ `sort`（时间与耗时排序）/ `persist` / `clipboard`          |
+| `src/panel/hooks/`                  | `useIpcRecords`（数据源与暂停回放）+ `useDevtoolsTheme`（跟随 DevTools 亮/暗主题）+ `useStrictModeEnabled`（读被检查页面运行模式，判定是否显示 Strict Mode 标签） |
+| `src/chrome.d.ts`                   | 扩展 API 的最小本地类型声明（不引入 `@types/chrome`）                                                                                                             |
+| `tests/unit/`                       | 纯函数单测（`json-highlight` / `search` / `search-history` / `sort`）；根 `pnpm test` 直接收编                                                                    |
+| `vite.config.ts`                    | 页面产物构建（devtools / background / panel），`base: './'`，输出 `dist/`                                                                                         |
+| `vite.preload.config.ts`            | `sw-preload.cjs` 构建（`emptyOutDir: false`，必须**在页面构建之后**执行）                                                                                         |
 
 ## 3. 数据链路（唯一支持路径）
 
@@ -69,11 +69,12 @@ handleTraced / emit / send ──► IpcRecorder（主进程内存环形缓冲�
 
 ## 4.1 面板交互契约
 
-- 工具栏（两行）：第一行放录制红点（暂停/继续）、清空 `⊘`、漏斗（折叠/展开过滤条）与三个全局开关（`隐藏载荷`/`显示日志通道`/`显示未归属`）；第二行放圆角过滤框、`反转` 复选框、多选通道下拉、类型与状态胶囊、已屏蔽通道标签。
-- 过滤与排序：搜索框空格分词、`-term` 为排除项，`反转` 复选框反转整个过滤框匹配；通道下拉支持多选聚焦（未选则显示全部），表格行右键菜单可一键「屏蔽通道」或「仅看通道」；表头「时间」与「耗时」支持升/降序切换（无耗时的 `push` 记录在耗时排序下沉底）。
+- 工具栏（两行）：第一行放录制红点（暂停/继续）、清空 `⊘`、漏斗（折叠/展开过滤条）与四个全局开关（`隐藏载荷`/`显示日志通道`/`显示未归属`/`隐藏未记录成功响应`）；连接状态「已连接」右侧仅在开发模式（被检查页面 `__APP_ENV__.mode === 'development'`）显示 `React Strict Mode` 标签，hover/focus 弹出自定义说明卡片（含双调用现象与排查建议）；第二行放圆角过滤框、`反转` 复选框、多选通道下拉、类型与状态胶囊、已屏蔽通道标签。
+- 过滤与排序：搜索框空格分词、`-term` 为排除项，`反转` 复选框反转整个过滤框匹配；过滤框支持 ↑/↓ 浏览搜索历史（回车或失焦提交非空词，去重、最新在前、上限 20 条，到顶/到底停住，`↓` 回到最新后恢复草稿）；通道下拉支持多选聚焦（未选则显示全部），表格行右键菜单可一键「屏蔽通道」或「仅看通道」；表头「时间」与「耗时」支持升/降序切换（无耗时的 `push` 记录在耗时排序下沉底）。
+- 行内徽标：通道单元格内 `⊘` 表示成功响应未记录（`recordSuccess: false`）、`T` 表示调用方主动传入 traceId（`callerTraceId`）、`∅` 表示该通道未创建 span；详情页头部同样显示 `T`，错误页签 traceId 行标注「（调用方主动传入）」。
 - 键盘：`↑`/`↓` 切行、`/` 聚焦搜索、`Esc` 关闭详情并取消选中；焦点在输入控件内时不抢键。
 - 布局：未选中行时表格占满 100% 宽度，点行从右侧展开详情（左上角 `×` 与页签同行），支持左缘拖拽调宽、双击恢复默认（420px）；耗时列附带按当前最大耗时归一化的 mini 瀑布条；计数与字节统计放底部状态栏。
-- 持久化：`selectedChannels` / `blockedChannels` / `invertSearch` / `filterOpen` / `hidePayloads` / `showLogs` / `showUnattributed` / `detailWidth` 跨会话保留；搜索文本、状态/类型筛选与排序不保留。
+- 持久化：`selectedChannels` / `blockedChannels` / `invertSearch` / `filterOpen` / `hidePayloads` / `showLogs` / `showUnattributed` / `hideUnrecordedSuccess` / `searchHistory` / `detailWidth` 跨会话保留；搜索文本、状态/类型筛选与排序不保留。
 
 ## 5. 开发与验证
 

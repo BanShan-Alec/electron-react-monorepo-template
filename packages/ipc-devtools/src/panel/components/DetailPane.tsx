@@ -85,7 +85,9 @@ export function DetailPane(props: DetailPaneProps): React.JSX.Element {
       return;
     }
     setExportArmed(false);
-    const blob = new Blob([JSON.stringify(record, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(record, null, 2)], {
+      type: 'application/json',
+    });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
@@ -133,6 +135,11 @@ export function DetailPane(props: DetailPaneProps): React.JSX.Element {
         <span className="detail-channel" title={record.channel}>
           {record.channel}
         </span>
+        {record.callerTraceId ? (
+          <span className="badge" title="调用方主动传入 traceId（callOptions.traceId）">
+            T
+          </span>
+        ) : null}
         <span className={`state state-${status}`}>{STATUS_LABEL[status]}</span>
         <span className="meta">
           #{record.id} · {formatDuration(record.durationMs)}
@@ -219,7 +226,10 @@ export function DetailPane(props: DetailPaneProps): React.JSX.Element {
               <dt>code</dt>
               <dd className="mono">{record.error.code ?? '—'}</dd>
               <dt>traceId</dt>
-              <dd className="mono">{record.traceId ?? '—'}</dd>
+              <dd className="mono">
+                {record.traceId ?? '—'}
+                {record.callerTraceId ? '（调用方主动传入）' : ''}
+              </dd>
             </dl>
           ) : (
             <p className="hint">
