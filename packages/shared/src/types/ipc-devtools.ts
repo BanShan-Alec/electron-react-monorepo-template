@@ -60,6 +60,8 @@ export interface IpcRecord {
   recordSuccess?: boolean;
   /** invoke 专用：通道是否参与 span 追踪（trace: false 的通道为 false） */
   traced?: boolean;
+  /** invoke 专用：调用方经 callOptions.traceId 主动预生成了本次 traceId（且该记录最终带 traceId） */
+  callerTraceId?: boolean;
   traceId?: string;
   timings?: IpcRecordTimings;
 }
@@ -73,7 +75,11 @@ export type PanelToMainMessage =
 export type MainToPanelMessage =
   | { type: 'record'; record: IpcRecord }
   | { type: 'history-begin'; webContentsId: number | null; total: number }
-  | { type: 'history-chunk'; webContentsId: number | null; records: IpcRecord[] }
+  | {
+      type: 'history-chunk';
+      webContentsId: number | null;
+      records: IpcRecord[];
+    }
   | { type: 'history-end'; webContentsId: number | null }
   | { type: 'cleared'; webContentsId: number | null };
 
