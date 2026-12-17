@@ -123,10 +123,13 @@ export function App(): React.JSX.Element {
       if (next.length === prev.length && next.every((item, index) => item === prev[index])) {
         return prev;
       }
-      saveStringList('searchHistory', next);
       return next;
     });
   }, []);
+
+  useEffect(() => {
+    saveStringList('searchHistory', searchHistory);
+  }, [searchHistory]);
   const setDetailWidth = useCallback((value: number) => {
     setDetailWidthState(value);
     saveNumber('detailWidth', value);

@@ -1,5 +1,5 @@
 import type { IpcRecord } from '@app/shared/types/ipc-devtools';
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { copyText } from '../utils/clipboard';
 import {
   formatBytes,
@@ -221,15 +221,15 @@ export function RecordTable(props: RecordTableProps): React.JSX.Element {
     };
   }, [menu]);
 
-  const openContextMenu = (
-    event: React.MouseEvent<HTMLTableRowElement>,
-    record: IpcRecord,
-  ): void => {
-    event.preventDefault();
-    const x = Math.min(event.clientX, Math.max(8, window.innerWidth - 220));
-    const y = Math.min(event.clientY, Math.max(8, window.innerHeight - 110));
-    setMenu({ x, y, record });
-  };
+  const openContextMenu = useCallback(
+    (event: React.MouseEvent<HTMLTableRowElement>, record: IpcRecord): void => {
+      event.preventDefault();
+      const x = Math.min(event.clientX, Math.max(8, window.innerWidth - 220));
+      const y = Math.min(event.clientY, Math.max(8, window.innerHeight - 110));
+      setMenu({ x, y, record });
+    },
+    [],
+  );
 
   if (props.records.length === 0) {
     return (

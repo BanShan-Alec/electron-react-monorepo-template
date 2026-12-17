@@ -1,3 +1,4 @@
+import { APP_ENV } from '@app/shared/constants/env';
 import { useEffect, useState } from 'react';
 
 /**
@@ -20,8 +21,11 @@ export function useStrictModeEnabled(): boolean {
     const read = (): void => {
       inspected.eval('window.__APP_ENV__?.mode ?? null', (result, exceptionInfo) => {
         if (cancelled) return;
-        if (exceptionInfo?.isException || exceptionInfo?.isError) return;
-        setEnabled(result === 'development');
+        if (exceptionInfo?.isException || exceptionInfo?.isError) {
+          setEnabled(false);
+          return;
+        }
+        setEnabled(result === APP_ENV.DEVELOPMENT);
       });
     };
 

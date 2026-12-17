@@ -9,15 +9,11 @@
 export const SEARCH_HISTORY_LIMIT = 20;
 
 /** 记录一条已提交的搜索词：去首尾空白、忽略空串、去重（旧位置移除）、最新在前、截断上限 */
-export function recordSearchTerm(
-  history: readonly string[],
-  term: string,
-  limit: number = SEARCH_HISTORY_LIMIT,
-): string[] {
+export function recordSearchTerm(history: readonly string[], term: string): string[] {
   const normalized = term.trim();
   if (!normalized) return history.slice();
   const next = [normalized, ...history.filter((item) => item !== normalized)];
-  return next.slice(0, limit);
+  return next.slice(0, SEARCH_HISTORY_LIMIT);
 }
 
 export interface HistoryCursor {

@@ -196,11 +196,14 @@ function StrictModeTag(): React.JSX.Element {
       <button
         type="button"
         className="strict-tag"
-        aria-describedby="strict-mode-tip"
+        aria-describedby={dismissed ? undefined : 'strict-mode-tip'}
         onMouseEnter={() => setDismissed(false)}
         onFocus={() => setDismissed(false)}
         onKeyDown={(event) => {
-          if (event.key === 'Escape') setDismissed(true);
+          if (event.key === 'Escape') {
+            event.stopPropagation();
+            setDismissed(true);
+          }
         }}
       >
         React Strict Mode
@@ -233,6 +236,7 @@ export function Toolbar(props: ToolbarProps): React.JSX.Element {
   const recording = !props.paused;
   const [historyCursor, setHistoryCursor] = useState<HistoryCursor>(IDLE_CURSOR);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const searchDirtyRef = useRef(false);
 
   const moveCursorToEnd = (): void => {
     requestAnimationFrame(() => {
@@ -244,15 +248,18 @@ export function Toolbar(props: ToolbarProps): React.JSX.Element {
   const applyHistory = (direction: 'up' | 'down'): void => {
     const step = navigateHistory(props.searchHistory, historyCursor, props.search, direction);
     setHistoryCursor(step.cursor);
+    searchDirtyRef.current = false;
     if (step.value !== props.search) {
       props.onSearchChange(step.value);
-      moveCursorToEnd();
     }
+    moveCursorToEnd();
   };
 
   const commitSearch = (): void => {
-    props.onSearchCommit(props.search);
     setHistoryCursor(IDLE_CURSOR);
+    if (!searchDirtyRef.current) return;
+    searchDirtyRef.current = false;
+    props.onSearchCommit(props.search);
   };
 
   const onSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
@@ -362,6 +369,7 @@ export function Toolbar(props: ToolbarProps): React.JSX.Element {
               placeholder="过滤通道 / traceId / 错误（- 前缀排除，↑/↓ 历史）"
               value={props.search}
               onChange={(event) => {
+                searchDirtyRef.current = true;
                 props.onSearchChange(event.target.value);
                 setHistoryCursor(IDLE_CURSOR);
               }}
@@ -374,6 +382,7 @@ export function Toolbar(props: ToolbarProps): React.JSX.Element {
                 type="button"
                 className="filter-clear"
                 onClick={() => {
+                  searchDirtyRef.current = false;
                   props.onSearchChange('');
                   setHistoryCursor(IDLE_CURSOR);
                 }}
