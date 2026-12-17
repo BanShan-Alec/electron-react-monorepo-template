@@ -68,7 +68,7 @@ flowchart LR
 
 每个横向系统模块只关注自己的就绪逻辑，接口只有单一方法：
 
-→ 源码：[packages/main/src/AppModule.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/AppModule.ts)
+→ 源码：[packages/main/src/runtime/app-module.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/runtime/app-module.ts)
 
 ```ts
 export interface AppModule {
@@ -80,7 +80,7 @@ export interface AppModule {
 
 `ModuleRunner` 维护一条顺序 Promise 执行链：`init()` 立即调用 `enable()`，返回 Promise 时把它接到链尾；对外只导出 `createModuleRunner()` 工厂，不直接暴露类定义。等待链落定一律显式调用 `whenReady()`（返回整条链的 `Promise<void>`），**不得**给类挂 `then` 成员——隐式 thenable 会让 `await moduleRunner` 静默成立，可读性差且容易误用：
 
-→ 源码：[packages/main/src/ModuleRunner.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/ModuleRunner.ts)
+→ 源码：[packages/main/src/runtime/module-runner.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/runtime/module-runner.ts)
 
 ```ts
 // 节选：ModuleRunner 类（省略 import 与私有 createModuleContext）

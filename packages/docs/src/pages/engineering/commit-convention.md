@@ -21,7 +21,7 @@ description: Commitlint 强制 Conventional Commits 与中文 subject 约束，�
 
 ### Commitlint 规则与中文自定义插件
 
-→ 源码：[.config/commitlint.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.config/commitlint.config.ts)
+→ 源码：[commitlint.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/commitlint.config.ts)
 
 ```ts
 // 节选：commitlint 中文插件与规则配置（type-enum 允许 11 种标准前缀，含 revert）
@@ -56,14 +56,14 @@ const Configuration: UserConfig = {
 → 源码：[.husky/commit-msg](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.husky/commit-msg)
 
 ```sh
-pnpm exec commitlint --config .config/commitlint.config.ts --edit "$1"
+pnpm exec commitlint --edit "$1"
 ```
 
 ### Changelogen 类型映射与 SemVer 规则
 
-`.config/changelog.config.ts` 显式为 `feat`、`fix`、`perf`、`refactor`、`docs`、`build`、`chore`、`test`、`style`、`ci` 全部 10 种类型分别建立带 Emoji 的 `CHANGELOG.md` 小节（**不会自动折叠** `chore` / `style` 等变更），并定义各类型对应的 SemVer 升降级策略（仅 `feat` 为 `minor`，其余为 `patch`；`revert` 仅用于提交拦截，未列入小节映射）：
+`changelog.config.ts` 显式为 `feat`、`fix`、`perf`、`refactor`、`docs`、`build`、`chore`、`test`、`style`、`ci` 全部 10 种类型分别建立带 Emoji 的 `CHANGELOG.md` 小节（**不会自动折叠** `chore` / `style` 等变更），并定义各类型对应的 SemVer 升降级策略（仅 `feat` 为 `minor`，其余为 `patch`；`revert` 仅用于提交拦截，未列入小节映射）：
 
-→ 源码：[.config/changelog.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.config/changelog.config.ts)
+→ 源码：[changelog.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/changelog.config.ts)
 
 ```ts
 export default {
@@ -84,12 +84,12 @@ export default {
 
 ## 3. 校验判据与避坑清单
 
-- **本地手动验证命令**：提交前可通过管道快速验证消息合规性：`echo "feat(tray): 增加系统托盘快捷退出逻辑" | pnpm exec commitlint --config .config/commitlint.config.ts`，退出码为 `0` 即放行。
+- **本地手动验证命令**：提交前可通过管道快速验证消息合规性：`echo "feat(tray): 增加系统托盘快捷退出逻辑" | pnpm exec commitlint`，退出码为 `0` 即放行。
 - **正反例速查**：
   - 合规：`feat(tray): 增加系统托盘快捷退出逻辑`、`fix(csp): 收紧生产环境脚本白名单`
   - 拦截：`feat: add system tray`（缺中文，触发 `subject-chinese`）、`修复闪退问题`（缺标准前缀，触发 `type-empty`）
 - **保持提交说明面向上下游可读**：由于 `docs`、`chore`、`refactor`、`ci` 等提交都会直接进入对应发版小节并写入 `CHANGELOG.md`，撰写 `subject` 时应避免无意义的 `update` 或调试碎词。
-- **发版脚本消费同一真源**：`pnpm changelog` 与 `pnpm release:*` 会直接读取 `.config/changelog.config.ts` 的 `semver` 映射决定版本号步进；`type-enum` 中仅 `revert` 未在 `changelog.config.ts` 配置独立小节。
+- **发版脚本消费同一真源**：`pnpm changelog` 与 `pnpm release:*` 会直接读取 `changelog.config.ts` 的 `semver` 映射决定版本号步进；`type-enum` 中仅 `revert` 未在 `changelog.config.ts` 配置独立小节。
 
 ## 延伸阅读
 

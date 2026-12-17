@@ -98,7 +98,7 @@ description: "@app/tsconfig 提供 base/node/react 三档模板，根 tsconfig �
 - **可执行校验判据**：新增或修改任意 `tsconfig.json` 后，在根目录执行 `pnpm typecheck`（即 `tsc -b --noEmit`），命令退出码为 `0` 且无类型错误；新增独立子包或顶层 TS 目录时，必须在根 `tsconfig.json` 的 `references` 登记，否则会被全局门禁漏检。
 - **单包增量字段边界**：`packages/renderer` 与 `packages/docs` 在继承 `react.json` 基础上额外启用了 `verbatimModuleSyntax`、`erasableSyntaxOnly` 与 `noUncheckedSideEffectImports`，确保类型导入必须使用 `import type` 且避免依赖运行时枚举发射。
 - **子包与脚本类型隔离**：`packages/pr-review` 继承 `node.json` 并开启 `composite: true`（`ES2022`），而 `scripts/`、`build/`、`e2e/` 直接继承 `base.json` 并按需补充 `node` / `DOM` 类型，避免把 Vite 客户端全局类型带入非 Vite 脚本。
-- **别名直指源码且 Vite 原生同源**：`paths` 统一映射至 `../<pkg>/src/*` 而非 `dist/`，修改 `@app/shared` 后类型变更实时跨包生效；[packages/renderer/vite.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/vite.config.ts) 与 [.config/vitest.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.config/vitest.config.ts) 已通过原生 `resolve: { tsconfigPaths: true }` 直接读取根 `tsconfig.json`，切勿再手工维护第二份 Vite `resolve.alias`。
+- **别名直指源码且 Vite 原生同源**：`paths` 统一映射至 `../<pkg>/src/*` 而非 `dist/`，修改 `@app/shared` 后类型变更实时跨包生效；[packages/renderer/vite.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/vite.config.ts) 与 [vitest.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/vitest.config.ts) 已通过原生 `resolve: { tsconfigPaths: true }` 直接读取根 `tsconfig.json`，切勿再手工维护第二份 Vite `resolve.alias`。
 - **渲染层 Node 类型传递边界**：`packages/renderer/tsconfig.json` 虽以 `types: ["vite/client"]` 限制全局类型，但 `vite.config.ts` 与 `src` 同属一个 TS program，Node 类型仍可能经 `vite` 传递进来；渲染层源码严禁 `import 'node:fs'` 或访问 `process`、`__dirname`。
 
 ## 延伸阅读

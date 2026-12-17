@@ -6,7 +6,7 @@ description: 本地 changelogen 按约定式提交推导版本并推送 v* tag�
 
 # 发版流水线（Changelogen）
 
-> **TL;DR**：版本号决策权严格留在本地。开发者执行 `pnpm release`（由 `changelogen` 依据 `.config/changelog.config.ts` 推导 semver、更新 `package.json` 与 `CHANGELOG.md` 并推送 `v*` tag），随后 GitHub Actions 三平台并行执行 `-p never` 纯构建，最终由单一 `publish` Job 汇总全部产物创建 GitHub Release。
+> **TL;DR**：版本号决策权严格留在本地。开发者执行 `pnpm release`（由 `changelogen` 依据 `changelog.config.ts` 推导 semver、更新 `package.json` 与 `CHANGELOG.md` 并推送 `v*` tag），随后 GitHub Actions 三平台并行执行 `-p never` 纯构建，最终由单一 `publish` Job 汇总全部产物创建 GitHub Release。
 
 ## 1. 为什么要自动化发版流水线
 
@@ -16,7 +16,7 @@ description: 本地 changelogen 按约定式提交推导版本并推送 v* tag�
 
 - **单版本事实源避免 CI 回写冲突**：版本提升与 CHANGELOG 生成只在本地经 `changelogen` 完成，CI 保持无状态纯执行。
 - **矩阵构建与发布解耦（`-p never` → 单一 `publish`）**：各平台构建先传 `-p never` 暂存 Artifact，等三平台全部成功后再由单一 `publish` Job 统一创建 Release。
-- **可控的 semver 映射规则**：通过 `.config/changelog.config.ts` 显式收敛各提交类型对应的版本号增量与变更日志小节。
+- **可控的 semver 映射规则**：通过 `changelog.config.ts` 显式收敛各提交类型对应的版本号增量与变更日志小节。
 
 ## 2. 核心机制
 
@@ -43,9 +43,9 @@ flowchart LR
 "release:major": "changelogen --release --major"
 ```
 
-提交类型到 semver 的真实映射定义在 `.config/changelog.config.ts`：`feat` 映射为 `minor`，其余 `fix`、`perf`、`refactor`、`docs`、`build`、`chore`、`test`、`style`、`ci` 均映射为 `patch`（**没有任何 commit type 自动映射为 `major`**，且全部 10 类变更均在 `CHANGELOG.md` 生成对应小节而非折叠）：
+提交类型到 semver 的真实映射定义在 `changelog.config.ts`：`feat` 映射为 `minor`，其余 `fix`、`perf`、`refactor`、`docs`、`build`、`chore`、`test`、`style`、`ci` 均映射为 `patch`（**没有任何 commit type 自动映射为 `major`**，且全部 10 类变更均在 `CHANGELOG.md` 生成对应小节而非折叠）：
 
-→ 源码：[.config/changelog.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.config/changelog.config.ts)
+→ 源码：[changelog.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/changelog.config.ts)
 
 ```ts
 export default {

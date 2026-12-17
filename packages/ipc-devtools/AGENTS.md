@@ -2,7 +2,7 @@
 
 > 全局红线与全仓任务路由见 [根 AGENTS.md](../../AGENTS.md)。本文件为该包规则唯一真源。
 > 本包**默认启用**：dev 与打包态（`app.isPackaged === true`）都会由 `packages/main` 加载扩展并装配记录器；
-> 打包产物经 `extraResources` 把 `dist/` 拷到 `resources/ipc-devtools`（**不进 asar**，SW preload 需要真实路径）。
+> 打包产物经 `extraResources` 把 `dist/` 拷到 `resources/ipc-devtools`（**不进 asar**，扩展桥 `extension-bridge.cjs` 需要真实路径）。
 > 只有 `IPC_DEVTOOLS=0` 关闭；自动化测试环境（E2E / Vitest）默认关闭，见 §4.2。
 
 ## 1. 它是什么
@@ -17,22 +17,22 @@
 | :---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `public/manifest.json`              | MV3 清单：`devtools_page` + `background.service_worker`（`type: module`）                                         |
 | `devtools.html` / `src/devtools.ts` | DevTools 入口，创建 `IPC` 面板并把 `inspectedWindow` 的 `tabId` 交给 background                                   |
-| `src/background.ts`                 | service worker：与主进程 SW preload 收发消息，向 panel 转发记录与历史回放                                         |
-| `src/sw-preload.ts`                 | 注册到扩展 service worker 的 preload（`registerPreloadScript`），是主进程 ↔ 扩展的唯一桥                          |
+| `src/background.ts`                 | service worker：与主进程扩展桥收发消息，向 panel 转发记录与历史回放                                               |
+| `src/extension-bridge.ts`           | 扩展桥：注册到扩展 service worker 的 Electron preload（`registerPreloadScript`），是主进程 ↔ 扩展的唯一桥         |
 | `src/panel/`                        | React 面板：`App.tsx`（过滤/选中/键盘/布局）+ `Toolbar` / `RecordTable` / `DetailPane` / `JsonBlock`              |
 | `src/panel/utils/`                  | 纯函数层：`format` / `json-highlight` / `search`（含反向筛选）/ `sort`（时间与耗时排序）/ `persist` / `clipboard` |
 | `src/panel/hooks/`                  | `useIpcRecords`（数据源与暂停回放）+ `useDevtoolsTheme`（跟随 DevTools 亮/暗主题）                                |
 | `src/chrome.d.ts`                   | 扩展 API 的最小本地类型声明（不引入 `@types/chrome`）                                                             |
 | `tests/unit/`                       | 纯函数单测（`json-highlight` / `search` / `sort`）；根 `pnpm test` 直接收编                                       |
 | `vite.config.ts`                    | 页面产物构建（devtools / background / panel），`base: './'`，输出 `dist/`                                         |
-| `vite.preload.config.ts`            | `sw-preload.cjs` 构建（`emptyOutDir: false`，必须**在页面构建之后**执行）                                         |
+| `vite.extension-bridge.config.ts`   | `extension-bridge.cjs` 构建（`emptyOutDir: false`，必须**在页面构建之后**执行）                                   |
 
 ## 3. 数据链路（唯一支持路径）
 
 ```
 handleTraced / emit / send ──► IpcRecorder（主进程内存环形缓冲）
         │                              │  subscribe（live）
-        └─► IpcDevtoolsBridge ─────────┴─► session.registerPreloadScript(sw-preload.cjs)
+        └─► IpcDevtoolsBridge ─────────┴─► session.registerPreloadScript(extension-bridge.cjs)
                                              └─► ServiceWorkerMain.send → 扩展 SW
                                                      └─► chrome.runtime port ──► panel（React）
 ```
@@ -47,7 +47,7 @@ handleTraced / emit / send ──► IpcRecorder（主进程内存环形缓冲�
 2. **面板默认隐藏 `DIAGNOSTICS_LOG` 记录**（工具栏开关），避免日志管道自噪。
 3. **隐藏载荷开关**默认关闭；开启后隐藏列表中的「载荷」列，详情需逐条「临时显示」。
 4. **无 Node 依赖**：扩展运行在 Chromium 页面/Worker 上下文，禁止 `node:*`、`__dirname`、`process`。
-5. **产物顺序**：修改 `sw-preload.ts` 后必须重跑完整 `pnpm --filter @app/ipc-devtools run build`（页面构建会清空 `dist/`）。
+5. **产物顺序**：修改 `extension-bridge.ts` 后必须重跑完整 `pnpm --filter @app/ipc-devtools run build`（页面构建会清空 `dist/`）。
 6. **不新增运行时依赖**：React / Vite / TypeScript 均走 catalog；不得引入 `@types/chrome`、JSON 高亮库或打包器插件——着色用 `utils/json-highlight.ts` 自带的 ~90 行 tokenizer。
 7. **空载荷显示占位而不是 `undefined`**：`serializePayload` 对 `undefined` 返回 `text: null`，面板据此渲染「无入参 / 无出参」；不得把 `null` 或字面量 `undefined` 当成真实数据展示。
 8. **偏好只存开关与几何**：`localStorage`（`ipc-devtools:` 前缀）只允许布尔 / 数字 / 短字符串（排除通道、隐藏载荷、详情宽度等）；**任何载荷内容都不得写入**。

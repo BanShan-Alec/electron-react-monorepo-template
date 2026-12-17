@@ -6,7 +6,7 @@ description: 分层锚定构建期仓库根、运行期包入口与打包态原�
 
 # 路径稳健性（Relative-path）
 
-> **TL;DR**：构建期通过 `findRepoRoot` 从脚本物理位置向上锚定仓库根；运行期 JS/HTML 入口沿 `require.resolve` 包图解析；托盘等原生资源优先读取 `process.resourcesPath/buildResources`，三层均不依赖 `process.cwd()`。
+> **TL;DR**：构建期通过 `REPO_ROOT` 常量（`build/lib/repo-paths.ts` 按文件物理位置锚定）锁定仓库根；运行期 JS/HTML 入口沿 `require.resolve` 包图解析；托盘等原生资源优先读取 `process.resourcesPath/buildResources`，三层均不依赖 `process.cwd()`。
 
 ## 1. 为什么打包后路径总找不到
 
@@ -22,34 +22,28 @@ description: 分层锚定构建期仓库根、运行期包入口与打包态原�
 
 ```mermaid
 flowchart LR
-  Build["1. 构建期脚本/Vite 配置<br/>build/lib/repo-paths.ts"] -->|"findRepoRoot(fromDir)"| Root["锁定 &lt;root&gt; 与 &lt;root&gt;/dist"]
+  Build["1. 构建期脚本/Vite 配置<br/>build/lib/repo-paths.ts"] -->|"REPO_ROOT 常量（物理位置锚定）"| Root["锁定 &lt;root&gt; 与 &lt;root&gt;/dist"]
   Entry["2. 运行期 JS / HTML 入口<br/>packages/main/src/index.ts"] -->|"require.resolve('@app/*')"| Asar["ASAR 内包产物入口"]
   Asset["3. 运行期原生静态资产<br/>packages/main/src/modules/tray.module.ts"] -->|"process.resourcesPath / app.getAppPath()"| Icon["ASAR 外 extraResources 图标"]
 ```
 
-### 第一层：构建期向上探测仓库根（`findRepoRoot`）
+### 第一层：构建期物理位置常量锚定（`REPO_ROOT`）
 
-全仓脚本与 Vite 配置统一传入 `import.meta.dirname`（ESM）或 `__dirname` 调用 `findRepoRoot`，向上查找同时包含 `package.json` 与 `pnpm-workspace.yaml` 的目录，与调用方所在子目录深度无关：
+全仓脚本与 Vite 配置统一 `import { REPO_ROOT } from 'build/lib/repo-paths'`。常量由该文件自身位置（`build/lib/` 上溯两级）推导，调用方无需传自己的目录，也不受子目录深度影响；模块加载期即校验锚点目录同时包含 `package.json` 与 `pnpm-workspace.yaml`，文件被挪到别的层级会立刻失败：
 
 → 源码：[build/lib/repo-paths.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/build/lib/repo-paths.ts)
 
 ```ts
-// 节选：findRepoRoot 从物理目录向上递归定位 Monorepo 根目录
-export function findRepoRoot(fromDir: string): string {
-  let current = path.resolve(fromDir);
-  while (true) {
-    if (
-      fs.existsSync(path.join(current, 'package.json')) &&
-      fs.existsSync(path.join(current, 'pnpm-workspace.yaml'))
-    ) {
-      return current;
-    }
-    const parent = path.dirname(current);
-    if (parent === current) {
-      throw new Error(`[repo-paths] 无法从 ${fromDir} 向上定位仓库根目录`);
-    }
-    current = parent;
-  }
+// 节选：REPO_ROOT 由文件物理位置锚定，加载期校验锚点
+export const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
+
+if (
+  !fs.existsSync(path.join(REPO_ROOT, 'package.json')) ||
+  !fs.existsSync(path.join(REPO_ROOT, 'pnpm-workspace.yaml'))
+) {
+  throw new Error(
+    `[repo-paths] ${REPO_ROOT} 不是仓库根（缺少 package.json 或 pnpm-workspace.yaml）`,
+  );
 }
 ```
 

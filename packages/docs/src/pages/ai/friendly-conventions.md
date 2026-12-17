@@ -48,7 +48,7 @@ export type CloseBehaviorChoice = z.infer<typeof closeBehaviorChoiceSchema>;
 - **React Compiler 与 Ant Design 优先**：禁止 AI 机械套用样板式 `useMemo` / `useCallback`，严禁在 render 期读写 `ref.current`；优先复用 Ant Design 与仓库封装组件（状态点用 `<Badge>`、标签用 `<StatusTag>`、按钮加载用 `<Button loading>`），无边框拖拽区上方浮层根节点须挂 `.no-drag`。
 - **提交信息含简体中文**：Commit subject 必须含简体中文且匹配 Conventional Commits 类型枚举（见 [提交信息规范](/engineering/commit-convention)）。
 
-→ 源码：[.config/commitlint.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.config/commitlint.config.ts)（节选）
+→ 源码：[commitlint.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/commitlint.config.ts)（节选）
 ```ts
 const Configuration: UserConfig = {
   extends: ['@commitlint/config-conventional'],
@@ -78,8 +78,8 @@ const Configuration: UserConfig = {
 
 ## 4. 工程红线与文档同步核查
 
-- **根目录依赖与配置归属**：根 `package.json` 的 `dependencies` 仅允许 `@app/main`；跨包工具配置必须落在 `.config/` 与根 `devDependencies`，包专属配置进对应包目录，禁止把 `*.config.*` 散放在根目录。
-- **Node 隔离与路径推导**：渲染层源码禁止引入 `node:fs`、`__dirname` 或 `process`（`tsconfig` 仅凭约定隔离）；Node 脚本与构建配置须通过 `findRepoRoot()` 或 `import.meta.dirname` 推导路径，不依赖 `process.cwd()`。
+- **根目录依赖与配置归属**：根 `package.json` 的 `dependencies` 仅允许 `@app/main`；跨包工具的依赖进根 `devDependencies`，配置放仓库根（`biome.json` / `vitest.config.ts` / `commitlint.config.ts` / `changelog.config.ts`），包专属配置进对应包目录。
+- **Node 隔离与路径推导**：渲染层源码禁止引入 `node:fs`、`__dirname` 或 `process`（`tsconfig` 仅凭约定隔离）；Node 脚本与构建配置须通过 `REPO_ROOT` 常量或 `import.meta.dirname` 推导路径，不依赖 `process.cwd()`。
 - **文档与代码同 PR 同步**：凡新增或删除目录、模块、导出、脚本或依赖，必须在同一 PR 内更新对应包的 `AGENTS.md`（若触及文档站页面或路径，则同步更新 `packages/docs/src/navigation.ts`）。
 
 ## 延伸阅读

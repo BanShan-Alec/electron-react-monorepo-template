@@ -26,7 +26,7 @@ description: 对齐 Node 24 与 pnpm 12 环境基线，通过三步命令启动�
 pnpm install
 ```
 
-- **内部行为**：根 `.npmrc` 预设淘宝镜像源，`postinstall` 脚本通过 `ELECTRON_MIRROR` 下载匹配当前平台的 Electron 预编译二进制。
+- **内部行为**：根 `.npmrc` 预设淘宝镜像源（区域偏好，非中国大陆环境可删除或换成官方源），`postinstall` 脚本通过 `ELECTRON_MIRROR` 下载匹配当前平台的 Electron 预编译二进制。
 - **成功判据**：命令退出码为 `0`，且 `node_modules` 下已就位 Electron 二进制（未报错跳过下载）。
 - **常见失败**：网络代理拦截二进制下载或 `pnpm` 版本低于 12；可核对 `pnpm -v` 与网络连通性后重试，或手动执行 `pnpm exec install-electron`。
 

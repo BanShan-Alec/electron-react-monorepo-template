@@ -71,7 +71,6 @@ electron-react-monorepo-template/
 │   ├── pr-review/     # PR 生命周期与 AI 审查看板 CLI
 │   ├── docs/          # 解法文档站（Vocs，GitHub Pages 部署）
 │   └── tsconfig/      # base / node / react 编译配置继承包
-├── .config/           # Biome / commitlint / changelogen / Playwright / Vitest
 ├── .github/           # CI / CodeQL / OpenCodeReview / Docs / Release
 ├── build/             # electron-builder 动态打包 + Sentry 构建配置
 ├── scripts/           # dev / build / port-guard / verify-prebuild / verify-postbuild

@@ -13,7 +13,7 @@ description: 说明 React Compiler 下的组件目录、七段式分区、manual
 桌面客户端常驻运行且跨进程事件密集，手动在每个计算与回调上包裹 `useMemo` / `useCallback` 既增加样板代码，也容易因漏写依赖引发闭包陈旧；同时若允许组件或 Hook 自动轮询，后台常驻时会导致 IPC 频发。
 
 工程采用三项互锁约束以换取可预测的运行行为与低审查成本：
-1. **编译期自动记忆化**：在 [Vite 配置](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/vite.config.ts) 中通过 `@vitejs/plugin-react` 开启 `react({ compiler: true })`（底层走基于 Rust 的 `oxc-transform-react`，不引入 Babel）；在 [Biome 配置](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.config/biome.json) 中启用 `nursery.useReactCompiler: "error"`，在 lint 阶段拦截违反 React 纯度规则的写法（如 render 期间读写 `ref.current`）。
+1. **编译期自动记忆化**：在 [Vite 配置](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/vite.config.ts) 中通过 `@vitejs/plugin-react` 开启 `react({ compiler: true })`（底层走基于 Rust 的 `oxc-transform-react`，不引入 Babel）；在 [Biome 配置](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/biome.json) 中启用 `nursery.useReactCompiler: "error"`，在 lint 阶段拦截违反 React 纯度规则的写法（如 render 期间读写 `ref.current`）。
 2. **一组件一文件夹与七段式骨架**：目录即组件实体，组件内部职责自上而下单向排列，降低人机阅读与审查成本。
 3. **显式触发异步请求**：禁用隐式轮询与自动重取，所有 IPC 均需用户操作或挂载 `useEffect` 显式触发。
 
@@ -78,7 +78,7 @@ export const CounterCard = memo(_CounterCard);
 
 ### manual-only 请求与订阅清理闭环
 
-- **请求收口**：[Biome 配置](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.config/biome.json) 通过 `style.noRestrictedImports` 禁止业务直接导入 `ahooks` 的 `useRequest`（仅豁免底层封装本身）。单通道调用一律使用 [useIpc](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/hooks/useIpc.ts)，多通道编排使用 [useManualRequest](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/hooks/useManualRequest.ts)（内部写死 `manual: true` 与 `150ms` `loadingDelay`）。
+- **请求收口**：[Biome 配置](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/biome.json) 通过 `style.noRestrictedImports` 禁止业务直接导入 `ahooks` 的 `useRequest`（仅豁免底层封装本身）。单通道调用一律使用 [useIpc](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/hooks/useIpc.ts)，多通道编排使用 [useManualRequest](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/hooks/useManualRequest.ts)（内部写死 `manual: true` 与 `150ms` `loadingDelay`）。
 - **订阅清理**：Preload 暴露的粘性/事件推送通道统一经 `subscribeIpc` 订阅并返回取消函数，Hook 必须在 `useEffect` 的清理函数中成对注销，防止窗口常驻期间重复累加监听器：
 
 → 源码：[packages/renderer/src/features/updater/hooks/useUpdater.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/features/updater/hooks/useUpdater.ts)

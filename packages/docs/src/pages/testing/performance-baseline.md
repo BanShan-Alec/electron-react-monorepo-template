@@ -68,14 +68,14 @@ describe('Performance Benchmark (Spec §6)', () => {
 
 ### 独立执行与日常门禁隔离
 
-`.config/vitest.config.ts` 通过 `process.env.BENCHMARK === 'true'` 切换测试匹配范围：日常 `pnpm test` 显式排除 `packages/main/tests/benchmark/**`，仅在执行以下命令时独立跑通性能基线（Vitest 通用配置结构见 [单元测试（Vitest）](/testing/unit-tests)）。
+`vitest.config.ts` 通过 `process.env.BENCHMARK === 'true'` 切换测试匹配范围：日常 `pnpm test` 显式排除 `packages/main/tests/benchmark/**`，仅在执行以下命令时独立跑通性能基线（Vitest 通用配置结构见 [单元测试（Vitest）](/testing/unit-tests)）。
 
 推荐在本地空闲 CPU 环境下执行以下命令以获取稳定基准数据：
 
 → 源码：[package.json](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/package.json)
 
 ```bash
-pnpm test:bench   # 等价于 cross-env BENCHMARK=true vitest run -c .config/vitest.config.ts
+pnpm test:bench   # 等价于 cross-env BENCHMARK=true vitest run
 ```
 
 控制台会打印每轮统计摘要，确认 `overheadMedianMs` 远低于 `1ms` 即通过回归门禁。若连续多轮中位数逼近或突破 1ms 阈值，应重点排查是否误将同步文件 I/O 或大对象深拷贝带入了 Span 创建热路径。
@@ -86,12 +86,12 @@ pnpm test:bench   # 等价于 cross-env BENCHMARK=true vitest run -c .config/vit
 
 ## 3. 桌面端避坑注意事项
 
-| 避坑要点                 | 事故表现与原因                                                                                 | 本仓库对齐方案                                                                              |
-| :----------------------- | :--------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
-| **无预热单轮采样翻红**   | 直接循环测一次 `performance.now()`，首轮 JIT 解释执行与偶发 GC 导致耗时成倍放大。              | 固定前置 `WARMUP_ITERATIONS`（500 次）预热，并取 5 轮中位数 `median()` 过滤极端毛刺。       |
-| **绝对微秒阈值误报**     | 将断言卡死在 `< 0.1ms`，在笔记本节能模式或后台负载较高时频繁误触失败。                         | 在 0.1ms 目标上保留 10x 宽松护栏（`< 1ms`），聚焦拦截数量级退化而非单机绝对波动。           |
-| **基准测试污染日常 CI**  | 若把 `benchmark` 混进 `pnpm test`，共享 CPU 虚拟化抖动会导致 PR 门禁随机翻红。                 | 由 `.config/vitest.config.ts` 的 `BENCHMARK=true` 开关物理隔离，日常 `pnpm test` 自动排除。 |
-| **对照组与实验组不同构** | 对照组用同步函数而实验组套了一层 async 闭包，测出的是 Promise 调度差异而非 `tracer` 真实开销。 | `work` 与 `startActiveSpan` 回调保持同构 `async` 签名，仅对比有无 Span 包裹的增量差值。     |
+| 避坑要点                 | 事故表现与原因                                                                                 | 本仓库对齐方案                                                                          |
+| :----------------------- | :--------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------- |
+| **无预热单轮采样翻红**   | 直接循环测一次 `performance.now()`，首轮 JIT 解释执行与偶发 GC 导致耗时成倍放大。              | 固定前置 `WARMUP_ITERATIONS`（500 次）预热，并取 5 轮中位数 `median()` 过滤极端毛刺。   |
+| **绝对微秒阈值误报**     | 将断言卡死在 `< 0.1ms`，在笔记本节能模式或后台负载较高时频繁误触失败。                         | 在 0.1ms 目标上保留 10x 宽松护栏（`< 1ms`），聚焦拦截数量级退化而非单机绝对波动。       |
+| **基准测试污染日常 CI**  | 若把 `benchmark` 混进 `pnpm test`，共享 CPU 虚拟化抖动会导致 PR 门禁随机翻红。                 | 由 `vitest.config.ts` 的 `BENCHMARK=true` 开关物理隔离，日常 `pnpm test` 自动排除。     |
+| **对照组与实验组不同构** | 对照组用同步函数而实验组套了一层 async 闭包，测出的是 Promise 调度差异而非 `tracer` 真实开销。 | `work` 与 `startActiveSpan` 回调保持同构 `async` 签名，仅对比有无 Span 包裹的增量差值。 |
 
 ## 延伸阅读
 
