@@ -119,7 +119,6 @@ export interface ElectronApi {
     ) => Promise<Result<{ success: boolean }>>;
   };
   updater: {
-    getState: (_payload?: void, options?: IpcCallOptions) => Promise<Result<UpdaterSnapshot>>;
     check: (input: UpdaterCheckInput, options?: IpcCallOptions) => Promise<Result<UpdaterSnapshot>>;
     download: (_payload?: void, options?: IpcCallOptions) => Promise<Result<UpdaterSnapshot>>;
     cancel: (_payload?: void, options?: IpcCallOptions) => Promise<Result<UpdaterSnapshot>>;

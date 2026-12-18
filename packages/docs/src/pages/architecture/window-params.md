@@ -36,7 +36,10 @@ flowchart TD
 
 ### 范式一：URL 查询参数（URL Search Params）
 
-主进程在调用 `loadURL` 或 `loadFile` 时将首帧主题（`STARTUP_THEME_QUERY_KEY`）写入 URL query；HTML `<head>` 在解析样式前同步读取并写入 `dataset.theme`，消除首屏白闪：
+主进程在调用 `loadURL` 或 `loadFile` 时将首帧主题（`STARTUP_THEME_QUERY_KEY`）与首帧语言偏好（`STARTUP_LANGUAGE_QUERY_KEY`）写入 URL query：
+
+- 主题：HTML `<head>` 在解析样式前同步读取并写入 `dataset.theme`，消除首屏白闪；
+- 语言：渲染入口在挂载 React 前完成激活（读 query 写 store）：home 入口 `await activateStartupLocale()` 等动态语言包 Chunk（启动壳遮挡）；updater 入口静态内联语言包后 `activateStartupLocaleSync()` 同步激活，首帧即带目标语言文案。消除英文模式下首帧回落 Source-as-Key 中文的闪烁与空白帧。
 
 → 源码：[packages/main/src/modules/window/home-window.module.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/modules/window/home-window.module.ts) 与 [packages/renderer/src/entries/home/index.html](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/entries/home/index.html)
 

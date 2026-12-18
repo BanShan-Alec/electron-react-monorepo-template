@@ -28,7 +28,6 @@ export const IPC_CHANNELS = {
   SHELL_OPEN_EXTERNAL: 'shell:open-external',
 
   // 自动更新通道 (Updater IPC Channels)
-  UPDATER_GET_STATE: 'updater:get-state',
   UPDATER_CHECK: 'updater:check',
   UPDATER_DOWNLOAD: 'updater:download',
   UPDATER_CANCEL: 'updater:cancel',

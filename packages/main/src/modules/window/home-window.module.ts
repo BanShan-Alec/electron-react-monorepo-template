@@ -1,5 +1,9 @@
 import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
-import { STARTUP_THEME_QUERY_KEY, WINDOW_IDS } from '@app/shared/constants/windows';
+import {
+  STARTUP_LANGUAGE_QUERY_KEY,
+  STARTUP_THEME_QUERY_KEY,
+  WINDOW_IDS,
+} from '@app/shared/constants/windows';
 import type { CloseBehaviorChoice } from '@app/shared/schemas/close-behavior';
 import { app, BrowserWindow, screen } from 'electron';
 import type { AppInitConfig } from '../../env/app-init-config';
@@ -101,6 +105,8 @@ export class HomeWindowModule implements AppModule {
     // 显式主题链：读持久偏好 → 幂等同步 themeSource → 解析具体明暗。
     // backgroundColor / WCO overlay / renderer 首帧 query 均以本次解析结果为准，不依赖模块装配顺序。
     const resolvedTheme = resolveNativeTheme(getAppConfigStore().get('theme'));
+    // 首帧语言链：渲染入口挂载前据此加载语言包，避免首帧回退 Source-as-Key 中文
+    const startupLanguage = getAppConfigStore().get('language');
 
     const browserWindow = new BrowserWindow({
       title: app.getName(),
@@ -220,10 +226,14 @@ export class HomeWindowModule implements AppModule {
     if (this.renderer instanceof URL) {
       const url = new URL(this.renderer.href);
       url.searchParams.set(STARTUP_THEME_QUERY_KEY, resolvedTheme);
+      url.searchParams.set(STARTUP_LANGUAGE_QUERY_KEY, startupLanguage);
       await browserWindow.loadURL(url.href);
     } else {
       await browserWindow.loadFile(this.renderer.path, {
-        query: { [STARTUP_THEME_QUERY_KEY]: resolvedTheme },
+        query: {
+          [STARTUP_THEME_QUERY_KEY]: resolvedTheme,
+          [STARTUP_LANGUAGE_QUERY_KEY]: startupLanguage,
+        },
       });
     }
 
