@@ -63,14 +63,14 @@ zustand 只持有运行态并拆成两层：`themeMode` 是用户偏好三态（
 ```tsx
 // 节选：初始拉取与跨窗口同步（JSX 装配省略）
 useEffect(() => {
-  callIpc('config.get')
+  callIpc(IPC_CHANNELS.CONFIG_GET)
     .then((data) => {
       if (data.theme) setThemeMode(data.theme);
       if (data.language) setLanguage(data.language);
     })
     .catch(() => {});
 
-  const unsubscribe = subscribeIpc('config.onChanged', (config) => {
+  const unsubscribe = subscribeIpc(IPC_CHANNELS.CONFIG_EVENT_CHANGED, (config) => {
     if (config.theme) setThemeMode(config.theme);
     if (config.language) setLanguage(config.language);
   });

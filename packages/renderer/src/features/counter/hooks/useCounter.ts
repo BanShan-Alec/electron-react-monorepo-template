@@ -1,3 +1,4 @@
+import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import { t } from '@lingui/core/macro';
 import type { CounterResult } from '@shared/types/counter';
 import { App } from 'antd';
@@ -12,12 +13,12 @@ type CounterAction = 'increment' | 'decrement' | 'reset';
 async function runCounterAction(action: CounterAction, step: number): Promise<CounterResult> {
   // 多 channel 编排：service 内部逐个 callIpc，保留统一解构与日志
   if (action === 'increment') {
-    return callIpc('counter.increment', { step });
+    return callIpc(IPC_CHANNELS.COUNTER_INCREMENT, { step });
   }
   if (action === 'decrement') {
-    return callIpc('counter.decrement', { step });
+    return callIpc(IPC_CHANNELS.COUNTER_DECREMENT, { step });
   }
-  return callIpc('counter.reset');
+  return callIpc(IPC_CHANNELS.COUNTER_RESET);
 }
 
 export function useCounter() {
@@ -38,7 +39,7 @@ export function useCounter() {
       if (action) {
         return runCounterAction(action, step);
       }
-      return callIpc('counter.get');
+      return callIpc(IPC_CHANNELS.COUNTER_GET);
     },
     {
       onError: (err, [action]) => {

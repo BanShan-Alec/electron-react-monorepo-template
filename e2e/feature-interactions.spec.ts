@@ -78,17 +78,15 @@ test.describe('Feature interactions', () => {
       const api = (
         window as unknown as {
           api: {
-            calculator: {
-              calculate: (input: {
-                a: number;
-                b: number;
-                op: string;
-              }) => Promise<{ success: boolean }>;
-            };
+            'calculator:calculate': (input: {
+              a: number;
+              b: number;
+              op: string;
+            }) => Promise<{ success: boolean }>;
           };
         }
       ).api;
-      return api.calculator.calculate({ a: 1, b: 2, op: 'add' });
+      return api['calculator:calculate']({ a: 1, b: 2, op: 'add' });
     });
     expect(probe.success).toBe(true);
     await expect

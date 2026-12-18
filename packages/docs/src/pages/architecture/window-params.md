@@ -31,7 +31,7 @@ flowchart TD
     Q1 -- "首帧绘制前，防止视觉闪白" --> A["【范式一】URL 查询参数<br/>(URL Search Params)<br/>例如：?theme=dark"]
     Q1 -- "环境底座配置，全局只读不可变" --> B["【范式二】启动参数注入<br/>(additionalArguments)<br/>例如：__APP_ENV__"]
     Q1 -- "伴随窗口激活或复用的状态推送" --> C["【范式三】Preload 粘性事件重放<br/>(Sticky Event Replay)<br/>例如：更新快照推送"]
-    Q1 -- "持久化配置或按需查询数据" --> D["【范式四】挂载后主动拉取<br/>(useIpc)<br/>例如：useIpc('config.get')"]
+    Q1 -- "持久化配置或按需查询数据" --> D["【范式四】挂载后主动拉取<br/>(useIpc)<br/>例如：useIpc(IPC_CHANNELS.CONFIG_GET)"]
 ```
 
 ### 范式一：URL 查询参数（URL Search Params）
@@ -101,7 +101,7 @@ export function createStickyChannel<T>(channel: string): StickyEventSubscriber<T
 
 ### 范式四：渲染层挂载后主动拉取（`useIpc`）
 
-对于存储在 `electron-store` 中的应用偏好配置或按需查询的系统信息，渲染层在挂载 `useEffect` 中显式调用 `useIpc('config.get')` 返回的触发函数完成 Request-Response 拉取（严禁在业务 Hook 中绕过包装直接裸写 `window.api.config.get()`）：
+对于存储在 `electron-store` 中的应用偏好配置或按需查询的系统信息，渲染层在挂载 `useEffect` 中显式调用 `useIpc(IPC_CHANNELS.CONFIG_GET)` 返回的触发函数完成 Request-Response 拉取（严禁在业务 Hook 中绕过包装直接裸写 `window.api['config:get']()`）：
 
 → 源码：[packages/renderer/src/features/settings/hooks/useAppConfig.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/features/settings/hooks/useAppConfig.ts)
 

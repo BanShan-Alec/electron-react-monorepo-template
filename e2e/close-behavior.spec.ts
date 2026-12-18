@@ -6,9 +6,7 @@ import { expect, test } from './helpers/fixture';
 declare global {
   interface Window {
     api: {
-      config: {
-        update: (input: { language: 'zh-CN' }) => Promise<unknown>;
-      };
+      'config:update': (input: { language: 'zh-CN' }) => Promise<unknown>;
     };
   }
 }
@@ -26,7 +24,7 @@ async function closeHomeWindow(
 
 async function setChineseLanguage(page: import('@playwright/test').Page) {
   await page.evaluate(async () => {
-    await window.api.config.update({ language: 'zh-CN' });
+    await window.api['config:update']({ language: 'zh-CN' });
   });
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
 }

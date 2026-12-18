@@ -1,3 +1,4 @@
+import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import { t } from '@lingui/core/macro';
 import { App } from 'antd';
 import { useCallback, useEffect } from 'react';
@@ -25,7 +26,7 @@ async function pingWithLatency(triggerTime?: number): Promise<PingTimingBreakdow
   const tIpcStart = performance.now();
   const preDispatchMs = Math.max(0.01, tIpcStart - tTrigger);
 
-  const data = await callIpc('system.ping');
+  const data = await callIpc(IPC_CHANNELS.SYSTEM_PING);
   const tIpcEnd = performance.now();
 
   const totalIpcMs = tIpcEnd - tIpcStart;

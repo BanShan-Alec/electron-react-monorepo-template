@@ -1,4 +1,5 @@
 import { APP_ENV } from '@app/shared/constants/env';
+import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import { generateTraceId } from '@app/shared/utils/w3c-trace-context';
 import { t } from '@lingui/core/macro';
 import { App } from 'antd';
@@ -9,7 +10,7 @@ import { callIpc, IpcError } from '@/lib/ipc';
 import { formatPayload } from '../format-payload';
 
 /** system:ping 的返回体：演示展示渲染端真正拿到的那份 data */
-export type PingData = IpcApiData<'system.ping'>;
+export type PingData = IpcApiData<typeof IPC_CHANNELS.SYSTEM_PING>;
 
 /** 跨进程调用演示的 ViewModel：四种呈现态共用同一容器，页面不抖动 */
 export interface TraceDemoViewModel {
@@ -54,7 +55,7 @@ export function useArchitecture() {
     }
     const startedAt = performance.now();
     try {
-      return await callIpc('system.ping', undefined, { traceId });
+      return await callIpc(IPC_CHANNELS.SYSTEM_PING, undefined, { traceId });
     } finally {
       setDurationMs(Math.round((performance.now() - startedAt) * 10) / 10);
     }

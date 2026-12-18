@@ -1,3 +1,4 @@
+import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import { t } from '@lingui/core/macro';
 import type { CalcOperator } from '@shared/types/calculator';
 import { App } from 'antd';
@@ -24,7 +25,7 @@ export function useCalculator() {
     error,
     loading: isLoading,
     runAsync: calculateAsync,
-  } = useIpc('calculator.calculate', {
+  } = useIpc(IPC_CHANNELS.CALCULATOR_CALCULATE, {
     onError: (err) => {
       const detail = err.message;
       message.error(t`计算失败: ${detail}`);

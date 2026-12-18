@@ -60,14 +60,14 @@ logger.error(`Renderer process gone unexpectedly: reason=${details.reason}`);
 
 渲染层每个 `window.api.*` 消费点必须归入下表六类之一；新增请求调用一律经 `callIpc` / `useIpc` / `useManualRequest`，新增推送订阅一律经 `subscribeIpc`（`packages/renderer/src/lib/ipc.ts` 头注释纪律：禁止裸调 `window.api.*`），code review 按类别核对——各类条数随迭代漂移，本表不维护计数：
 
-| 类别                                 | 失败日志                                        | UI 反馈                         |
-| :----------------------------------- | :---------------------------------------------- | :------------------------------ |
-| callIpc 直用                         | `logIpc` 自动落盘                               | 调用方 onError 提供             |
-| useIpc hook                          | 同上                                            | 同上，附带 loading 状态机       |
-| useManualRequest 包裹（manual-only） | 同上（内层 callIpc 落盘）                       | 调用方承接 runAsync，附 loading |
-| fire-and-forget                      | `callIpc` + 空 catch（如 `shell.openExternal`） | 不打扰用户                      |
-| 事件订阅（`subscribeIpc`）           | 失败语义由快照承载，消费方记呈现行              | 随快照状态渲染                  |
-| 同步读取                             | 不适用（`usePlatform`，非 Result）              | 不适用                          |
+| 类别                                 | 失败日志                                         | UI 反馈                         |
+| :----------------------------------- | :----------------------------------------------- | :------------------------------ |
+| callIpc 直用                         | `logIpc` 自动落盘                                | 调用方 onError 提供             |
+| useIpc hook                          | 同上                                             | 同上，附带 loading 状态机       |
+| useManualRequest 包裹（manual-only） | 同上（内层 callIpc 落盘）                        | 调用方承接 runAsync，附 loading |
+| fire-and-forget                      | `callIpc` + 空 catch（如 `shell:open-external`） | 不打扰用户                      |
+| 事件订阅（`subscribeIpc`）           | 失败语义由快照承载，消费方记呈现行               | 随快照状态渲染                  |
+| 同步读取                             | 不适用（`usePlatform`，非 Result）               | 不适用                          |
 
 裸调违规于 2026-10-24 审计后清零（修复见 PR #54、#55）。
 
