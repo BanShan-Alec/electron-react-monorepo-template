@@ -4,6 +4,13 @@ import { ConfigService } from '@app/main/services/config.service';
 import { app } from 'electron';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// @sentry/electron 在 Vitest node 环境下不可用（其 ESM 入口从 electron 取具名导出）：按外部协作方 mock。
+vi.mock('@sentry/electron/main', () => ({
+  captureException: vi.fn(),
+  captureMessage: vi.fn(),
+  init: vi.fn(),
+}));
+
 vi.mock('electron', () => ({
   app: {
     getLoginItemSettings: vi.fn(),

@@ -296,12 +296,6 @@ body {
   border-radius: 6px 6px 0 0;
 }
 
-.channel-popover-head button:disabled {
-  opacity: 0.4;
-  cursor: default;
-  text-decoration: none;
-}
-
 .channel-popover-list {
   max-height: 240px;
   overflow: auto;
@@ -399,20 +393,6 @@ body {
 
 .blocked-chip:hover {
   background: color-mix(in srgb, var(--warn) 22%, transparent);
-}
-
-.toolbar-row select:focus-visible,
-.channel-trigger:focus-visible,
-.sort-btn:focus-visible,
-.icon-btn:focus-visible,
-.pill:focus-visible,
-.blocked-chip:focus-visible,
-.detail-actions button:focus-visible,
-.detail-close:focus-visible,
-.tab:focus-visible,
-.link:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -1px;
 }
 
 .toggle {
@@ -567,11 +547,6 @@ table.records td {
   border-right: 1px solid var(--border-subtle);
 }
 
-table.records th:last-child,
-table.records td:last-child {
-  border-right: none;
-}
-
 table.records thead th {
   position: sticky;
   top: 0;
@@ -583,6 +558,11 @@ table.records thead th {
   color: var(--fg-muted);
   font-size: 11px;
   font-weight: 500;
+}
+
+table.records th:last-child,
+table.records td:last-child {
+  border-right: none;
 }
 
 table.records thead th:last-child {
@@ -940,7 +920,7 @@ table.records tbody tr.row.selected {
   flex: 0 0 auto;
 }
 
-.detail-actions button {
+.detail-head .detail-actions button {
   height: 20px;
   padding: 0 7px;
   border: 1px solid var(--border);
@@ -1038,7 +1018,7 @@ table.records tbody tr.row.selected {
   color: var(--fg-muted);
 }
 
-.masked button {
+.tab-body .masked button {
   height: 24px;
   padding: 0 10px;
   border: 1px solid var(--border);
@@ -1058,16 +1038,16 @@ table.timings {
   border-collapse: collapse;
 }
 
-table.timings tbody th,
-table.timings tbody td {
+.tab-body table.timings tbody th,
+.tab-body table.timings tbody td {
   padding: 3px 4px;
   border-bottom: 1px solid var(--border-subtle);
   text-align: left;
   font-weight: 400;
 }
 
-table.timings .total th,
-table.timings .total td {
+.tab-body table.timings .total th,
+.tab-body table.timings .total td {
   font-weight: 600;
 }
 
@@ -1112,4 +1092,25 @@ dl.error-info dd {
   color: var(--fg-muted);
   opacity: 0.85;
   white-space: nowrap;
+}
+
+/* ── 交互态兜底（置于末尾，避免与组件基础样式顺序冲突） ── */
+.toolbar-row select:focus-visible,
+.channel-trigger:focus-visible,
+.sort-btn:focus-visible,
+.icon-btn:focus-visible,
+.pill:focus-visible,
+.blocked-chip:focus-visible,
+.detail-actions button:focus-visible,
+.detail-close:focus-visible,
+.tab:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.channel-popover-head button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  text-decoration: none;
 }

@@ -44,6 +44,7 @@
         "noReExportAll": "error"
       },
       "style": {
+        "noCommonJs": "error",
         "noNonNullAssertion": "off",
         "noRestrictedImports": {
           "level": "error",
@@ -94,6 +95,16 @@
         "rules": {
           "style": {
             "noRestrictedImports": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/main/**/*", "packages/preload/**/*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noCommonJs": "off"
           }
         }
       }

@@ -70,7 +70,7 @@ const config: Configuration = {
 
 ```ts
 // 节选：自动提取 packages/main/package.json 的 dependencies 设为 external
-const pkgPath = path.resolve(__dirname, 'package.json');
+const pkgPath = path.resolve(import.meta.dirname, 'package.json');
 const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
 const runtimeDependencies = Object.keys(pkg.dependencies ?? {});
 // ...

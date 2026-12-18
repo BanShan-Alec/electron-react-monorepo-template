@@ -4,7 +4,6 @@
   "private": true,
   "type": "module",
   "description": "PR Lifecycle & OpenCodeReview Dashboard Workflow Toolkit",
-  "main": "dist/index.cjs",
   "scripts": {
     "cli": "tsx src/cli.ts",
     "test": "vitest run -c vitest.config.ts",

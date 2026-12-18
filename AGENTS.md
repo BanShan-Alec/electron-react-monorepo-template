@@ -14,7 +14,7 @@ Playwright（E2E，真实 Electron 窗口）· pnpm 12 monorepo · Node >= 24
 1. **根目录禁增业务依赖**：根 `package.json` 的 `dependencies` 只能包含 `@app/main`。（门禁：CI `verify:prebuild`）
 2. **禁止桶文件**：不得新增只做重导出的 `index.ts`，严禁 `export *`；Biome `noBarrelFile` /
    `noReExportAll` 为 error，不设全局白名单，确需豁免走评审 + 单条 override（细则见 CONTRIBUTING §一「代码风格与工具链」）。组件 `Xxx/index.tsx`（一组件一文件夹的本体实现）不是桶文件，除外。
-3. **路径推导最佳实践（非阻断门禁）**：Node 脚本与构建配置推荐优先基于 `__dirname` / `import.meta.dirname` 推导绝对路径，避免依赖 `process.cwd()` 产生工作目录偏移风险；作为工程指导原则遵循，非硬性机械阻断门禁。仓库根统一用 `build/lib/repo-paths.ts` 的 `REPO_ROOT`（见 CONTRIBUTING §五），其余路径用 `__dirname` / `import.meta.dirname`。（事由：桌面快捷方式启动时工作目录偏移）
+3. **路径推导最佳实践（非阻断门禁）**：Node 脚本与构建配置推荐优先基于 `import.meta.dirname`（仅 `main` / `preload` 豁免域兼容 `__dirname`）推导绝对路径，避免依赖 `process.cwd()` 产生工作目录偏移风险；作为工程指导原则遵循，非硬性机械阻断门禁。仓库根统一用 `build/lib/repo-paths.ts` 的 `REPO_ROOT`（见 CONTRIBUTING §五），其余路径用 `import.meta.dirname`。（事由：桌面快捷方式启动时工作目录偏移）
 4. **配置与依赖归属**：有归属包的配置与运行时依赖进该包；跨包编排工具的配置放根目录、依赖进根 `devDependencies`；工具解析机制强制的位置（如 `tsconfig.json`、`pnpm-workspace.yaml`、`.husky/`）不可挪动。
 5. **文档与代码同 PR 同步**：新增 / 删除目录、模块、导出、脚本或依赖时，同一 PR 内更新对应包 `AGENTS.md`；规则表述与代码冲突时先改文档使其可执行。
 
@@ -82,6 +82,6 @@ Playwright（E2E，真实 Electron 窗口）· pnpm 12 monorepo · Node >= 24
 
 ## 7. 模块系统与脚本执行约定
 
-- **全仓 ESM-only**：包源码统一 ES Module；`.ts` 脚本用 `tsx` 直接执行（`scripts/*.ts`、pr-review CLI），不引入 ts-node/CJS 包装。
-- **main / preload 产物是 CJS**：Vite 以 lib 形式输出 `dist/index.cjs`，`package.json` 的 `main`/`exports` 指向它；源码仍是 ESM，由构建器转译。
-- **renderer 的 Node 隔离是约定、未机械 enforce**：靠 `packages/tsconfig/react.json` 的 `types: ["vite/client"]` 白名单约束，但 `vite.config.ts` 与 `src` 同属一个 program，Node 类型会经 `vite` 传递进来。不要在 renderer 里 `import 'node:fs'` 或使用 `__dirname` / `process`，typecheck 不会拦。
+- **全仓 ESM-only（显式豁免 `@app/main` 与 `@app/preload`）**：根 `package.json` 及除 `main` / `preload` 外的各包均声明 `"type": "module"`，Biome `noCommonJs: "error"` 机械拦截 `require` / `module.exports` / `exports`；`.ts` 脚本、配置文件与 `pr-review` CLI 由 `tsx` / `jiti` / Playwright 以 ESM 语义执行，目录位置统一用 `import.meta.dirname`。
+- **`main` / `preload` 为 CJS 显式豁免域**：两包 `package.json` 不声明 `"type": "module"`（Vite 以 lib 形式输出 `dist/index.cjs`，`main`/`exports` 指向它），且在 `biome.json` 中显式豁免 `noCommonJs`（允许如 `packages/main/src/index.ts` 的 `require.resolve`）。`packages/ipc-devtools` 的扩展桥产物 `dist/extension-bridge.cjs` 也输出为 `.cjs`，但其源码与配置仍遵守 ESM-only。
+- **`renderer` 与 `ipc-devtools` 的 Node 隔离已机械 enforce**：两包的 `tsconfig.json` 仅包含 `src/` 且 `types` 不含 `"node"`（`vite*.config.ts` / `plugins/` / `tests/` 拆分至各自 `tsconfig.node.json`，由根 `tsc -b` 一并校验）；在 `src/` 内 `import 'node:fs'` 或使用 `__dirname` / `process` 会被 `pnpm typecheck` 直接拦截。
