@@ -1,12 +1,12 @@
 ---
 
 title: 配置持久化（Electron-store）
-description: 用户偏好落在 userData/config.json，Zod schema 单一事实源、写坏即重置；新增配置项需同步六处。
+description: 用户偏好落在 userData/config.json，Zod schema 唯一真源、写坏即重置；新增配置项需同步六处。
 ---
 
 # 配置持久化（Electron-store）
 
-> **TL;DR**：用户偏好存于 `userData/config.json`，由 `@app/shared` 的 schema 单一事实源驱动——写坏即回默认、字段漂移不崩；新增一个配置项要同时改契约、副作用、消费、测试与词条，漏一层就是「能写进去但不生效」。
+> **TL;DR**：用户偏好存于 `userData/config.json`，由 `@app/shared` 的 schema 单一真源驱动——写坏即回默认、字段漂移不崩；新增一个配置项要同时改契约、副作用、消费、测试与词条，漏一层就是「能写进去但不生效」。
 
 不确定某个配置项该写进环境变量、构建配置还是 userData？直接看 [配置项归属（Configuration-map）](/dx/configuration-map)。
 
@@ -26,7 +26,7 @@ description: 用户偏好落在 userData/config.json，Zod schema 单一事实�
 
 `electron-store` 仅承担同步读写、原子落盘与 `userData` 路径管理（[config.module.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/modules/config.module.ts) 中 `new Store<AppConfig>({ cwd: customDir })` 刻意不传 `schema` 与 `defaults`），契约校验与默认值全部交给 `@app/shared` 的 Zod：
 
-- **跨端单一事实源**：一份 Zod schema 同时推导 TS 类型（`z.infer`）、派生 `DEFAULT_CONFIG`（`.default()`）、校验 IPC 入参（`updateConfigInputSchema`）与磁盘读写；若改用 `electron-store` 内置 JSON Schema（Ajv），必须在 `@app/shared` 外再维护第二份定义，必然漂移。
+- **跨端单一真源**：一份 Zod schema 同时推导 TS 类型（`z.infer`）、派生 `DEFAULT_CONFIG`（`.default()`）、校验 IPC 入参（`updateConfigInputSchema`）与磁盘读写；若改用 `electron-store` 内置 JSON Schema（Ajv），必须在 `@app/shared` 外再维护第二份定义，必然漂移。
 - **可控自愈与无痛升级**：`safeParse()` 在读路径自动按 `.default()` 补全新增字段并剥离旧版废弃键，在写路径拒绝非法输入并输出结构化 `error.issues` 而不断链；`electron-store` 内置校验遇非法数据会直接抛异常。
 - **收敛校验引擎**：不向 `new Store()` 传 `schema` 就不会触发底层 Ajv 编译校验，全仓 IPC 与配置持久化统一收敛到同一套 Zod 引擎。
 
@@ -47,7 +47,7 @@ flowchart LR
   Validate -->|通过| Persist["store.store = this.config<br/>整对象原子替换"]
 ```
 
-### schema 是单一事实源
+### schema 是唯一真源
 
 → 源码：[packages/shared/src/schemas/config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/src/schemas/config.ts)
 

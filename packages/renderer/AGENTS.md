@@ -1,6 +1,6 @@
 # @app/renderer AGENTS.md — 渲染进程架构与规则
 
-> 全局红线与全仓任务路由见 [根 AGENTS.md](../../AGENTS.md)。本文件为该包规则单一事实源。
+> 全局红线与全仓任务路由见 [根 AGENTS.md](../../AGENTS.md)。本文件为该包规则唯一真源。
 > 视觉与 token 纪律另见 [docs/DESIGN.md](./docs/DESIGN.md)；事件推送侧契约见本文 §4。
 
 ## 1. 架构分层与所有权
@@ -49,7 +49,7 @@
 
 包装组件（`AppCard` / `StatusTag` / `EllipsisText` / `AppLoadingIcon` 等）的具体用法细则另见 [docs/DESIGN.md](./docs/DESIGN.md) §5 recipes。
 
-本项目覆盖了 antd 部分默认样式与组件级行为（加载图标、Select 行距、Segmented 间隙与轨道底色）。单一事实源三处：`src/styles/antd-behaviors.css`（行为补丁 CSS）、`src/styles/antd-theme.ts` + `design-tokens.ts`（组件 token 覆盖，如 `Select.optionPadding` / `Segmented.trackBg`）、`AppProviders` 的 `ConfigProvider` 组件配置（把 `app-*` 类挂到节点上）。
+本项目覆盖了 antd 部分默认样式与组件级行为（加载图标、Select 行距、Segmented 间隙与轨道底色）。真源三处：`src/styles/antd-behaviors.css`（行为补丁 CSS）、`src/styles/antd-theme.ts` + `design-tokens.ts`（组件 token 覆盖，如 `Select.optionPadding` / `Segmented.trackBg`）、`AppProviders` 的 `ConfigProvider` 组件配置（把 `app-*` 类挂到节点上）。
 
 ### 1. 规范矩阵与查对表
 

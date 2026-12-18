@@ -14,12 +14,12 @@ description: 梳理环境变量从哪里生成、在哪里消费、固定 EL_ �
 
 环境变量只允许来自以下 4 层生成源，优先级**自上而下严格递减**（高优先级永远不被低优先级反向覆盖）：
 
-| 优先级 | 生成源（位置）                                   | 入库状态           | 典型变量与用途                                                            |
-| :----- | :----------------------------------------------- | :----------------- | :------------------------------------------------------------------------ |
-| **1**  | 运行期外部注入（启动客户端前的 Shell / OS）      | 不入库             | `EL_API_BASE_URL` 等同名变量，支持打包后免重打包切环境                    |
-| **2**  | 构建 / CI 外部注入（Secrets 与 `cross-env`）     | 仅登记于模板注释   | `MODE`、`VITE_DEV_SERVER_URL`、`SENTRY_AUTH_TOKEN`、`OCR_LLM_*`、签名证书 |
-| **3**  | 本地覆写文件（根 `.env.local` / `.env.*.local`） | `.gitignore` 忽略  | 开发者个人本地覆盖，不污染团队配置                                        |
-| **4**  | 共享默认值（根 `.env` 与 `.env.example`）        | 入库默认单一事实源 | `EL_*`（进运行时）、`DEV_*_PORT` / `MAX_ASAR_SIZE_MB`（仅脚本）           |
+| 优先级 | 生成源（位置）                                   | 入库状态          | 典型变量与用途                                                            |
+| :----- | :----------------------------------------------- | :---------------- | :------------------------------------------------------------------------ |
+| **1**  | 运行期外部注入（启动客户端前的 Shell / OS）      | 不入库            | `EL_API_BASE_URL` 等同名变量，支持打包后免重打包切环境                    |
+| **2**  | 构建 / CI 外部注入（Secrets 与 `cross-env`）     | 仅登记于模板注释  | `MODE`、`VITE_DEV_SERVER_URL`、`SENTRY_AUTH_TOKEN`、`OCR_LLM_*`、签名证书 |
+| **3**  | 本地覆写文件（根 `.env.local` / `.env.*.local`） | `.gitignore` 忽略 | 开发者个人本地覆盖，不污染团队配置                                        |
+| **4**  | 共享默认值（根 `.env` 与 `.env.example`）        | 入库唯一默认真源  | `EL_*`（进运行时）、`DEV_*_PORT` / `MAX_ASAR_SIZE_MB`（仅脚本）           |
 
 - **固定前缀即安全边界**：采用全局固定前缀 `EL_`（定义于 [packages/shared/src/constants/env.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/src/constants/env.ts)）同时防 OS 环境变量撞名与划定入包边界——带 `EL_` 前缀才进客户端运行时，不带前缀只留给构建、开发与 CI 脚本，不在 `.env` 设动态前缀开关（避免「改了前缀但代码键名未变」的假可配陷阱）。
 - **严禁子包私建 `.env`**：[packages/renderer/vite.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/vite.config.ts) 与构建脚本统一调用 [build/lib/env.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/build/lib/env.ts) 的 `ensureRepoEnv()` 幂等加载根 `.env`（仓库根由 `REPO_ROOT` 锚定），仅在 `process.env[key] === undefined` 时回填，禁止覆盖外部注入。

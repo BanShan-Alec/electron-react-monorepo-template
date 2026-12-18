@@ -33,9 +33,9 @@ flowchart LR
   Span["Tracer onSpanEnd"] --> TraceLog["traces.ndjson"]
 ```
 
-### 阈值单一事实源与分文件独立轮转
+### 阈值真源与分文件独立轮转
 
-轮转大小、单行长度、归档保留与渲染端限流阈值全部收敛在主进程单一事实源常量文件，E2E 与单元测试直接引用这些常量：
+轮转大小、单行长度、归档保留与渲染端限流阈值全部收敛在主进程单一真源常量文件，E2E 与单元测试直接引用这些常量：
 
 → 源码：[packages/main/src/constants/logging.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/constants/logging.ts)
 

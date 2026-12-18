@@ -1,6 +1,6 @@
 # @app/main AGENTS.md — 主进程架构与执行规则
 
-> 全局红线与全仓任务路由见 [根 AGENTS.md](../../AGENTS.md)。本文件为该包架构与日常开发规则的单一事实源；新增业务领域代码骨架见[专用 SOP](../../.agents/rules/main-domain-sop.md)。
+> 全局红线与全仓任务路由见 [根 AGENTS.md](../../AGENTS.md)。本文件为该包架构与日常开发规则的唯一真源；新增业务领域代码骨架见[专用 SOP](../../.agents/rules/main-domain-sop.md)。
 
 ## 1. 分层架构与隐形陷阱
 

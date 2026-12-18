@@ -35,7 +35,7 @@ description: 把模板转为自己项目的八组原子任务，提供引导 Age
 
 ### 任务 1：身份与仓库坐标改名
 
-全仓身份由根 `package.json` 单一事实源解析（[build/lib/app-identity.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/build/lib/app-identity.ts) 消费），更新以下核心字段即可贯通打包产物名、主进程发布源与窗口标题（注意 `author.url` 为构建期必填项，缺失会在 `requireDisplayField` 直接中断构建）：
+全仓身份由根 `package.json` 单一真源解析（[build/lib/app-identity.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/build/lib/app-identity.ts) 消费），更新以下核心字段即可贯通打包产物名、主进程发布源与窗口标题（注意 `author.url` 为构建期必填项，缺失会在 `requireDisplayField` 直接中断构建）：
 
 → 源码：[package.json](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/package.json)（节选）
 ```jsonc

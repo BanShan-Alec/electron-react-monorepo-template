@@ -6,7 +6,7 @@ description: 明确根目录、主进程、渲染层、其他子包、包间拓�
 
 # 依赖管理（Monorepo）
 
-> **TL;DR**：根目录 `dependencies` 硬性仅允许 `@app/main`（`pnpm verify:prebuild` 单一事实源）；`@app/main` 按运行时是否从 `node_modules` 解析分流 `dependencies`（外部/原生包）与 `devDependencies`（Vite 内联纯 JS 库）；`@app/renderer` 静态打包；第三方 `.node` 需 `publicHoistPattern` + `allowBuilds`，自建 `.node` 需独立建包并加入打包白名单。
+> **TL;DR**：根目录 `dependencies` 硬性仅允许 `@app/main`（`pnpm verify:prebuild` 唯一真源）；`@app/main` 按运行时是否从 `node_modules` 解析分流 `dependencies`（外部/原生包）与 `devDependencies`（Vite 内联纯 JS 库）；`@app/renderer` 静态打包；第三方 `.node` 需 `publicHoistPattern` + `allowBuilds`，自建 `.node` 需独立建包并加入打包白名单。
 
 ## 1. 为什么这样管 Monorepo 依赖
 
@@ -86,7 +86,7 @@ files: [
 
 ## 4. 校验判据与避坑清单
 
-- **根目录门禁单一事实源**：[scripts/verify-prebuild.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/scripts/verify-prebuild.ts) 内的 `verifyPrebuild()` 硬性校验根 `package.json` 的 `dependencies` 仅含 `['@app/main']`；在根目录执行 `pnpm verify:prebuild` 退出码为 `0` 且输出 `根目录 dependencies 边界校验通过` 即达标。
+- **根目录门禁唯一真源**：[scripts/verify-prebuild.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/scripts/verify-prebuild.ts) 内的 `verifyPrebuild()` 硬性校验根 `package.json` 的 `dependencies` 仅含 `['@app/main']`；在根目录执行 `pnpm verify:prebuild` 退出码为 `0` 且输出 `根目录 dependencies 边界校验通过` 即达标。
 - **供应链冷静期与脚本审批**：[pnpm-workspace.yaml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/pnpm-workspace.yaml) 启用 `minimumReleaseAge: 1440`（禁止安装发布未满 24 小时的包）与 `allowBuilds` 白名单；遇阻断禁止直接改配置跳过，先审后批。
 - **切勿将 `ELECTRON_MIRROR` 写入 `.npmrc` 或全局环境变量**：`@electron/get` 会优先读取该变量，在打包 macOS DMG 时连带劫持 `dmgbuild` 等辅助工具下载地址导致 404 失败；镜像前缀仅限保留在根目录 [package.json](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/package.json) 的 `postinstall` 单行注入（Electron 42+ 二进制惰性拉取）。
 

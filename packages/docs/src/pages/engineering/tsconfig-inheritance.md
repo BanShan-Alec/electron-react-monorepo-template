@@ -24,7 +24,7 @@ description: "@app/tsconfig 提供 base/node/react 三档模板，根 tsconfig �
 
 ## 2. 核心配置清单
 
-### 基础配置与跨包路径别名（单一事实源）
+### 基础配置与跨包路径别名（单一真源）
 
 → 源码：[packages/tsconfig/base.json](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/tsconfig/base.json)
 

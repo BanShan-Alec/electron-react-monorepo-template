@@ -1,6 +1,6 @@
 # @app/shared AGENTS.md — 跨端契约层规则
 
-> 全局红线与全仓任务路由见 [根 AGENTS.md](../../AGENTS.md)。本文件为该包规则单一事实源。
+> 全局红线与全仓任务路由见 [根 AGENTS.md](../../AGENTS.md)。本文件为该包规则唯一真源。
 
 ## 1. 四层职能架构与导出契约
 
@@ -17,7 +17,7 @@
 
 ## 2. 核心契约与环境流转
 
-1. **Schema 单一事实源**：入参校验逻辑与编译期类型完全由 Zod 统一派生，禁止手写重复的 TypeScript 类型。
+1. **Schema 唯一真源**：入参校验逻辑与编译期类型完全由 Zod 统一派生，禁止手写重复的 TypeScript 类型。
 2. **纯返回接口隔离**：仅作为 IPC 返回结果的结构体归入 `types/`，避免将无校验需求的实体引入 Zod 运行时打包开销。
 3. **环境跨端序列化**：运行环境以 `MODE` 为单一事实源。`utils/env-packer.ts` 保持纯粹 Base64URL 序列化契约，主进程挂载启动参数，preload 解包并 `Object.freeze` 注入 `window.__APP_ENV__`。
 4. **IPC 调试面板契约（默认启用，`IPC_DEVTOOLS=0` 关闭）**：`constants/ipc-devtools.ts`（缓冲上限、内部通道名、消息类型）与 `types/ipc-devtools.ts`（`IpcRecord` 等）仅服务主进程记录器与 DevTools 扩展之间的内部通道：不进 `ElectronApi`、不经 preload、不加 Zod；载荷只驻留内存，不得落盘。

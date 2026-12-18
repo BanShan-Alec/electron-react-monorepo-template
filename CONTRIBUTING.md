@@ -5,13 +5,13 @@
 - 有哪些命令 → 根 `package.json` 的 `scripts`（如 `build:win`、`docs:build`）
 - 校验规则是什么 → 见 §一「代码风格与工具链」
 
-全局红线与任务路由见 [AGENTS.md](AGENTS.md)，包级规则入口见对应 `packages/*/AGENTS.md`；专项细则以这些入口明确链接的文档为单一事实源。
+全局红线与任务路由见 [AGENTS.md](AGENTS.md)，包级规则入口见对应 `packages/*/AGENTS.md`；专项细则以这些入口明确链接的文档为真源。
 
 ---
 
 ## 一、代码风格与工具链 (Biome + Vite 8)
 
-校验规则单一事实源：[`biome.json`](biome.json)，提交时自动执行。
+校验规则真源：[`biome.json`](biome.json)，提交时自动执行。
 
 - **桶文件**：只做重导出的 `index.ts` 禁止新增（Biome 硬拦截）。组件目录里的 `Xxx/index.tsx` 是组件本体，不算桶文件；确实需要桶时，走评审 + 单条 override 豁免 + 显式命名导出。
 - **构建期转换**（需要自己写转译 / 插件时）：只用 Vite 8 / Rolldown / Oxc 原生 API，不引 esbuild / babel。

@@ -1,6 +1,6 @@
 # @app/ipc-devtools AGENTS.md — IPC 调试面板（默认启用的 DevTools 扩展）
 
-> 全局红线与全仓任务路由见 [根 AGENTS.md](../../AGENTS.md)。本文件为该包规则单一事实源。
+> 全局红线与全仓任务路由见 [根 AGENTS.md](../../AGENTS.md)。本文件为该包规则唯一真源。
 > 本包**默认启用**：dev 与打包态（`app.isPackaged === true`）都会由 `packages/main` 加载扩展并装配记录器；
 > 打包产物经 `extraResources` 把 `dist/` 拷到 `resources/ipc-devtools`（**不进 asar**，扩展桥 `extension-bridge.cjs` 需要真实路径）。
 > 只有 `IPC_DEVTOOLS=0` 关闭；自动化测试环境（E2E / Vitest）默认关闭，见 §4.2。

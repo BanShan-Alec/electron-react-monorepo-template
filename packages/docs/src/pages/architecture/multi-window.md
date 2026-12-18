@@ -79,7 +79,7 @@ initApp({
 
 ## 3. 桌面端避坑注意事项
 
-- **MPA 跨物理窗口状态同步单一事实源**：每个物理入口拥有独立的 Chromium 渲染进程、独立 JS 堆内存与独立 Zustand 实例。跨窗口严禁通过 `localStorage`、`BroadcastChannel` 或 `window.opener` 互传状态，变更一律提交主进程，由主进程经 `broadcast()` 向已注册窗口派发。
+- **MPA 跨物理窗口状态同步单一真源**：每个物理入口拥有独立的 Chromium 渲染进程、独立 JS 堆内存与独立 Zustand 实例。跨窗口严禁通过 `localStorage`、`BroadcastChannel` 或 `window.opener` 互传状态，变更一律提交主进程，由主进程经 `broadcast()` 向已注册窗口派发。
 - **辅助小窗口的按需销毁与模块自治**：更新弹窗等辅助性小窗应在关闭时释放渲染进程内存，不在后台空转；各窗口模块（`HomeWindowModule`、`UpdaterWindowModule`）仅管理自身生命周期，严禁跨模块越权销毁其他窗口。
 - **分包规则集中收敛**：`manualChunks` 路径正则过滤（隔离 `vendor-react` 与 `vendor-antd`）与体积门禁配置均以 [分包与体积门禁（Chunk + Asar）](/security/bundle-budget) 为准，避免多处改写导致匹配退化。
 - **开发态与生产态路径差异**：开发态主进程通过 `new URL(..., devServer)` 拼接相对路径走 HTTP 加载；生产态通过 `loadFile` 加载本地 `file://` 产物，辅助小窗内部不得引入依赖 History 路由的路径跳转（见 [路由（Wouter）](/ui/wouter)）。

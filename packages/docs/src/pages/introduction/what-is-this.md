@@ -59,7 +59,7 @@ flowchart LR
 
 本站内容与 [electron-react-monorepo-template](https://github.com/BanShan-Alec/electron-react-monorepo-template) 仓库源码同源维护，阅读与协作时遵循以下约定：
 
-- **源码单一事实源绑定**：文档中的核心机制片段均来自仓库真实实现并附 GitHub 直链；若遇到文档与代码差异，以当前仓库源码与各包 `AGENTS.md` 为准。
+- **源码真源绑定**：文档中的核心机制片段均来自仓库真实实现并附 GitHub 直链；若遇到文档与代码差异，以当前仓库源码与各包 `AGENTS.md` 为准。
 - **一页一层原则**：每页只覆盖 9 大维度中的一个技术切面，不跨层堆砌细节，相邻主题统一通过文末延伸阅读跳转。
 - **大模型纯文本索引**：构建产物自动输出 `llms.txt`（目录索引）与 `llms-full.txt`（全站正文拼接），供 AI 编程助手直接按需检索；协作流程见 [与 AI 协作（Agent-ready）](/introduction/ai-collaboration)。
 

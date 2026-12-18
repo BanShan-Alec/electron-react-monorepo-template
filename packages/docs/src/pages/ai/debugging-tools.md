@@ -16,7 +16,7 @@ Electron 应用同时包含 **Chromium 渲染层（WebContents）**、**Node.js 
 - **混淆 Playwright 两条 CDP 链路**：误用 `connectOverCDP(:9222)` 去测主进程 `dialog` 或窗口状态，或把临时附着开发实例的脚本直接塞进正式回归套件，污染本地 `userData`。
 - **端口与锁碰撞**：同时挂载 `chrome://inspect`、MCP 与 Playwright 争抢 `9222` 端口，或在打包后没有调试端口的环境里死等 CDP 连接超时。
 
-把三类工具按控制层级拆开并绑定前置核验与分级护栏，能让 Agent 以最小代价命中正确通道，同时把「人机协同规则」收口到单一事实源 [electron-debugging-routing.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/rules/electron-debugging-routing.md)。
+把三类工具按控制层级拆开并绑定前置核验与分级护栏，能让 Agent 以最小代价命中正确通道，同时把「人机协同规则」收口到单一真源 [electron-debugging-routing.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/rules/electron-debugging-routing.md)。
 
 ## 2. 核心规则与选型矩阵
 
