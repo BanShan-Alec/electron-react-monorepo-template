@@ -1,5 +1,5 @@
 /**
- * 项目文档站（GitHub Pages）的跨端单一真源。
+ * 项目文档站（GitHub Pages）的跨端单一事实源。
  *
  * - 完整 URL 供渲染进程 iframe 与外链使用；
  * - origin 供主进程子框架匹配与生产 CSP 的 frame-src 使用。

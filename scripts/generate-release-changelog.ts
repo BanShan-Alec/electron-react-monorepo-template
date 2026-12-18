@@ -32,7 +32,7 @@ function resolveOptions(argv: string[]): CliOptions {
   // 路径基于 REPO_ROOT（build/lib/repo-paths.ts 物理位置锚定）推导，不依赖工作目录（桌面快捷方式等场景 cwd 会偏移）
   const repoRoot = REPO_ROOT;
 
-  // 版本优先级：命令行 > CI tag（GITHUB_REF_NAME，剥掉 v 前缀）> 根 package.json 身份真源
+  // 版本优先级：命令行 > CI tag（GITHUB_REF_NAME，剥掉 v 前缀）> 根 package.json 身份单一事实源
   const version =
     values.version ??
     (process.env.GITHUB_REF_NAME ? process.env.GITHUB_REF_NAME.replace(/^v/, '') : undefined) ??

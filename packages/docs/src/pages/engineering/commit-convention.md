@@ -89,7 +89,7 @@ export default {
   - 合规：`feat(tray): 增加系统托盘快捷退出逻辑`、`fix(csp): 收紧生产环境脚本白名单`
   - 拦截：`feat: add system tray`（缺中文，触发 `subject-chinese`）、`修复闪退问题`（缺标准前缀，触发 `type-empty`）
 - **保持提交说明面向上下游可读**：由于 `docs`、`chore`、`refactor`、`ci` 等提交都会直接进入对应发版小节并写入 `CHANGELOG.md`，撰写 `subject` 时应避免无意义的 `update` 或调试碎词。
-- **发版脚本消费同一真源**：`pnpm changelog` 与 `pnpm release:*` 会直接读取 `changelog.config.ts` 的 `semver` 映射决定版本号步进；`type-enum` 中仅 `revert` 未在 `changelog.config.ts` 配置独立小节。
+- **发版脚本消费同一单一事实源**：`pnpm changelog` 与 `pnpm release:*` 会直接读取 `changelog.config.ts` 的 `semver` 映射决定版本号步进；`type-enum` 中仅 `revert` 未在 `changelog.config.ts` 配置独立小节。
 
 ## 延伸阅读
 

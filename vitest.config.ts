@@ -7,7 +7,7 @@ const isBenchmark = process.env.BENCHMARK === 'true';
 export default defineConfig({
   root: REPO_ROOT,
   tsconfig: path.join(REPO_ROOT, 'tsconfig.json'),
-  // 别名真源：packages/tsconfig/base.json（Vite 8 原生 tsconfigPaths）
+  // 别名单一事实源：packages/tsconfig/base.json（Vite 8 原生 tsconfigPaths）
   resolve: {
     tsconfigPaths: true,
   },

@@ -8,7 +8,7 @@ import appIcon from '../../assets/app-icon.png?url';
 import { openExternal } from '../../utils/open-external';
 
 // 私有常量
-/** 资源链接导航项（顺序即展示顺序，来源统一为 window.__APP_ENV__.appInfo 单一真源）
+/** 资源链接导航项（顺序即展示顺序，来源统一为 window.__APP_ENV__.appInfo 单一事实源）
  * 注意：文案在组件渲染期取词（见 resourceLinkLabel）——t 宏在模块顶层求值会先于
  * i18n.activate 执行，直接拖垮整个 updater 入口的挂载
  */

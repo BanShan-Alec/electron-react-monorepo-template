@@ -30,7 +30,7 @@ flowchart LR
   E --> F["7. JSX 纯展示渲染"]
 ```
 
-组件结构、Props 导出与七段式规则唯一真源见 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md) §6。
+组件结构、Props 导出与七段式规则单一事实源见 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md) §6。
 
 ### 一组件一文件夹目录形态
 

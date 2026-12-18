@@ -35,7 +35,7 @@ export function getAntdThemeConfig(mode: ResolvedTheme) {
         trackBg: SEGMENTED_TOKENS[mode].trackBg,
         // 显式写死 antd 默认值 lineWidthBold(2)：它与项间间隙等宽，
         // label 高度 = controlHeight(32) - 2*trackPadding(2) = 28px。
-        // antd-behaviors.css 的 margin-inline-end 直接读 --ant-segmented-track-padding，此处是那个 2 的唯一真源。
+        // antd-behaviors.css 的 margin-inline-end 直接读 --ant-segmented-track-padding，此处是那个 2 的单一事实源。
         trackPadding: 2,
       },
     },

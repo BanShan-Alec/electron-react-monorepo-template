@@ -97,7 +97,7 @@ export function applyColorScheme(mode: ResolvedTheme): void {
 - **`cssVar.key` 是完整类名而非前缀**：`cssVar: { key: 'css-var-app' }` 直接生成 `.css-var-app` 选择器，误传 `'app'` 会生成 `.app` 导致与 `applyColorScheme` 失配。
 - **业务代码禁止直读 `--ant-*` 或写死 hex 颜色**：统一消费 Tailwind 语义类或 `--color-*`；`pnpm verify:prebuild` 会静态扫描 `packages/renderer/src` 拦截违规字号（`text-[Npx]`）、`var(--ant-*)` 与种子外 hex 色值。
 - **`@theme inline` 必须带 `inline` 且不写硬编码 Fallback**：无 `inline` 时 `var()` 会形成自引用死循环；不写 Fallback 让断链立刻透明显形（配合单元测试第一时间暴露）。
-- **禁止 `dark:` 业务类堆砌**：明暗差异由 `data-theme` 与官方算法全自动派发，逐元素写 `dark:*` 违反单一真源。
+- **禁止 `dark:` 业务类堆砌**：明暗差异由 `data-theme` 与官方算法全自动派发，逐元素写 `dark:*` 违反单一事实源。
 
 ## 延伸阅读
 

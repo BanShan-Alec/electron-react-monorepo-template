@@ -6,7 +6,7 @@ description: electron-builder 采用 TypeScript 类型化配置，应用身份�
 
 # 应用打包（Electron-builder）
 
-> **TL;DR**：全面采用 TypeScript 编写 `build/electron-builder.ts` 打包配置。应用身份从根 `package.json` 单一真源推导，主进程运行时依赖从 `packages/main/package.json` 自动提取外置，通过 `afterPack` 补写 `resources/app-update.yml` 并固化 `electronFuses` 熔丝位，实现三平台标准自动化出包。
+> **TL;DR**：全面采用 TypeScript 编写 `build/electron-builder.ts` 打包配置。应用身份从根 `package.json` 单一事实源推导，主进程运行时依赖从 `packages/main/package.json` 自动提取外置，通过 `afterPack` 补写 `resources/app-update.yml` 并固化 `electronFuses` 熔丝位，实现三平台标准自动化出包。
 
 ## 1. 为什么用 TypeScript 管打包配置
 

@@ -29,7 +29,7 @@ flowchart LR
     Publish --> Release["softprops/action-gh-release 统一发版"]
 ```
 
-### 本地发版脚本与 semver 规则真源
+### 本地发版脚本与 semver 规则单一事实源
 
 根目录 `package.json` 暴露统一 `changelogen` 命令；当需要强制升级主版本时，使用 `pnpm release:major`：
 

@@ -25,7 +25,7 @@ AI 在 renderer 写样式的执行层规范。颜色与 token 的取值只存在
 ## 1. 五条纪律
 
 1. **禁硬编码**：颜色只用 `var(--color-*)` / Tailwind 语义类；字号取 §2 的字级阶；间距走 4px 阶。
-2. **层级秩序**：层序 `theme < base < antd < components < utilities`，真源是 `styles/index.css` 首行；`AppProviders` 用 `<StyleProvider layer>` 收 antd 样式。覆盖只按层判断：utilities 压 antd，自有组件类进 `components` 层，不写层外裸样式。唯一豁免：`tokens.css` 的 `:root` 平台原语令牌（color-scheme / 滚动条 / 语法高亮，无 antd 对应物）。
+2. **层级秩序**：层序 `theme < base < antd < components < utilities`，单一事实源是 `styles/index.css` 首行；`AppProviders` 用 `<StyleProvider layer>` 收 antd 样式。覆盖只按层判断：utilities 压 antd，自有组件类进 `components` 层，不写层外裸样式。唯一豁免：`tokens.css` 的 `:root` 平台原语令牌（color-scheme / 滚动条 / 语法高亮，无 antd 对应物）。
 3. **改品牌 = 改一个种子**：`BRAND_PRIMARY` 经 `ConfigProvider.theme.cssVar` 注入 `--ant-*`，`index.css` 的 `:root` 再映射为 `--color-*`。
 4. **antd 组件形态**只经 `antd-theme.ts` / `ConfigProvider`：组件里不写 `:global`、不覆盖 `.ant-*` 内部类；需要固定形态时封装组件（§5）。
 5. **深浅色**：`applyColorScheme()` 统一切 `data-theme` 与 cssVar 作用域类，antd 算法随 `resolvedTheme` 切换；组件内不读 `prefers-color-scheme`。

@@ -6,7 +6,7 @@ description: 借助 Vitest 原生 ESM 与别名推导秒级执行全仓单元测
 
 # 单元测试（Vitest）
 
-> **TL;DR**：全仓采用 Vitest 统一驱动单元测试。配置文件收敛至 `vitest.config.ts`，在纯 Node 环境下并行覆盖 `main`、`preload`、`renderer`、`shared` 四包及 `build/` 构建底座的纯逻辑与契约校验，通过源码单一真源常量驱动边界断言，DOM 交互交给 Playwright E2E。
+> **TL;DR**：全仓采用 Vitest 统一驱动单元测试。配置文件收敛至 `vitest.config.ts`，在纯 Node 环境下并行覆盖 `main`、`preload`、`renderer`、`shared` 四包及 `build/` 构建底座的纯逻辑与契约校验，通过源码单一事实源常量驱动边界断言，DOM 交互交给 Playwright E2E。
 
 想看主进程脱离真实 Electron 环境、用 EventEmitter 与依赖注入写单测的套路？直接看 [主进程单元测试（EventEmitter）](/testing/main-process-tests)。
 
@@ -35,7 +35,7 @@ flowchart LR
 
 ### 集中式配置与路径别名对齐
 
-Vitest 配置直接 `import { REPO_ROOT }`（`build/lib/repo-paths.ts` 的物理位置常量）作为仓库根目录，避免依赖 `process.cwd()` 产生工作目录偏移；路径别名真源为 `packages/tsconfig/base.json`（Vite 8 原生 `tsconfigPaths`）。展示元数据已随 `AppRuntimeEnv.appInfo` 快照经 preload 注入，单测不再需要任何编译期常量 define。完整 `BENCHMARK=true` 隔离逻辑见 [性能基线（Benchmark）](/testing/performance-baseline)。
+Vitest 配置直接 `import { REPO_ROOT }`（`build/lib/repo-paths.ts` 的物理位置常量）作为仓库根目录，避免依赖 `process.cwd()` 产生工作目录偏移；路径别名单一事实源为 `packages/tsconfig/base.json`（Vite 8 原生 `tsconfigPaths`）。展示元数据已随 `AppRuntimeEnv.appInfo` 快照经 preload 注入，单测不再需要任何编译期常量 define。完整 `BENCHMARK=true` 隔离逻辑见 [性能基线（Benchmark）](/testing/performance-baseline)。
 
 → 源码：[vitest.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/vitest.config.ts)
 
@@ -46,7 +46,7 @@ import { REPO_ROOT } from './build/lib/repo-paths.ts';
 export default defineConfig({
   root: REPO_ROOT,
   tsconfig: path.join(REPO_ROOT, 'tsconfig.json'),
-  // 别名真源：packages/tsconfig/base.json（Vite 8 原生 tsconfigPaths）
+  // 别名单一事实源：packages/tsconfig/base.json（Vite 8 原生 tsconfigPaths）
   resolve: {
     tsconfigPaths: true,
   },
@@ -94,12 +94,12 @@ describe('truncateRenderedLine', () => {
 
 ## 3. 桌面端避坑注意事项
 
-| 避坑要点                   | 事故表现与原因                                                                          | 本仓库对齐方案                                                                                                            |
-| :------------------------- | :-------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
-| **漏跑 `pr-review` 单测**  | 根配置显式排除了 `packages/pr-review/**`，修改该包后只跑 `pnpm test` 会造成测试假绿。   | 改动 `packages/pr-review` 时必须额外执行 `pnpm test:pr-review`。                                                          |
-| **编译期全局常量未定义**   | 单测引入主进程编译期宏（如 `__RELEASE_NAME__`）的模块时，宏在 vitest 下为 `undefined`。 | 源码统一用 `typeof X !== 'undefined'` 守卫（见 `packages/main/src/env/runtime-env.ts`），新增全局宏必须保持同一防御姿势。 |
-| **测试硬编码破坏单一真源** | 在测试中手写阈值字面量（如 `2000`），源码常量变更后断言与实现脱节。                     | 测试文件直接 `import` 源码常量（如 `RENDERER_LINE_MAX_LENGTH`）做边界断言，保持真源联动。                                 |
-| **工作目录漂移与环境膨胀** | 在子包目录执行命令或引入 jsdom 导致路径失效与内存开销翻倍。                             | 配置文件收口仓库根并统一用 `REPO_ROOT` 锚定；单测严守 `node` 环境，真实 DOM 交由 Playwright。                             |
+| 避坑要点                     | 事故表现与原因                                                                          | 本仓库对齐方案                                                                                                            |
+| :--------------------------- | :-------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
+| **漏跑 `pr-review` 单测**    | 根配置显式排除了 `packages/pr-review/**`，修改该包后只跑 `pnpm test` 会造成测试假绿。   | 改动 `packages/pr-review` 时必须额外执行 `pnpm test:pr-review`。                                                          |
+| **编译期全局常量未定义**     | 单测引入主进程编译期宏（如 `__RELEASE_NAME__`）的模块时，宏在 vitest 下为 `undefined`。 | 源码统一用 `typeof X !== 'undefined'` 守卫（见 `packages/main/src/env/runtime-env.ts`），新增全局宏必须保持同一防御姿势。 |
+| **测试硬编码破坏单一事实源** | 在测试中手写阈值字面量（如 `2000`），源码常量变更后断言与实现脱节。                     | 测试文件直接 `import` 源码常量（如 `RENDERER_LINE_MAX_LENGTH`）做边界断言，保持单一事实源联动。                           |
+| **工作目录漂移与环境膨胀**   | 在子包目录执行命令或引入 jsdom 导致路径失效与内存开销翻倍。                             | 配置文件收口仓库根并统一用 `REPO_ROOT` 锚定；单测严守 `node` 环境，真实 DOM 交由 Playwright。                             |
 
 ## 延伸阅读
 
