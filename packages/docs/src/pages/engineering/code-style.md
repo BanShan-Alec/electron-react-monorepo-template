@@ -6,7 +6,7 @@ description: Biome 统一接管格式化、Lint、导入排序与架构红线，
 
 # 代码规范与风格（Biome）
 
-> **TL;DR**：全仓用 Biome 单一工具替代 ESLint + Prettier，配置收拢在 `biome.json`；桶文件、`export *`、循环引用、React Compiler 纯度与裸用 `ahooks` `useRequest` 均升级为 `error` 级门禁。
+> **TL;DR**：全仓用 Biome 单一工具替代 ESLint + Prettier，配置收拢在 `biome.json`；桶文件、`export *`、CommonJS 混编（`main`/`preload` 除外）、循环引用、React Compiler 纯度与裸用 `ahooks` `useRequest` 均升级为 `error` 级门禁。
 
 ## 1. 为什么用 Biome 统一治理
 
@@ -15,7 +15,7 @@ description: Biome 统一接管格式化、Lint、导入排序与架构红线，
 本仓用单一工具与单一配置 [`biome.json`](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/biome.json) 接管全部校验，带来两项直接收益：
 
 - **单工具全格式覆盖**：全仓格式化（TS/JS/JSX、JSON/JSONC、Markdown、YAML）、静态 Lint 与 `organizeImports` 导入排序收敛在一处执行，消除工具链互搏。
-- **架构红线升格为编译期阻断**：将 `noBarrelFile`、`noReExportAll`、`noImportCycles`、`useReactCompiler` 与 `style.noRestrictedImports` 全部设为 `error`，本地 `lint-staged` 与 CI 直接拦截越界代码，不再依赖人眼记忆。
+- **架构红线升格为编译期阻断**：将 `noBarrelFile`、`noReExportAll`、`noCommonJs`、`noImportCycles`、`useReactCompiler` 与 `style.noRestrictedImports` 全部设为 `error`，本地 `lint-staged` 与 CI 直接拦截越界代码，不再依赖人眼记忆。
 
 关于 Biome 规则分组语义、`overrides` 匹配顺序与文件排除语法，详见 [Biome 配置参考文档](https://biomejs.dev/reference/configuration/)（读它能核对规则所属分组以及 `overrides` 的覆盖优先级）。
 
@@ -23,7 +23,7 @@ description: Biome 统一接管格式化、Lint、导入排序与架构红线，
 
 ### 架构红线规则与局部豁免
 
-注意 `noRestrictedImports` 属于 **`style` 分组**（非 `correctness`）；为允许封装层本身引入 `useRequest`，`overrides` 显式对 `packages/renderer/src/hooks/useManualRequest.ts` 关闭该规则，同时放宽测试文件的部分检查：
+注意 `noCommonJs` 与 `noRestrictedImports` 属于 **`style` 分组**（非 `correctness`）；`overrides` 对产物输出 `.cjs` 的 `packages/main/**/*` 与 `packages/preload/**/*` 显式豁免 `noCommonJs`，对封装层 `packages/renderer/src/hooks/useManualRequest.ts` 关闭 `noRestrictedImports`，同时放宽测试文件的部分检查：
 
 → 源码：[biome.json](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/biome.json)
 
@@ -36,16 +36,10 @@ description: Biome 统一接管格式化、Lint、导入排序与架构红线，
     "nursery": { "useReactCompiler": "error" },
     "performance": { "noBarrelFile": "error", "noReExportAll": "error" },
     "style": {
+      "noCommonJs": "error",
       "noRestrictedImports": {
         "level": "error",
-        "options": {
-          "paths": {
-            "ahooks": {
-              "message": "禁用直接引用 ahooks useRequest；请求一律使用 src/hooks/useManualRequest.ts",
-              "importNames": ["useRequest"]
-            }
-          }
-        }
+        "options": { "paths": { "ahooks": { "importNames": ["useRequest"] } } }
       }
     },
     "suspicious": { "noImportCycles": "error", "noExplicitAny": "warn" }
@@ -55,6 +49,10 @@ description: Biome 统一接管格式化、Lint、导入排序与架构红线，
   {
     "includes": ["packages/renderer/src/hooks/useManualRequest.ts"],
     "linter": { "rules": { "style": { "noRestrictedImports": "off" } } }
+  },
+  {
+    "includes": ["packages/main/**/*", "packages/preload/**/*"],
+    "linter": { "rules": { "style": { "noCommonJs": "off" } } }
   }
 ]
 ```
@@ -83,7 +81,7 @@ description: Biome 统一接管格式化、Lint、导入排序与架构红线，
 - **格式化基准约定**：全局采用 2 空格缩进、100 列宽、JS 单引号（`quoteStyle: "single"`）、JSX 双引号、强制分号与全尾逗号；Markdown 与 YAML 同样受 `biome check` 与 `lint-staged` 拦截。
 - **目录排除与测试豁免**：`files.includes` 显式排除 `dist`、`node_modules`、`build/resources` 与 `public`；测试文件（`e2e/**/*`、`*.spec.ts`、`*.test.ts`）通过 `overrides` 关闭 `useDomNodeTextContent` 与 `noExplicitAny`。
 - **桶文件判定边界**：`noBarrelFile` 与 `noReExportAll` 不设全局白名单，个别确需桶走评审 + 单条 override 豁免，禁止新增只做重导出的 `index.ts` 或 `export *`；形如 `Xxx/index.tsx` 的一组件一文件夹本体实现不构成桶文件（详见 [React 组件编写规范](/architecture/react-conventions)）。
-- **豁免只加在唯一封装点**：严禁在业务文件通过 `biome-ignore` 绕过 `noRestrictedImports`；所有请求统一走 [useIpc / useManualRequest](/architecture/react-conventions)，仅 `useManualRequest.ts` 本体享有 `overrides` 豁免。
+- **豁免只加在唯一封装点与指定包**：严禁在业务文件通过 `biome-ignore` 绕过 `noRestrictedImports` 或 `noCommonJs`；仅 `useManualRequest.ts` 豁免 `noRestrictedImports`，仅 `packages/main` 与 `packages/preload` 豁免 `noCommonJs`。
 
 ## 延伸阅读
 

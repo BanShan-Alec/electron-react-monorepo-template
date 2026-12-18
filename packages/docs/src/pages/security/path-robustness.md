@@ -89,7 +89,7 @@ if (
 - **规约定位：最佳工程指导而非机械阻断门禁**：
   - 避免依赖 `process.cwd()` 作为代码审查与工程最佳实践遵循，以规避快捷方式偏移风险；仓库不设全局静态门禁脚本阻断。
 - **`import.meta.dirname` 与 `__dirname` 的环境差异**：
-  - 全仓源码为 ESM：Vite / Vitest 配置与构建脚本等直接运行场景（本仓 `build/lib/repo-paths.ts` 的全部消费方）均提供 `import.meta.dirname`，仓库根统一取 `REPO_ROOT`；由转译器输出 CJS 语义的配置（如 Playwright 的 `.ts` 配置）不能用 `import.meta`，那里改用相对路径（Playwright 按配置目录解析产物目录）或 `__dirname`，不要引入该模块。
+  - 全仓源码及根 `package.json` 均为 ESM（仅 `main` / `preload` 豁免）：Vite / Vitest / Playwright 配置与构建脚本均在 ESM 上下文运行，路径推导统一使用 `import.meta.dirname`（仓库根取 `REPO_ROOT`），不混用 `__dirname`；若存在无 `"type": "module"` 边界的独立 CJS 配置才回退相对路径或 `__dirname`（不可引入 `repo-paths.ts`）。
 - **原生二进制与图标须置于 ASAR 外部**：
   - `.node` 原生插件通过 `asarUnpack: ['**/*.node']` 解包，托盘图标通过 `extraResources` 外置到 `process.resourcesPath/buildResources`，确保操作系统底层 API 可直接读取物理文件路径。
 

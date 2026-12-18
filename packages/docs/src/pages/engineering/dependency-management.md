@@ -28,7 +28,7 @@ description: 明确根目录、主进程、渲染层、其他子包、包间拓�
 
 ```ts
 // 节选：主进程 external 由 packages/main/package.json dependencies 自动派生，无需手改配置
-const pkgPath = path.resolve(__dirname, 'package.json');
+const pkgPath = path.resolve(import.meta.dirname, 'package.json');
 const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
 const runtimeDependencies = Object.keys(pkg.dependencies ?? {});
 // ...
