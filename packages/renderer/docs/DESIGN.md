@@ -189,7 +189,7 @@ function DeviceList({ items }: { items: Item[] }) {
 - **滚动只有一层**：内容卡跟着内容长，不给卡片加 `flex-1` + 卡内 `overflow-y-auto`（会与内容区竞争滚动，见 §4），否则内容会在卡下沿被横切成半个字。
 - **日志卡只出现在放得下的状态**：`showsChangelog` 仅在 `available / downloaded / cancelled` 为真；`downloading` 有进度卡、`error` 有警示卡时整卡不渲染，剩余空白交给间距吸收。
 - 空态里进行中只留 spinner，不摆 disabled 的 loading 按钮（标题已经说了「正在检查」）；无字 spinner 下方补一行 `text-xs` 预期时长（如「通常几秒内完成」）。
-- 首次加载用 `Skeleton`；异步动作的进行中用按钮 `loading`，不整卡 Spin。
+- 首次加载用居中 `Spin`（`<Spin delay={300} />`：快照秒回时不闪加载态）；异步动作的进行中用按钮 `loading`，不整卡 Spin。
 - 错误用 `Alert` 给语义结论，原始报文降级为 secondary 文案。
 
 ## 6. 动作层级

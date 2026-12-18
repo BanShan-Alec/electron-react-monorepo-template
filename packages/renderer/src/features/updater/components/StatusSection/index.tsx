@@ -55,7 +55,7 @@ function renderAction(action: UpdaterAction, key: string, compact = false): Reac
   // 空态里按钮独占一行，标题已经把话说完了：检查中的禁用按钮只是把“正在检查”重复第三遍。
   // 进度感只留一个 spinner，把“像按钮但不是按钮”的东西从版面上拿掉。
   if (compact && action.loading) {
-    return <Spin key={key} size="small" />;
+    return <Spin key={key} size="medium" />;
   }
 
   // 尺寸与字重样式收口：compact 真值时继承父级紧凑态，非 compact 按等宽/常规二分

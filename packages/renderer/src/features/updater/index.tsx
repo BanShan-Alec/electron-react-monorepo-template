@@ -1,4 +1,4 @@
-import { Skeleton } from 'antd';
+import { Spin } from 'antd';
 import type React from 'react';
 import { AppInfoHeader } from './components/AppInfoHeader';
 import { ChangelogCard } from './components/ChangelogCard';
@@ -64,9 +64,10 @@ export const UpdaterFeature: React.FC = () => {
             )}
           </>
         ) : (
-          // 初始快照未到达前的占位骨架（网页式 loading 态）：不预置 idle 文案，避免先闪「保持最新」再切真实状态
-          <div aria-busy="true">
-            <Skeleton active title={{ width: 160 }} paragraph={{ rows: 2 }} />
+          // 首屏快照未到达前的占位：居中 spinner，不套卡框（与空态 hero 同为整窗内容）；
+          // delay=300 让快照秒回时不闪加载态
+          <div aria-busy="true" className="my-auto flex items-center justify-center">
+            <Spin delay={300} />
           </div>
         )}
       </div>
