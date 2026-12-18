@@ -72,7 +72,7 @@ export function applyColorScheme(mode: ResolvedTheme): void {
 → 源码：[packages/renderer/src/styles/index.css](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/styles/index.css)
 
 ```css
-/* 节选：两层语义改名决策（完整 15 个语义色与字体令牌见源码 index.css） */
+/* 节选：两层语义改名决策（完整语义色与字体令牌见源码 index.css） */
 @layer base {
   :root {
     --color-bg-primary: var(--ant-color-bg-layout);

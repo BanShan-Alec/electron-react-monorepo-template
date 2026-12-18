@@ -82,7 +82,7 @@ description: Biome 统一接管格式化、Lint、导入排序与架构红线，
 - **可执行校验判据**：提交前在仓库根目录运行 `pnpm lint`（只读全量检查）或 `pnpm lint:fix`（自动修复格式与导入排序），退出码为 `0` 且无 `error` 级诊断即通过。
 - **格式化基准约定**：全局采用 2 空格缩进、100 列宽、JS 单引号（`quoteStyle: "single"`）、JSX 双引号、强制分号与全尾逗号；Markdown 与 YAML 同样受 `biome check` 与 `lint-staged` 拦截。
 - **目录排除与测试豁免**：`files.includes` 显式排除 `dist`、`node_modules`、`build/resources` 与 `public`；测试文件（`e2e/**/*`、`*.spec.ts`、`*.test.ts`）通过 `overrides` 关闭 `useDomNodeTextContent` 与 `noExplicitAny`。
-- **桶文件判定边界**：`noBarrelFile` 与 `noReExportAll` 不设白名单，禁止新增只做重导出的 `index.ts` 或 `export *`；形如 `Xxx/index.tsx` 的一组件一文件夹本体实现不构成桶文件（详见 [React 组件编写规范](/architecture/react-conventions)）。
+- **桶文件判定边界**：`noBarrelFile` 与 `noReExportAll` 不设全局白名单，个别确需桶走评审 + 单条 override 豁免，禁止新增只做重导出的 `index.ts` 或 `export *`；形如 `Xxx/index.tsx` 的一组件一文件夹本体实现不构成桶文件（详见 [React 组件编写规范](/architecture/react-conventions)）。
 - **豁免只加在唯一封装点**：严禁在业务文件通过 `biome-ignore` 绕过 `noRestrictedImports`；所有请求统一走 [useIpc / useManualRequest](/architecture/react-conventions)，仅 `useManualRequest.ts` 本体享有 `overrides` 豁免。
 
 ## 延伸阅读

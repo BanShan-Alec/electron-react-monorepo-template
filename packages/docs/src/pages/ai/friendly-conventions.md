@@ -79,7 +79,7 @@ const Configuration: UserConfig = {
 ## 4. 工程红线与文档同步核查
 
 - **根目录依赖与配置归属**：根 `package.json` 的 `dependencies` 仅允许 `@app/main`；跨包工具的依赖进根 `devDependencies`，配置放仓库根（`biome.json` / `vitest.config.ts` / `commitlint.config.ts` / `changelog.config.ts`），包专属配置进对应包目录。
-- **Node 隔离与路径推导**：渲染层源码禁止引入 `node:fs`、`__dirname` 或 `process`（`tsconfig` 仅凭约定隔离）；Node 脚本与构建配置须通过 `REPO_ROOT` 常量或 `import.meta.dirname` 推导路径，不依赖 `process.cwd()`。
+- **Node 隔离与路径推导**：渲染层源码禁止引入 `node:fs`、`__dirname` 或 `process`（`tsconfig` 仅凭约定隔离）；Node 脚本与构建配置须通过 `REPO_ROOT`（仓库根）或 `__dirname` / `import.meta.dirname`（其余路径）推导路径，不依赖 `process.cwd()`。
 - **文档与代码同 PR 同步**：凡新增或删除目录、模块、导出、脚本或依赖，必须在同一 PR 内更新对应包的 `AGENTS.md`（若触及文档站页面或路径，则同步更新 `packages/docs/src/navigation.ts`）。
 
 ## 延伸阅读
