@@ -1,5 +1,5 @@
 import { SUPPORTED_LOCALES, type SupportedLocale } from '@app/shared/constants/preferences';
-import { i18n } from '@lingui/core';
+import { i18n, type Messages } from '@lingui/core';
 import type { Locale as AntdLocale } from 'antd/es/locale';
 import enUS from 'antd/locale/en_US';
 import zhCN from 'antd/locale/zh_CN';
@@ -21,6 +21,31 @@ export function getAntdLocale(locale: SupportedLocale): AntdLocale {
  */
 const loadedLocales = new Set<SupportedLocale>();
 
+function registerMessages(locale: SupportedLocale, messages: Messages): void {
+  if (loadedLocales.has(locale)) {
+    return;
+  }
+  i18n.load(locale, messages);
+  loadedLocales.add(locale);
+}
+
+function activate(locale: SupportedLocale): void {
+  i18n.activate(locale);
+
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = locale;
+  }
+}
+
+/**
+ * 同步激活（调用方已静态内联语言包，如 updater 入口）：
+ * 不经过动态 import，调用返回即可渲染目标语言
+ */
+export function activateLocaleSync(locale: SupportedLocale, messages: Messages): void {
+  registerMessages(locale, messages);
+  activate(locale);
+}
+
 /**
  * 运行时通过动态 import 按需加载语言包 Chunk，避免所有语种打包进主 Bundle
  */
@@ -29,20 +54,15 @@ export async function dynamicActivate(locale: SupportedLocale): Promise<void> {
     if (locale === 'en-US') {
       // @ts-expect-error .po format is transformed by @lingui/vite-plugin at build time
       const { messages } = await import('./en-US/messages.po');
-      i18n.load('en-US', messages);
+      registerMessages('en-US', messages);
     } else {
       // @ts-expect-error .po format is transformed by @lingui/vite-plugin at build time
       const { messages } = await import('./zh-CN/messages.po');
-      i18n.load('zh-CN', messages);
+      registerMessages('zh-CN', messages);
     }
-    loadedLocales.add(locale);
   }
 
-  i18n.activate(locale);
-
-  if (typeof document !== 'undefined') {
-    document.documentElement.lang = locale;
-  }
+  activate(locale);
 }
 
 export { i18n };
