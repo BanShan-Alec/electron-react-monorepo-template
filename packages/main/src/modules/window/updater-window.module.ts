@@ -1,5 +1,9 @@
 import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
-import { STARTUP_THEME_QUERY_KEY, WINDOW_IDS } from '@app/shared/constants/windows';
+import {
+  STARTUP_LANGUAGE_QUERY_KEY,
+  STARTUP_THEME_QUERY_KEY,
+  WINDOW_IDS,
+} from '@app/shared/constants/windows';
 import { app, BrowserWindow, screen } from 'electron';
 import type { AppInitConfig } from '../../env/app-init-config';
 import { getPackedEnvArgument } from '../../env/runtime-env';
@@ -44,6 +48,8 @@ export class UpdaterWindowModule implements AppModule {
 
     // 显式主题链同 home 窗口：backgroundColor 与 renderer 首帧 query 使用同一解析值
     const resolvedTheme = resolveNativeTheme(getAppConfigStore().get('theme'));
+    // 首帧语言链：渲染入口挂载前据此加载语言包，避免首帧回退 Source-as-Key 中文
+    const startupLanguage = getAppConfigStore().get('language');
 
     // 尺寸随工作区收缩 + 视觉居中：固定高度在 150% 缩放的笔记本上会让窗口底部（含右上角关闭钮）掉出屏幕
     // 跟随主窗口所在显示器（多屏下别把窗口甩到主屏），无主窗口时回落主显示器
@@ -135,10 +141,14 @@ export class UpdaterWindowModule implements AppModule {
     if (this.renderer instanceof URL) {
       const url = new URL(this.renderer.href);
       url.searchParams.set(STARTUP_THEME_QUERY_KEY, resolvedTheme);
+      url.searchParams.set(STARTUP_LANGUAGE_QUERY_KEY, startupLanguage);
       await browserWindow.loadURL(url.href);
     } else {
       await browserWindow.loadFile(this.renderer.path, {
-        query: { [STARTUP_THEME_QUERY_KEY]: resolvedTheme },
+        query: {
+          [STARTUP_THEME_QUERY_KEY]: resolvedTheme,
+          [STARTUP_LANGUAGE_QUERY_KEY]: startupLanguage,
+        },
       });
     }
 
