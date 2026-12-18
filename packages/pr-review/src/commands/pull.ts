@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { formatDashboard } from '../core/dashboard.ts';
 import { findLatestReviewFile, parseExistingDashboard } from '../core/diff.ts';
 import { fetchOcrResult, fetchPrComments, getLatestRunInfo } from '../core/ocr.ts';
@@ -16,8 +15,7 @@ import {
 import { fail, probe, safeParseJson } from '../utils/process.ts';
 
 // 产物收敛到 packages/pr-review/reviews 目录
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PACK_ROOT = path.resolve(__dirname, '../..');
+const PACK_ROOT = path.resolve(import.meta.dirname, '../..');
 const REVIEWS_DIR = path.join(PACK_ROOT, 'reviews');
 const ARTIFACT_CACHE_DIR = path.join(REVIEWS_DIR, '.cache');
 
