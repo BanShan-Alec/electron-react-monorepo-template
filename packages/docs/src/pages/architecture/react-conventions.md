@@ -87,16 +87,21 @@ export const CounterCard = memo(_CounterCard);
 ```ts
 // 节选：useEffect 订阅主进程状态与进度推送，并在 cleanup 成对取消
 useEffect(() => {
-  void bootstrap();
+  // 状态流转订阅：onStateChanged 为粘性通道，订阅瞬间即重放最新快照（含开窗即查判定）
+  const unsubState = subscribeIpc('updater.onStateChanged', (next) => {
+    setSnapshot(next);
+    if (!autoCheckEvaluatedRef.current) {
+      autoCheckEvaluatedRef.current = true;
+      if (shouldAutoCheckOnOpen(next.state)) {
+        void runAction(callIpc('updater.check', { source: 'window-auto' }));
+      }
+    }
+  });
 
-  // 状态流转订阅
-  const unsubState = subscribeIpc('updater.onStateChanged', applyEvent);
-
-  // 下载进度流式订阅：进度不是完整快照，仅前迸 revision 并叠加在前一状态上
+  // 下载进度流式订阅：进度不是完整快照，仅叠加在前一状态上
   const unsubProgress = subscribeIpc('updater.onProgressChanged', (progress) => {
-    revisionRef.current += 1;
     // 只有正在下载时才叠加进度：取消/失败后迟到的进度事件不得把状态拨回 downloading
-    setSnapshot((prev) => (prev.state === 'downloading' ? { ...prev, progress } : prev));
+    setSnapshot((prev) => (prev?.state === 'downloading' ? { ...prev, progress } : prev));
   });
 
   return () => {
@@ -109,7 +114,7 @@ useEffect(() => {
 ## 3. 桌面端避坑注意事项
 
 - **不要为了“清零”而盲删必要的 `useCallback`**：避免样板式 `useMemo` / `useCallback`；但如 DOM 测量观察者或稳定性敏感的 Effect 依赖仍可按实际引用需求保留显式 `useCallback`。
-- **IPC 订阅防陈旧闭包**：`useEffect` 监听回调读取最新状态时，应优先使用函数式更新 `setSnapshot((prev) => ...)` 或 `useRef` 镜像（如 `latestEventRef`），避免捕获挂载期旧值。
+- **IPC 订阅防陈旧闭包**：`useEffect` 监听回调读取最新状态时，应优先使用函数式更新 `setSnapshot((prev) => ...)`，避免捕获挂载期旧值。
 - **Props 命名与导出一致性**：新写组件统一声明具名 `export interface <ComponentName>Props`（禁止 `I` 前缀与行内类型），展示组件统一采用 `export const Xxx = memo(_Xxx)` 具名导出。
 - **禁止在组件中裸写 `console.log`**：生产构建不会将 renderer `console` 落盘，业务与异常叙事应统一走全局 `logger`。
 

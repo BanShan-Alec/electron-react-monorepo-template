@@ -6,8 +6,6 @@ import { updaterService } from '../services/updater.service';
 import { handleTraced } from '../telemetry/ipc-tracer';
 
 export function registerUpdaterControllers(): void {
-  handleTraced(IPC_CHANNELS.UPDATER_GET_STATE, () => updaterService.getSnapshot());
-
   handleTraced(IPC_CHANNELS.UPDATER_CHECK, { schema: updaterCheckInputSchema }, ({ source }) =>
     updaterService.check(source),
   );

@@ -93,8 +93,6 @@ export const apiBridge: ElectronApi = {
       invokeTraced(IPC_CHANNELS.SHELL_OPEN_EXTERNAL, url, options),
   },
   updater: {
-    getState: (_payload, options) =>
-      invokeTraced(IPC_CHANNELS.UPDATER_GET_STATE, undefined, options),
     check: (input: UpdaterCheckInput, options) =>
       invokeTraced(IPC_CHANNELS.UPDATER_CHECK, input, options),
     download: (_payload, options) =>
