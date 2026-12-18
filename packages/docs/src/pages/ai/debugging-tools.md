@@ -51,6 +51,7 @@ flowchart TD
 本仓库在 `launchElectronApp()` 中固定走 `_electron.launch` 链路，并在启动前注入隔离目录与清理宿主环境变量，保证测试稳定性：
 
 → 源码：[e2e/helpers/electron.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/helpers/electron.ts)（节选）
+
 ```ts
 const launchEnv: Record<string, string> = {};
 for (const [key, value] of Object.entries(process.env)) {

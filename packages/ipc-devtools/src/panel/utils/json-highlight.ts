@@ -1,12 +1,6 @@
 /** JSON 着色 token 类型：面板只需要区分这几类，够用即可 */
 export type JsonTokenType =
-  | 'key'
-  | 'string'
-  | 'number'
-  | 'boolean'
-  | 'null'
-  | 'punctuation'
-  | 'plain';
+  'key' | 'string' | 'number' | 'boolean' | 'null' | 'punctuation' | 'plain';
 
 export interface JsonToken {
   type: JsonTokenType;

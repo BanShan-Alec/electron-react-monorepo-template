@@ -21,6 +21,7 @@ description: 把模板转为自己项目的八组原子任务，提供引导 Age
 按照文档 §2 中的八组原子任务依次执行，将当前模板改造成我自己的桌面端项目。
 
 执行要求：
+
 1. 任务 1 请遵循命名规约与推导规则（若我未单独提供，请主动向我确认应用英文名、中文/展示名与 App ID，或按规则安全推导）；
 2. 严格以每个任务给出的“判据”作为完成标准，逐项验证通过后再进入下一任务；
 3. 全部任务完成后，运行任务 8 的收尾门禁命令，确保没有模板坐标残留且全仓检查全绿。
@@ -38,6 +39,7 @@ description: 把模板转为自己项目的八组原子任务，提供引导 Age
 全仓身份由根 `package.json` 单一真源解析（[build/lib/app-identity.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/build/lib/app-identity.ts) 消费），更新以下核心字段即可贯通打包产物名、主进程发布源与窗口标题（注意 `author.url` 为构建期必填项，缺失会在 `requireDisplayField` 直接中断构建）：
 
 → 源码：[package.json](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/package.json)（节选）
+
 ```jsonc
 {
   "name": "electron-react-monorepo-template",
@@ -60,6 +62,7 @@ description: 把模板转为自己项目的八组原子任务，提供引导 Age
 #### 字段规约与推导规则（供 Agent / 人工参考）
 
 若未显式指定字段值，执行者应遵循以下确定性规则：
+
 - **`name`**：必须满足纯小写正则 `/^[a-z0-9-_]+$/`（严禁空格、大写与 `@/` 等特殊符号，否则会被 `pnpm verify:prebuild` 拦截）；默认由仓库根目录名推导。
 - **`productName`**：桌面窗口标题、安装器与快捷方式展示名；默认由 `name` 转为 Title Case。
 - **`appId`**：应用全局唯一标识（Windows AUMID、macOS Bundle Identifier）；推荐反向域名 `com.<org-or-author>.<clean-name>`。

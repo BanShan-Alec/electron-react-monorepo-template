@@ -17,15 +17,15 @@
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
-    "usb": "^3.2.1"
+    "usb": "^3.3.1"
   },
   "devDependencies": {
     "@app/preload": "workspace:*",
     "@app/renderer": "workspace:*",
     "@app/shared": "workspace:*",
     "@app/tsconfig": "workspace:*",
-    "@sentry/electron": "^8.3.0",
-    "@sentry/vite-plugin": "^5.4.0",
+    "@sentry/electron": "^8.5.0",
+    "@sentry/vite-plugin": "^11.27.0",
     "electron-log": "^5.4.4",
     "electron-store": "^12.0.0",
     "typescript": "catalog:",

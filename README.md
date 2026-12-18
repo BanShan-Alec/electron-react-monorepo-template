@@ -22,7 +22,7 @@ Electron 桌面端工程化解法合集：按前端工程化 9 大维度组织�
 <a href="AGENTS.md">AGENTS.md</a>
 </p>
 <p>
-Electron 45 · React 19 · Vite 8 · TypeScript 6 · Antd 6 · TailwindCSS 4 · Zod · LinguiJS · Biome · Playwright · Vitest
+Electron 45 · React 19 · Vite 8 · TypeScript 7 · Antd 6 · TailwindCSS 4 · Zod · LinguiJS · Biome · Playwright · Vitest
 </p>
 
 </div>
