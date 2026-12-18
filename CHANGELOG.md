@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.16.2
+
+[compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.16.1...v1.16.2)
+
+### 🩹 缺陷修复 (Bug Fixes)
+
+- **updater:** 放大检查中加载图标并将首屏骨架改为延迟 Spin ([#156](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/156))
+- **deps:** 回滚 Sentry 工具链至 v1.16.0 可用版本 ([#157](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/157))
+
+### ❤️ Contributors
+
+- 半山Alec ([@BanShan-Alec](https://github.com/BanShan-Alec))
+
 ## v1.16.1
 
 [compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.16.0...v1.16.1)
