@@ -4,7 +4,7 @@ import type { SpanContext, SpanRecord, TracedIpcPayload } from '@app/shared/type
 import type { IpcMainInvokeEvent } from 'electron';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { AppError } from '../../src/errors/AppError';
+import { AppError } from '../../src/errors/app-error';
 import { getIpcRecorder } from '../../src/telemetry/ipc-recorder';
 import {
   type HandleTracedDeps,

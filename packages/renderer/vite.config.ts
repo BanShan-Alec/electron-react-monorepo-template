@@ -6,13 +6,15 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { APP_IDENTITY } from '../../build/lib/app-identity.ts';
 import { ensureRepoEnv } from '../../build/lib/env.ts';
+import { REPO_ROOT } from '../../build/lib/repo-paths.ts';
 import { getSentryBuildOptions } from '../../build/lib/sentry-options.ts';
 import { appTitlePlugin } from './plugins/app-title.ts';
 import { startupShellInlinePlugin } from './plugins/startup/shell-plugin.ts';
 
 const currentDir = import.meta.dirname;
-const rootDir = ensureRepoEnv(currentDir);
-const sentryOptions = getSentryBuildOptions(currentDir);
+ensureRepoEnv();
+const rootDir = REPO_ROOT;
+const sentryOptions = getSentryBuildOptions();
 
 // https://vite.dev/config/
 export default defineConfig({

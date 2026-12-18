@@ -10,7 +10,7 @@ const currentDir = import.meta.dirname;
  * - background.js：MV3 service worker（manifest 声明 `"type": "module"`）
  * - manifest.json：来自 public/，原样拷贝
  *
- * sw-preload.cjs 由 vite.preload.config.ts 单独构建（CommonJS，不能与页面产物共用配置）。
+ * extension-bridge.cjs 由 vite.extension-bridge.config.ts 单独构建（CommonJS，不能与页面产物共用配置）。
  */
 export default defineConfig({
   root: currentDir,

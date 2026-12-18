@@ -1,7 +1,7 @@
 import { ErrorCode } from '@app/shared/constants/error-codes';
 import type { CalculateInput } from '@app/shared/schemas/calculator';
 import type { CalculateResult } from '@app/shared/types/calculator';
-import { AppError } from '../errors/AppError';
+import { AppError } from '../errors/app-error';
 
 export class CalculatorService {
   calculate(input: CalculateInput): CalculateResult {

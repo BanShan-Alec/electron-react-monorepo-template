@@ -1,8 +1,8 @@
 import { IPC_DEVTOOLS_WC_ID_GLOBAL } from '@app/shared/constants/ipc-devtools';
 import { app, BrowserWindow, session, type WebContents } from 'electron';
-import type { AppModule } from '../AppModule';
-import { isPackaged, isTest } from '../env';
-import type { ModuleContext } from '../ModuleContext';
+import { isPackaged, isTest } from '../env/runtime-env';
+import type { AppModule } from '../runtime/app-module';
+import type { ModuleContext } from '../runtime/module-context';
 import { getIpcRecorder } from '../telemetry/ipc-recorder';
 import { resolveIpcDevtoolsActivation } from './ipc-devtools/activation';
 import { IpcDevtoolsBridge } from './ipc-devtools/bridge';
@@ -91,7 +91,7 @@ export class IpcDevtoolsModule implements AppModule {
     const bridge = new IpcDevtoolsBridge({
       session: session.defaultSession,
       extensionPath: paths.extensionPath,
-      swPreloadPath: paths.swPreloadPath,
+      extensionBridgePath: paths.extensionBridgePath,
       recorder: getIpcRecorder(),
       log: (message, ...args) => this.logger.info(message, ...args),
     });

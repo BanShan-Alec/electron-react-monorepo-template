@@ -11,9 +11,10 @@ import { contextBridge, ipcRenderer } from 'electron';
 import type { SwGlobals } from './chrome';
 
 /**
- * service worker preload（构建为 dist/sw-preload.cjs）
+ * 扩展桥（构建为 dist/extension-bridge.cjs）
  *
- * 运行在扩展 service worker 的隔离世界，是主进程唯一能触达的扩展进程内代码：
+ * 注册为扩展 service worker 的 Electron preload，运行在该 service worker 的隔离世界，
+ * 是主进程唯一能触达的扩展进程内代码：
  * `ServiceWorkerMain.send` → 这里的 `ipcRenderer.on` → `executeInMainWorld` →
  * service worker 主世界（src/background.ts 挂的全局函数）。
  *

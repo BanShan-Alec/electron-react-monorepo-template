@@ -5,11 +5,13 @@ import { parseArgs } from 'node:util';
 import electronPath from 'electron';
 import { build, createServer, type Plugin, type ViteDevServer } from 'vite';
 import { ensureRepoEnv } from '../build/lib/env.ts';
+import { REPO_ROOT } from '../build/lib/repo-paths.ts';
 import { ensureNoAppInstanceRunning } from './instance-guard.ts';
 import { ensurePortsAvailable, killProcessTree } from './port-guard.ts';
 
-// 统一从 build/lib/env.ts 幂等注入根 .env 到 process.env（外部注入优先），并向上锁定仓库根
-const ROOT_DIR = ensureRepoEnv(__dirname);
+// 统一从 build/lib/env.ts 幂等注入根 .env 到 process.env（外部注入优先），仓库根由 REPO_ROOT 锚定
+ensureRepoEnv();
+const ROOT_DIR = REPO_ROOT;
 
 // MODE 由 package.json 脚本经 cross-env 注入(dev=development / preview=production)。
 // 未注入时归一为 production:主进程的 isDev / isProd 与窗口加载路径统一按生产语义,
@@ -21,7 +23,7 @@ if (!process.env.MODE) {
   process.env.MODE = 'production';
 }
 
-// 与主进程 devServerUrl 的判定同源（见 packages/main/src/env.ts）：
+// 与主进程 devServerUrl 的判定同源（见 packages/main/src/env/runtime-env.ts）：
 // 只有 MODE=development 才会消费 renderer dev server，其余形态一律加载 dist 产物
 const isDevSession = process.env.MODE === 'development';
 const LOG_PREFIX = isDevSession ? '[dev]' : '[preview]';
@@ -174,8 +176,8 @@ async function startRendererDevServer(): Promise<ViteDevServer> {
 /**
  * 构建 IPC 调试面板的 DevTools 扩展产物（dev-only）。
  *
- * 页面产物与 service worker preload 分属两个 Vite 配置：前者会清空 dist，
- * 因此必须先页面后 preload。主进程启动时按 `resolveExtensionPaths` 定位产物，
+ * 页面产物与扩展桥（extension-bridge.cjs）分属两个 Vite 配置：前者会清空 dist，
+ * 因此必须先页面后扩展桥。主进程启动时按 `resolveExtensionPaths` 定位产物，
  * 缺失时静默降级（面板不出现），所以这里失败也不该阻断开发会话。
  *
  * 固定用 production mode：扩展是静态资源，不需要 HMR；而 development 条件会
@@ -189,7 +191,7 @@ async function buildIpcDevtoolsExtension(): Promise<void> {
       root,
       mode: 'production',
       configLoader: 'bundle',
-      configFile: path.join(root, 'vite.preload.config.ts'),
+      configFile: path.join(root, 'vite.extension-bridge.config.ts'),
     });
   } catch (err) {
     console.warn(`${LOG_PREFIX} IPC 调试面板扩展构建失败，本次会话不提供 IPC 面板：`, err);

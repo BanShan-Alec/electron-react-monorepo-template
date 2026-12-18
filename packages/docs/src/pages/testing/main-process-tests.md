@@ -93,7 +93,7 @@ it('does not quit when minimizeToTray is true and not quitting', () => {
   const terminator = new ApplicationTerminatorOnLastWindowClose();
   terminator.enable({
     app: mockApp,
-  } as unknown as import('@app/main/ModuleContext').ModuleContext);
+  } as unknown as import('@app/main/runtime/module-context').ModuleContext);
 
   mockApp.emit('window-all-closed');
 
@@ -107,7 +107,7 @@ it('does not quit when minimizeToTray is true and not quitting', () => {
 
 ```bash
 pnpm test                                                              # 运行全仓（含主进程）单元测试
-pnpm exec vitest run -c .config/vitest.config.ts packages/main/tests/unit/updater-service.test.ts  # 单跑指定主进程测试文件
+pnpm exec vitest run packages/main/tests/unit/updater-service.test.ts  # 单跑指定主进程测试文件
 ```
 
 - **官方文档**：[Vitest Mocking Guide](https://vitest.dev/guide/mocking.html) — 读它能解决什么：掌握 `vi.mock` 外部模块替换、`vi.spyOn` 边界打桩与 `vi.restoreAllMocks()` 的作用域清理规则。

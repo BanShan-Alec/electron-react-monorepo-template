@@ -1,8 +1,8 @@
 import { WINDOW_IDS } from '@app/shared/constants/windows';
 import type { AppConfig } from '@app/shared/schemas/config';
 import { nativeTheme } from 'electron';
-import type { AppModule } from '../AppModule';
-import type { ModuleContext } from '../ModuleContext';
+import type { AppModule } from '../runtime/app-module';
+import type { ModuleContext } from '../runtime/module-context';
 import { getLogManager } from './log.module';
 import { canUpdateTitleBarOverlay, getTitleBarOverlayOptions } from './window/titlebar-overlay';
 import { getWindow } from './window/window-registry';

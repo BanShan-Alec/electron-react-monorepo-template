@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { join, relative } from 'node:path';
-import { findRepoRoot } from '../build/lib/repo-paths.ts';
+import { REPO_ROOT } from '../build/lib/repo-paths.ts';
 
 interface VerificationResult {
   valid: boolean;
@@ -73,7 +73,7 @@ function verifyDesignSystem(rootDir: string): string[] {
  * 新增运行时依赖需人工确认是否外置；原「dependencies 与 external 双向对齐」门禁已删除。
  */
 export async function verifyPrebuild(): Promise<VerificationResult> {
-  const rootDir = findRepoRoot(__dirname);
+  const rootDir = REPO_ROOT;
   const errors: string[] = [];
 
   console.log('🔍 [verify-prebuild] 开始执行打包前置静态门禁校验...');

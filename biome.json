@@ -12,8 +12,7 @@
       "!!**/node_modules",
       "!!**/build/resources",
       "!!**/out",
-      "!!**/public",
-      "!!**/.config"
+      "!!**/public"
     ]
   },
   "formatter": {

@@ -22,7 +22,7 @@ description: 梳理环境变量从哪里生成、在哪里消费、固定 EL_ �
 | **4**  | 共享默认值（根 `.env` 与 `.env.example`）        | 入库唯一默认真源  | `EL_*`（进运行时）、`DEV_*_PORT` / `MAX_ASAR_SIZE_MB`（仅脚本）           |
 
 - **固定前缀即安全边界**：采用全局固定前缀 `EL_`（定义于 [packages/shared/src/constants/env.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/src/constants/env.ts)）同时防 OS 环境变量撞名与划定入包边界——带 `EL_` 前缀才进客户端运行时，不带前缀只留给构建、开发与 CI 脚本，不在 `.env` 设动态前缀开关（避免「改了前缀但代码键名未变」的假可配陷阱）。
-- **严禁子包私建 `.env`**：[packages/renderer/vite.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/vite.config.ts) 与构建脚本统一调用 [build/lib/env.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/build/lib/env.ts) 的 `ensureRepoEnv()` 向上锁定仓库根，仅在 `process.env[key] === undefined` 时幂等回填，禁止覆盖外部注入。
+- **严禁子包私建 `.env`**：[packages/renderer/vite.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/vite.config.ts) 与构建脚本统一调用 [build/lib/env.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/build/lib/env.ts) 的 `ensureRepoEnv()` 幂等加载根 `.env`（仓库根由 `REPO_ROOT` 锚定），仅在 `process.env[key] === undefined` 时回填，禁止覆盖外部注入。
 - **分层解析参考**：关于 Vite `loadEnv` 对 `.env`、`.env.[mode]` 与 `.local` 文件的合并规则，详见 [Vite 环境变量与模式文档](https://vite.dev/guide/env-and-mode)。
 
 ## 2. 哪里消费：四类消费面与流向图
@@ -49,7 +49,7 @@ flowchart LR
 
 为什么不把 `.env` 直接放进打包安装目录（`extraResources`）？因为安装在 macOS `.app/Contents/Resources` 或 Windows `Program Files` 下的独立文件脱离 `app.asar` 完整性校验，会同时破坏 Apple 签名、触发无管理员写权限问题并在 OTA 更新时被覆盖；而在主进程入口用内存回填 `process.env` 既受 ASAR 保护、零启动磁盘 I/O，又让业务代码在 dev 与 packed 下保持同一套 `process.env.EL_*` 读法。渲染层仍**严禁读取 `import.meta.env.VITE_*`**，否则打包写死后无法靠外部环境变量切环境（透传细节见 [窗口初始传参](/architecture/window-params)）。
 
-→ 源码：[packages/main/src/env.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/env.ts)
+→ 源码：[packages/main/src/env/runtime-env.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/env/runtime-env.ts)
 
 ```ts
 // 节选：入口模块最早期内存回填 process.env，仅补 undefined 空位
@@ -74,8 +74,8 @@ export function hydrateBundledRuntimeEnv(
 - **仅构建 / 开发脚本使用**（不带 `EL_` 前缀）：在 [.env.example](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.env.example) 与 `.env` 登记键名 → 在脚本入口调 `ensureRepoEnv()` 后直接读 `process.env.<KEY>`，**不要加入 `RUNTIME_ENV_KEYS`**。
 - **主进程与渲染层运行时共用**（统一 `EL_` 前缀，支持同名外部覆写）：
   1. 在 `.env.example` 与 `.env` 以 `EL_<KEY>` 登记默认值；
-  2. 在 [packages/shared/src/constants/env.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/src/constants/env.ts) 的 `RUNTIME_ENV_KEYS` 与 [packages/main/src/env.d.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/env.d.ts) 的 `NodeJS.ProcessEnv` 同步加键；
-  3. 若需暴露给渲染层，在 [packages/shared/src/types/env.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/src/types/env.ts) 的 `AppRuntimeEnv` 补字段，并在 `packages/main/src/env.ts` 的 `getRuntimeEnvSnapshot()` 从 `process.env` 提取该值。
+  2. 在 [packages/shared/src/constants/env.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/src/constants/env.ts) 的 `RUNTIME_ENV_KEYS` 与 [packages/main/src/env/globals.d.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/env/globals.d.ts) 的 `NodeJS.ProcessEnv` 同步加键；
+  3. 若需暴露给渲染层，在 [packages/shared/src/types/env.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/src/types/env.ts) 的 `AppRuntimeEnv` 补字段，并在 `packages/main/src/env/runtime-env.ts` 的 `getRuntimeEnvSnapshot()` 从 `process.env` 提取该值。
 - **CI 机密凭证**：只登记进 `.env.example` 底部注释清单并在 GitHub Repository Secrets 配置，不写入 `.env`。
 
 ## 4. 验收与安全红线

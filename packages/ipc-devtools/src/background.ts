@@ -9,7 +9,7 @@ import type { ExtensionPort, SwGlobals } from './chrome';
 /**
  * 扩展 service worker：主进程与面板之间的中转站。
  *
- * - 主进程 → SW：`ServiceWorkerMain.send` 触发 SW preload，preload 经
+ * - 主进程 → SW：`ServiceWorkerMain.send` 触发扩展桥，扩展桥经
  *   `contextBridge.executeInMainWorld` 调用本文件挂到主世界的 `__ipcDevtoolsDispatch`
  * - 面板 → SW：`chrome.runtime.connect` 端口，面板消息先入队，等主进程轮询取走
  *

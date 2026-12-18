@@ -1,13 +1,15 @@
 import fs from 'node:fs';
 import { join } from 'node:path';
 import type { AfterPackContext, Configuration } from 'electron-builder';
+import { IPC_DEVTOOLS_MANIFEST_FILE } from '../packages/shared/src/constants/ipc-devtools';
 import { APP_IDENTITY } from './lib/app-identity';
+import { REPO_ROOT } from './lib/repo-paths';
 
-// 基于当前构建脚本目录确定全局确定的根目录
-const ROOT_DIR = join(__dirname, '..');
+// electron-builder 的 .ts 配置经 jiti 加载（支持 import.meta.dirname），仓库根统一取 REPO_ROOT
+const ROOT_DIR = REPO_ROOT;
 
 /**
- * IPC 调试面板扩展产物目录（未打包目录：manifest.json + sw-preload.cjs）
+ * IPC 调试面板扩展产物目录（未打包目录：manifest.json + extension-bridge.cjs）
  *
  * 打包态不能放进 asar：`session.registerPreloadScript` 需要真实的文件路径。
  * 随包分发并由主进程默认加载（`IPC_DEVTOOLS=0` 可关闭）。
@@ -16,7 +18,7 @@ const IPC_DEVTOOLS_DIST = join(ROOT_DIR, 'packages', 'ipc-devtools', 'dist');
 
 /** 扩展产物是否可用（缺失时静默跳过，不阻断打包） */
 function hasIpcDevtoolsDist(): boolean {
-  const ready = fs.existsSync(join(IPC_DEVTOOLS_DIST, 'manifest.json'));
+  const ready = fs.existsSync(join(IPC_DEVTOOLS_DIST, IPC_DEVTOOLS_MANIFEST_FILE));
   if (!ready) {
     console.warn(
       '[electron-builder] 未找到 packages/ipc-devtools/dist，本次打包不含 IPC 调试面板（先执行 pnpm --filter @app/ipc-devtools build）',

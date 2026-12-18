@@ -50,7 +50,7 @@ flowchart TB
 ## 3. 桌面端避坑注意事项
 
 - **勿将提示词当成硬门禁**：`AGENTS.md` 与 `.agents/rules/` 负责对齐语义与上下文，真正阻断非法导入、循环依赖或沙箱越权仍依赖 TypeScript、`Biome`、`verify:prebuild` 与 CI 门禁。
-- **勿遗漏孤岛测试入口**：根 `pnpm test` 刻意排除了 `packages/pr-review` 与性能基准测试（见 [.config/vitest.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.config/vitest.config.ts)），改动该包后不可仅凭根测试绿灯就判定通过。
+- **勿遗漏孤岛测试入口**：根 `pnpm test` 刻意排除了 `packages/pr-review` 与性能基准测试（见 [vitest.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/vitest.config.ts)），改动该包后不可仅凭根测试绿灯就判定通过。
 - **严守进程隔离边界**：在渲染层不得引入 `node:fs`、`__dirname` 或 `process`（`tsconfig` 仅靠白名单约定未做硬报错，见根 `AGENTS.md` §7），原生系统能力必须经由 `preload` 安全桥接暴露。
 
 ## 延伸阅读

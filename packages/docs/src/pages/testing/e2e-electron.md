@@ -24,7 +24,7 @@ description: Playwright 原生 `_electron` 真实拉起应用产物，采用 Wor
 
 ```mermaid
 flowchart LR
-    Config[".config/playwright.config.ts<br/>workers: 1 · fullyParallel: false"] --> Fixture["Worker 夹具 e2e/helpers/fixture.ts"]
+    Config["e2e/playwright.config.ts<br/>workers: 1 · fullyParallel: false"] --> Fixture["Worker 夹具 e2e/helpers/fixture.ts"]
     Fixture -->|"单 Worker 启动一次"| Launch["launchElectronApp()"]
     Launch -->|"--user-data-dir=temp · MODE=test · shell stub"| App["Electron 主进程 + firstWindow"]
     App --> Specs["各 Spec 复用 electronApp / page"]
@@ -105,14 +105,13 @@ const cleanup = async () => {
 
 ### 单 Worker 串行配置与运行命令
 
-配置层强制关闭并发（`workers: 1`、`fullyParallel: false`），并在失败时保留 trace 与截图；日常通过 `pnpm test:e2e`（需先有构建产物）或 `pnpm test:e2e:build`（先 `pnpm run build` 再测）执行，异常退出时自动留存 `test-results/` 供排查。
+配置层强制关闭并发（`workers: 1`、`fullyParallel: false`），并在失败时保留 trace 与截图；日常通过 `pnpm test:e2e`（需先有构建产物）或 `pnpm test:e2e:build`（先 `pnpm run build` 再测）执行，异常退出时自动留存 `e2e/test-results/` 供排查。配置用 `.ts` 由 Playwright 转译加载（CJS 语义，不能用 `import.meta`）；产物目录写成相对路径即可——`outputDir` 与 html `outputFolder` 都按**配置目录**解析，不需要 `__dirname`。
 
-→ 源码：[.config/playwright.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.config/playwright.config.ts)
+→ 源码：[e2e/playwright.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/playwright.config.ts)
 
 ```ts
 // 节选：强制单 Worker 串行执行，避免多窗口焦点与系统资源争抢
 export default defineConfig({
-  testDir: path.join(ROOT_DIR, 'e2e'),
   timeout: 45000,
   fullyParallel: false,
   workers: 1, // Electron E2E must run sequentially to avoid display/process lock conflicts

@@ -11,5 +11,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src", "tests", "vite.config.ts", "vite.preload.config.ts"]
+  "include": ["src", "tests", "vite.config.ts", "vite.extension-bridge.config.ts"]
 }

@@ -1,12 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  IPC_DEVTOOLS_BRIDGE_FILE,
+  IPC_DEVTOOLS_MANIFEST_FILE,
+} from '@app/shared/constants/ipc-devtools';
 
 /** DevTools 扩展产物的定位结果 */
 export interface IpcDevtoolsPaths {
   /** 未打包扩展目录（含 manifest.json） */
   extensionPath: string;
-  /** service worker preload 脚本（CommonJS） */
-  swPreloadPath: string;
+  /** 扩展桥脚本（CommonJS，注册到扩展 service worker 的 preload） */
+  extensionBridgePath: string;
 }
 
 /** 覆盖扩展目录的环境变量：产物不在默认位置时用它指路 */
@@ -60,13 +64,13 @@ export function resolveExtensionPaths(
   resourcesPath?: string,
 ): IpcDevtoolsPaths | null {
   for (const dir of extensionCandidates(appPath, env, resourcesPath)) {
-    const manifest = path.join(dir, 'manifest.json');
+    const manifest = path.join(dir, IPC_DEVTOOLS_MANIFEST_FILE);
     if (!fs.existsSync(manifest)) continue;
 
-    const swPreloadPath = path.join(dir, 'sw-preload.cjs');
-    if (!fs.existsSync(swPreloadPath)) continue;
+    const extensionBridgePath = path.join(dir, IPC_DEVTOOLS_BRIDGE_FILE);
+    if (!fs.existsSync(extensionBridgePath)) continue;
 
-    return { extensionPath: dir, swPreloadPath };
+    return { extensionPath: dir, extensionBridgePath };
   }
   return null;
 }

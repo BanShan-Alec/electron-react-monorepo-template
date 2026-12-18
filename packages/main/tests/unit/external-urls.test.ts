@@ -1,7 +1,7 @@
 import { PROJECT_DOCS_URL } from '@app/shared/constants/docs';
 import { ErrorCode } from '@app/shared/constants/error-codes';
 import { describe, expect, it, vi } from 'vitest';
-import { AppError } from '../../src/errors/AppError';
+import { AppError } from '../../src/errors/app-error';
 import { isAllowedExternalUrl, openExternalUrl } from '../../src/modules/security/external-urls';
 
 describe('external-urls security policy', () => {

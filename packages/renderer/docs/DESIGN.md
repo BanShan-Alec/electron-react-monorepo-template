@@ -217,5 +217,5 @@ function DeviceList({ items }: { items: Item[] }) {
 
 ## 指针
 
-- **换品牌四处**：主色与 cssVar 作用域——`src/styles/design-tokens.ts` 的 `BRAND_PRIMARY` / `CSS_VAR_KEY`（由 `applyColorScheme()` 挂 `<html>`）；画布/容器/浮层三档——同文件 `CANVAS_TOKENS`，改它必须同步主进程 `titlebar-overlay.ts` 的首帧底色；应用名——根 `package.json` 的 `productName`（`packages/main/src/env.ts:151` 经 `app.getName()` 取用），窗口内 slogan 见 `src/lib/brand.ts` 的 `appTagline()`；logo——`src/assets/logo-compact.svg`，打包图标 `build/resources/icon.{png,ico,icns}`。
+- **换品牌四处**：主色与 cssVar 作用域——`src/styles/design-tokens.ts` 的 `BRAND_PRIMARY` / `CSS_VAR_KEY`（由 `applyColorScheme()` 挂 `<html>`）；画布/容器/浮层三档——同文件 `CANVAS_TOKENS`，改它必须同步主进程 `titlebar-overlay.ts` 的首帧底色；应用名——根 `package.json` 的 `productName`（`packages/main/src/env/runtime-env.ts` 的 `getRuntimeEnvSnapshot()` 经 `app.getName()` 取用），窗口内 slogan 见 `src/lib/brand.ts` 的 `appTagline()`；logo——`src/assets/logo-compact.svg`，打包图标 `build/resources/icon.{png,ico,icns}`。
 - **antd 参考（不复制）**：视觉语言总览 `https://ant.design/design.md`，组件 API 按需取 `https://ant.design/components/<name>.md`。本仓已按 §0 偏离，**以本文与 `design-tokens.ts` 为准**。
