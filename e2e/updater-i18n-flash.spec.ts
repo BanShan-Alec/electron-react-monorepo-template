@@ -65,4 +65,17 @@ test('英文模式下打开更新窗口首帧即为英文，不闪中文', async
 
   const flashLog = await updaterPage.evaluate(() => (window as any).__i18nFlashLog);
   expect(flashLog).toEqual([]);
+
+  // 清理共享 app 状态，避免污染同进程后续用例
+  await electronApp.evaluate(({ BrowserWindow }) => {
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (!win.isDestroyed() && win.webContents.getURL().includes('entries/updater')) {
+        win.destroy();
+      }
+    }
+  });
+  await page.evaluate(async () => {
+    await (window as any).api?.config?.update?.({ language: 'zh-CN' });
+  });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
 });

@@ -11,7 +11,8 @@ const INITIAL_SNAPSHOT: UpdaterSnapshot = {
 };
 
 export function useUpdater() {
-  const [snapshot, setSnapshot] = useState<UpdaterSnapshot>(INITIAL_SNAPSHOT);
+  // null = 初始快照尚未到达（网页式 loading 态）：不预置 idle 默认值，避免首帧闪「保持最新」
+  const [snapshot, setSnapshot] = useState<UpdaterSnapshot | null>(null);
   // 防竞态双计数：bootstrap 拉取期间到达的推送使 revision 前进，
   // 迟到的 getState 应答因 revision 不一致被丢弃，不会覆盖事件已写入的新状态
   const revisionRef = useRef(0);
@@ -59,7 +60,7 @@ export function useUpdater() {
 
   // 错误态重试：有版本号说明坏在下载/安装环节，重试走重新下载；否则才是重新检查（window-manual）
   const handleRetry = async () => {
-    if (snapshot.version) {
+    if (snapshot?.version) {
       await handleDownload();
     } else {
       await handleCheck();
@@ -76,12 +77,14 @@ export function useUpdater() {
       try {
         current = await callIpc('updater.getState');
       } catch {
+        // 读取失败不把窗口永久卡在骨架态：回落默认快照呈现（失败行已由 callIpc 落盘）
+        setSnapshot(INITIAL_SNAPSHOT);
         return;
       }
       if (requestId !== requestIdRef.current) return;
       // 判据是「是否收到完整 state 事件」而不是 revision 是否前迸：请求期间可能只来了
       // 进度事件（latestEventRef 仍为 null），此时应答仍是唯一完整快照，必须回写；
-      // 否则快照停在 INITIAL idle，进度订阅也会因 prev.state !== 'downloading' 全部丢弃
+      // 否则快照停在骨架态，进度订阅也会因 prev.state !== 'downloading' 全部丢弃
       const latestState = latestEventRef.current;
       setSnapshot(latestState ?? current);
       const effective = latestState ?? current;
@@ -109,7 +112,7 @@ export function useUpdater() {
     const unsubProgress = subscribeIpc('updater.onProgressChanged', (progress) => {
       revisionRef.current += 1;
       // 只有正在下载时才叠加进度：取消/失败后迟到的进度事件不得把状态拨回 downloading
-      setSnapshot((prev) => (prev.state === 'downloading' ? { ...prev, progress } : prev));
+      setSnapshot((prev) => (prev?.state === 'downloading' ? { ...prev, progress } : prev));
     });
 
     return () => {
@@ -121,10 +124,10 @@ export function useUpdater() {
   // 「UI 有错 ⇒ 渲染日志必有行」：错误经事件推送/初始快照到达（非 invoke 失败）时
   // 调用失败行不存在，此处补呈现行；同态重复推送不重复记
   useEffect(() => {
-    if (snapshot.state === 'error') {
+    if (snapshot?.state === 'error') {
       logger.warn('[updater] Error state presented:', snapshot.code, snapshot.error);
     }
-  }, [snapshot.state, snapshot.code, snapshot.error]);
+  }, [snapshot?.state, snapshot?.code, snapshot?.error]);
 
   return {
     snapshot,
