@@ -22,7 +22,7 @@ description: 采用单一无 Provider 的 Zustand Store，主题与语言按需�
 
 ```mermaid
 flowchart LR
-  Main["主进程 ConfigStore<br/>userData/config.json"] -->|"config.get / onChanged"| Providers["AppProviders"]
+  Main["主进程 ConfigStore<br/>userData/config.json"] -->|"config:get / config:event:changed"| Providers["AppProviders"]
   Providers -->|"setThemeMode / setLanguage"| Store["useAppStore<br/>内存壳状态"]
   Store -->|"useAppStore(s => s.resolvedTheme)"| Theme["useTheme / ConfigProvider"]
   Store -->|"useAppStore(s => s.language)"| I18n["dynamicActivate / locale"]

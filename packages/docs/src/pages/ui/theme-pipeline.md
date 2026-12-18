@@ -30,7 +30,7 @@ flowchart LR
   subgraph R["渲染层"]
     A["设置 Select"] --> B["useAppConfig：先 IPC 后本地"]
     B --> C["zustand setThemeMode → resolvedTheme"]
-    D["AppProviders onChanged 订阅"] --> C
+    D["AppProviders config:event:changed 订阅"] --> C
     C --> E["ConfigProvider 换 algorithm"]
     E --> F["cssVar 模式原位热改写 --ant-*"]
     C --> G["applyColorScheme"]

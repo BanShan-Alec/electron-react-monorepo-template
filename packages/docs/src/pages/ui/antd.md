@@ -33,7 +33,7 @@ flowchart LR
 → 源码：[packages/renderer/src/components/layout/AppProviders/index.tsx](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/components/layout/AppProviders/index.tsx)
 
 ```tsx
-// 节选：五层 Provider 嵌套结构（省略 usePlatform / useTheme 与 config.get/onChanged 同步 Effect）
+// 节选：五层 Provider 嵌套结构（省略 usePlatform / useTheme 与 config:get / config:event:changed 同步 Effect）
 export const AppProviders: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <I18nProvider i18n={i18n}>
