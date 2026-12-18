@@ -12,7 +12,7 @@ description: 基于三层规则路由、@app/shared 单一契约与静态门禁�
 
 大型 Monorepo 若把所有架构细则堆在单一提示词或分散在 README 中，会导致上下文膨胀与规则漂移——AI 往往顾头不顾尾，写出能编译却违反进程隔离或依赖边界的代码。本仓库结合注意力经济与单一真源原则建立分层治理体系，用最短上下文路径指引协作者一次写对：
 
-- **控制入口篇幅，按路由按需加载**：根 [AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/AGENTS.md) 仅维护全局红线、机器门禁矩阵与任务路由表；各包 `AGENTS.md` 保持精炼篇幅（约 150 行左右，其中 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md) 为 153 行），长篇专项流程由入口指针链接到 `.agents/rules/`（如 [main-domain-sop.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/rules/main-domain-sop.md)），而非依赖外部工具的 `globs` 配置。
+- **控制入口篇幅，按路由按需加载**：根 [AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/AGENTS.md) 仅维护全局红线、机器门禁矩阵与任务路由表；各包 `AGENTS.md` 保持精炼篇幅，长篇专项流程由入口指针链接到 `.agents/rules/`（如 [main-domain-sop.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/rules/main-domain-sop.md)），而非依赖外部工具的 `globs` 配置。
 - **契约先行与单向依赖**：跨端入参模型与通道常量统一在 [packages/shared/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/AGENTS.md) 约束下定义，主进程与渲染层保持单向流动、严禁逆向依赖或互引。
 - **机器可判定优先于口头叮嘱**：可静态校验的约束（禁止桶文件、React Compiler 纯度、根依赖白名单、中文 commit）全部绑定至编译器、Biome、Commitlint 与 CI；提醒类约束必须配套合法代码骨架、豁免说明与孤岛单测入口（如 `@app/pr-review` 独立执行 `pnpm test:pr-review`）。
 
