@@ -25,7 +25,7 @@ export default defineConfig({
   // window.__APP_ENV__，渲染层不走编译期 define（展示元数据经主进程 __APP_DISPLAY__ 定型后随快照透传）
   plugins: [
     tailwindcss(),
-    // React Compiler 走 OXC 移植版（oxc-transform-react），不引 Babel——符合 CONTRIBUTING §一.5 构建工具链时代规则
+    // React Compiler 走 OXC 移植版（oxc-transform-react），不引 Babel——符合 CONTRIBUTING §一 构建工具链时代规则
     react({ compiler: true }),
     lingui({
       configPath: path.resolve(currentDir, 'lingui.config.ts'),
