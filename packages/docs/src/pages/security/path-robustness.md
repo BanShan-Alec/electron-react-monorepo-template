@@ -30,7 +30,7 @@ flowchart LR
 
 ### 第一层：构建期物理位置常量锚定（`REPO_ROOT`）
 
-全仓脚本与 Vite 配置统一 `import { REPO_ROOT } from 'build/lib/repo-paths'`。常量由该文件自身位置（`build/lib/` 上溯两级）推导，调用方无需传自己的目录，也不受子目录深度影响；模块加载期即校验锚点目录同时包含 `package.json` 与 `pnpm-workspace.yaml`，文件被挪到别的层级会立刻失败（加载器无 `import.meta.dirname` 时降级到 `__dirname`）：
+全仓脚本与 Vite 配置统一 `import { REPO_ROOT } from 'build/lib/repo-paths.ts'`。常量由该文件自身位置（`build/lib/` 上溯两级）推导，调用方无需传自己的目录，也不受子目录深度影响；模块加载期即校验锚点目录同时包含 `package.json` 与 `pnpm-workspace.yaml`，文件被挪到别的层级会立刻失败：
 
 → 源码：[build/lib/repo-paths.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/build/lib/repo-paths.ts)
 

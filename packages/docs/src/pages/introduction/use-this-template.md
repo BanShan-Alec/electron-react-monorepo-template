@@ -112,9 +112,9 @@ description: 把模板转为自己项目的八组原子任务，提供引导 Age
 
 ### 任务 7：依赖与配置放置
 
-派生项目后续引入新工具（数据库 CLI、构建插件、Lint 插件等）时，遵循根 [CONTRIBUTING.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/CONTRIBUTING.md) §三「配置与依赖归属」：配置跟着归属包走，跨包工具配置放根目录、依赖进根 `devDependencies`，根目录只留清单内的固定项。
+派生项目后续引入新工具（数据库 CLI、构建插件、Lint 插件等）时，遵循根 [CONTRIBUTING.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/CONTRIBUTING.md) §三「配置与依赖归属」：配置跟着归属包走，跨包工具配置放根目录、依赖进根 `devDependencies`（根 `dependencies` 仅 `@app/main`）。
 
-- **判据**：根目录不存在清单外的配置文件；新增依赖出现在其归属包的 `package.json`（运行时加载 → `dependencies`，刻意内联 → `devDependencies`）。
+- **判据**：新增依赖出现在其归属包的 `package.json`（运行时加载 → `dependencies`，刻意内联 → `devDependencies`）。
 
 ### 任务 8：收尾门禁
 
