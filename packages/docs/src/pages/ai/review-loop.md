@@ -34,6 +34,7 @@ flowchart LR
 工作流定义在 [.github/workflows/open-code-review.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/open-code-review.yml)，仅在 PR 创建 / 重开 / Ready 时自动触发，后续 push 不自动消耗额度，需显式评论 `/review` 或 `/ocr` 触发复查。关于 `pull_request` / `issue_comment` 触发事件在权限与 Secrets 上的安全边界，可查阅 [GitHub Actions 事件触发文档](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#pull_request)（读它能确认为何 Fork PR 无法访问仓库密钥以及 `permissions` 最小授权原则）。
 
 → 源码：[.github/workflows/open-code-review.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/open-code-review.yml)（节选）
+
 ```yaml
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number }}

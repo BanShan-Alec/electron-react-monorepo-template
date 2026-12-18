@@ -35,6 +35,7 @@ flowchart TD
 ### Step 1: 本地门禁自检 (必须全部通过)
 
 提交代码前，必须确保本地检查无任何报错：
+
 ```bash
 pnpm lint        # Biome 规范与代码格式扫描
 pnpm typecheck   # TypeScript 全工作区类型检查
@@ -54,6 +55,7 @@ pnpm test:e2e    # Playwright + Electron 完整端到端测试
 ### Step 3: 创建 Pull Request (AI 终止点 🛑)
 
 运行一键提 PR 命令：
+
 ```bash
 pnpm pr-review create
 ```
@@ -64,6 +66,7 @@ pnpm pr-review create
 ### Step 4: 合并 PR (仅当人类显式授权时)
 
 只有在用户明确确认并下达合并指令后，方可协助执行：
+
 ```bash
 pnpm pr-review status          # 查看当前 PR 的门禁状态
 pnpm pr-review merge           # 等待 CI 门禁全绿后自动 squash 合并，并自动清理远端与本地分支
@@ -90,6 +93,7 @@ pnpm pr-review merge           # 等待 CI 门禁全绿后自动 squash 合并�
 ## 🔒 3. CI 门禁体系说明
 
 GitHub Actions 流水线（`.github/workflows/ci.yml`）：
+
 - **`typecheck`**（**Required**）：TypeScript 全局类型检查。
 - **`lint`**（**Required**）：Biome 格式与规则扫描。
 - **`test`**（**Required**）：Vitest 快速单元测试。

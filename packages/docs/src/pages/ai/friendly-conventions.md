@@ -29,6 +29,7 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm verify:prebuild
 - **契约唯一真源（`@app/shared`）**：入参校验模型与导出类型必须从 Zod `z.infer` 就近派生，禁止在 `types/` 手写第二份入参类型；严格按子路径直出导入，禁止新增只做重导出的 `index.ts` 或 `export *`（规则真源见 [packages/shared/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/AGENTS.md)）。
 
 → 源码：[packages/shared/src/schemas/close-behavior.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/src/schemas/close-behavior.ts)
+
 ```ts
 import { z } from 'zod';
 
@@ -49,6 +50,7 @@ export type CloseBehaviorChoice = z.infer<typeof closeBehaviorChoiceSchema>;
 - **提交信息含简体中文**：Commit subject 必须含简体中文且匹配 Conventional Commits 类型枚举（见 [提交信息规范](/engineering/commit-convention)）。
 
 → 源码：[commitlint.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/commitlint.config.ts)（节选）
+
 ```ts
 const Configuration: UserConfig = {
   extends: ['@commitlint/config-conventional'],

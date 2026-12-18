@@ -13,6 +13,7 @@ description: 单一所有者速查表：明确应用身份、构建脚手架、�
 ## 1. 为什么先查配置归属（六层所有权法则）
 
 如果把应用展示名写进 `.env`、把运行期偏好硬编码在构建脚本，或者同一变量在多处各自保留默认值，很快就会出现「改了不生效」「打包后环境漂移」「用户数据目录突然丢失」等连锁故障。动手修改前先用下面三条原则锁定唯一所有者，能避免绝大多数跨层配置冲突：
+
 - **随代码仓库走的产品身份与安全阈值**（如 `productName`、外链域名白名单、窗口几何常数）写入根 `package.json` 或 `packages/shared`，禁止下放 `.env` 造成环境漂移。
 - **随部署或构建环境变化的开关与地址**（如 `EL_API_BASE_URL`、`MAX_ASAR_SIZE_MB`、`EL_SENTRY_DSN`）写入根 `.env`，其中 `EL_*` 经 [环境变量管理](/engineering/env-vars) 入口回填 `process.env` 并白名单透传。
 - **用户在桌面端运行时可自由修改的偏好**（如主题、语言、托盘驻留）统一归入 `userData/config.json`，并经过 Zod 契约校验（见 [类型安全的 IPC 契约](/security/ipc-contract) 与 [托盘常驻、单实例与开机自启](/main/tray-single-instance)）。

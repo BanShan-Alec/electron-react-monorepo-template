@@ -11,6 +11,7 @@ description: webPreferences 写死沙箱隔离四件套，主窗口与辅助弹�
 ## 1. 为什么必须开启渲染沙箱四件套
 
 Electron 历史上最严重的安全漏洞多源于沙箱配置不严：
+
 - **`nodeIntegration: true` 的 RCE 风险**：一旦页面被注入任何第三方脚本或 XSS，攻击者可直接调用 Node 原生模块获取操作系统 Shell 权限。
 - **上下文未隔离**：若未开启 `contextIsolation`，页面脚本可通过重写原型链劫持 Preload 中的私有变量，绕过安全通道。
 
@@ -58,6 +59,7 @@ flowchart LR
 ```
 
 之所以两窗各自显式写一份 `webPreferences`，而非抽成共享工厂函数或 `baseWindowConfig`：
+
 1. **安全边界就地可审计**：审查窗口创建代码时，无需跳转多层包装就能在 `new BrowserWindow` 原地一眼核对四项安全开关。
 2. **避免窗口生命周期耦合**：主窗口需要 `windowStatePersistence`、`minWidth` 与平台 WCO 选项，更新弹窗需要 `show: false`、`frame: false` 与 `resizable: false`；只让安全四件套各自显式对齐，两类窗口其余行为互不牵连。
 

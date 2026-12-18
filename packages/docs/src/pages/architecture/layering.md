@@ -11,6 +11,7 @@ description: IPC 事件收敛于 Controller，核心业务封装在 Service，�
 ## 1. 为什么拆分 Controller 与 Service
 
 桌面端主进程若把 `ipcMain.handle` 与业务逻辑混写在同一回调里，会迅速引发两类工程痛点：
+
 1. **单测被迫依赖完整 Electron 运行时**：测试一段简单计算或配置逻辑也要拉起原生窗口与 IPC 通道，无法在无 GUI 的 Node 环境中秒级运行。
 2. **业务无法跨触发源复用**：同一能力若同时需要响应 IPC 调用、启动期后台检查（如 `initApp` 启动后静默校验自启或检查更新）或托盘菜单触发，耦合 `IpcMainInvokeEvent` 的处理函数将无法直接复用。
 

@@ -32,6 +32,7 @@ description: 项目专用的 Pull Request 生命周期与 OpenCodeReview (OCR) �
 ### 阶段 1：创建 PR
 
 当用户指示“给当前分支创建 PR”或“提 PR”：
+
 1. 运行 `pnpm pr-review create`；
 2. 输出生成的 PR 链接及状态；
 3. 提示用户：首次开 PR 时 GitHub Actions 会自动触发第一轮全量代码审查。
@@ -41,6 +42,7 @@ description: 项目专用的 Pull Request 生命周期与 OpenCodeReview (OCR) �
 ### 阶段 2：拉取 Review 结果
 
 当用户指示“拉取 review 结果”、“拉取评审”或“查看 review”：
+
 1. **执行拉取**：运行 `pnpm pr-review pull`；
 2. **确认产物路径**：产物将落盘在 `packages/pr-review/reviews/pr-<PR编号>-round-<轮次>.md`；
 3. **输出汇总简报**：
@@ -53,6 +55,7 @@ description: 项目专用的 Pull Request 生命周期与 OpenCodeReview (OCR) �
 ### 阶段 3：按 Review 建议修改代码 (AI Agent 闭环修复)
 
 当用户指示“审阅完毕，按建议修改”、“修复 review 问题”或“根据 pr-XX-round-N.md 修复”：
+
 1. **读取看板**：读取 `packages/pr-review/reviews/pr-<PR>-round-<轮次>.md`；
 2. **判断用户处置意向**：
    - 包含 `- [x] **采纳修复**` 且**未勾选** `- [x] **忽略本项**`：**必须执行修复**；
@@ -86,6 +89,7 @@ description: 项目专用的 Pull Request 生命周期与 OpenCodeReview (OCR) �
 ### 阶段 4：合并 PR
 
 当所有轮次评审与 checks 均通过，用户要求“合并 PR”：
+
 1. 运行 `pnpm pr-review merge`；
 2. 脚本会先做冲突检测，再轮询必选门禁；注意分支保护为 `strict: true`——分支落后于 `main` 时 GitHub 会拒绝合并，需先 `git merge origin/main` 并推送，CLI 不会替你同步；
 3. 校验必选门禁全绿并在合并后提示本地分支清理命令。

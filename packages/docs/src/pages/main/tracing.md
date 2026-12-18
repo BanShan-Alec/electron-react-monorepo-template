@@ -11,6 +11,7 @@ description: W3C traceparent 从 Preload 穿透主进程，AsyncLocalStorage 维
 ## 1. 为什么需要全链路追踪
 
 桌面跨进程调用排障经常陷入困境：
+
 - 用户报告“点击按钮报错”，开发者在前端看到 UI 报错，却无法从主进程大量日志中找到是哪一次 IPC 失败引发的。
 - 传统 OpenTelemetry / SkyWalking 等 SDK 体积极大且依赖 Node 原生动态 Hook，打包进 Electron ASAR 时极易产生兼容性与体积问题。
 

@@ -49,6 +49,7 @@ sequenceDiagram
 - **完成判据**：未新增任何桶文件（`index.ts`），且消费方全部通过 `@app/shared/<layer>/<file>` 子路径直出导入。
 
 → 源码：[packages/shared/src/schemas/counter.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/src/schemas/counter.ts) · [types/api.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/src/types/api.ts)
+
 ```ts
 // schemas/counter.ts：入参契约与类型同源派生
 export const stepInputSchema = z
@@ -80,6 +81,7 @@ export interface ElectronApi {
 - **完成判据**：Controller 内不含业务逻辑，入参已通过 `handleTraced` 的 `schema` 声明，异常由 `handleTraced` 统一兜底为 `Result<T>`。
 
 → 源码：[packages/main/src/controllers/counter.controller.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/controllers/counter.controller.ts)（节选）
+
 ```ts
 handleTraced(IPC_CHANNELS.COUNTER_INCREMENT, { schema: stepInputSchema }, (data) =>
   counterService.increment(data.step),
@@ -93,6 +95,7 @@ handleTraced(IPC_CHANNELS.COUNTER_INCREMENT, { schema: stepInputSchema }, (data)
 - **完成判据**：组件内不碰 `window.api`，请求均为 `manual: true` 显式触发，全仓执行 `pnpm typecheck && pnpm lint && pnpm test` 全绿。
 
 → 源码：[packages/renderer/src/features/counter/hooks/useCounter.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/features/counter/hooks/useCounter.ts)（节选）
+
 ```ts
 // 单通道场景可用 useIpc('counter.get')；多动作编排在 useManualRequest 内统一路由 callIpc
 async function runCounterAction(action: CounterAction, step: number): Promise<CounterResult> {

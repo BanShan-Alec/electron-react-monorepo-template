@@ -62,6 +62,7 @@ description: <一句话结论，与 TL;DR 一致>
 ### <机制/配置模块名>
 
 → 源码：[packages/.../file.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/.../file.ts)
+
 ```ts
 // 真实源码摘录，严禁凭记忆臆造
 ```
