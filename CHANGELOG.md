@@ -1,5 +1,43 @@
 # Changelog
 
+## v1.16.2
+
+[compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.16.1...v1.16.2)
+
+### 🩹 缺陷修复 (Bug Fixes)
+
+- **updater:** 放大检查中加载图标并将首屏骨架改为延迟 Spin ([#156](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/156))
+- **deps:** 回滚 Sentry 工具链至 v1.16.0 可用版本 ([#157](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/157))
+
+### ❤️ Contributors
+
+- 半山Alec ([@BanShan-Alec](https://github.com/BanShan-Alec))
+
+## v1.16.1
+
+[compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.16.0...v1.16.1)
+
+### 🚀 新增特性 (Features)
+
+- **ipc-devtools:** 增加 Strict Mode 标签、隐藏未记录成功响应开关、主动 traceId 徽标与搜索历史 ([#149](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/149))
+
+### 🩹 缺陷修复 (Bug Fixes)
+
+- **updater:** 首帧语言预置，消除英文模式下打开更新窗口闪中文 ([#154](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/154))
+
+### 💅 代码重构 (Refactoring)
+
+- 收拢仓库结构（配置归位、路径锚定、主进程目录与扩展桥改名） ([#148](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/148))
+- 统一全仓 ESM 模块边界与 TS 编译约束（豁免 main 与 preload） ([#153](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/153))
+
+### 📖 文档更新 (Documentation)
+
+- 消解 CONTRIBUTING 与 AGENTS 的规则矛盾并统一「单一事实源」措辞 ([#150](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/150))
+
+### ❤️ Contributors
+
+- 半山Alec ([@BanShan-Alec](https://github.com/BanShan-Alec))
+
 ## v1.16.0
 
 [compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.15.5...v1.16.0)

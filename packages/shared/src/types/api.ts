@@ -146,10 +146,6 @@ export interface ElectronApi {
     options?: IpcCallOptions,
   ) => Promise<Result<{ success: boolean }>>;
 
-  [IPC_CHANNELS.UPDATER_GET_STATE]: (
-    _payload?: void,
-    options?: IpcCallOptions,
-  ) => Promise<Result<UpdaterSnapshot>>;
   [IPC_CHANNELS.UPDATER_CHECK]: (
     input: UpdaterCheckInput,
     options?: IpcCallOptions,
