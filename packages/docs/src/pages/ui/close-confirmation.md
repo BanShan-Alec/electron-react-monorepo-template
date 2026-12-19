@@ -27,7 +27,7 @@ sequenceDiagram
   alt !closeBehaviorConfirmed
     Main->>Main: event.preventDefault() + closeRequestPending = true
     Main-->>Dialog: sendToWindow(WINDOW_CLOSE_REQUESTED)
-    Note over Dialog: 挂载后调 window.closeReady<br/>兜底拉取挂起的关闭请求
+    Note over Dialog: 挂载后调 window:close-ready<br/>兜底拉取挂起的关闭请求
     Dialog-->>User: 弹出「留在托盘 / 退出应用」确认框
     User->>Dialog: 选择 'window' | 'quit' | 'cancel'
     Dialog->>Main: callIpc(IPC_CHANNELS.WINDOW_CLOSE_RESPOND, choice)
@@ -96,7 +96,7 @@ void callIpc(IPC_CHANNELS.WINDOW_CLOSE_READY).catch((error) => {
 
 ## 3. 桌面端避坑注意事项
 
-- **防启动竞态与重复弹窗**：在弹窗显示期间连点 `×` 时，主进程用 `closeRequestPending` 避免重复刷日志，渲染端用 `if (currentModal) return;` 防止弹窗堆叠；`CloseBehaviorDialog` 挂载即发 `window.closeReady`，确保首帧刚就绪时点关闭不会丢信号。
+- **防启动竞态与重复弹窗**：在弹窗显示期间连点 `×` 时，主进程用 `closeRequestPending` 避免重复刷日志，渲染端用 `if (currentModal) return;` 防止弹窗堆叠；`CloseBehaviorDialog` 挂载即发 `window:close-ready`，确保首帧刚就绪时点关闭不会丢信号。
 - **焦点对齐与无超时策略**：弹窗禁用遮罩点击与 ESC 关窗（`mask: { enabled: true, closable: false }`、`keyboard: false`），点击右上角 `×` 走 `respond('cancel')` 放弃本次关闭；推荐按钮「留在托盘」同时用 `autoFocus`、`afterOpenChange` 与 `requestAnimationFrame` 三重保底聚焦，且永不设置超时自动关窗。
 - **选择退出时有界取消在途更新**：选择 `'quit'` 放行退出时，主进程通过 `quitAfterCancellingUpdate()` 在 `2000ms` 超时保护内取消正在进行的更新下载，再调 `app.quit()`。
 - **设置页反悔同时置位已确认标记**：用户在 [SettingsCard](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/features/settings/components/SettingsCard/index.tsx) 拨动「关闭后保留在托盘」开关时，会一并提交 `closeBehaviorConfirmed: true`，之后首次点 `×` 不再重复弹窗。

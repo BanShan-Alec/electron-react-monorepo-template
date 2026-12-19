@@ -31,7 +31,7 @@ flowchart LR
     API["window.api<br/>ElectronApi 契约"]
   end
   subgraph preload["Preload（隔离桥）"]
-    BRIDGE["apiBridge<br/>白名单命名空间"]
+    BRIDGE["apiBridge<br/>白名单通道集合"]
     TRACE["invokeTraced<br/>注入 W3C traceparent"]
   end
   subgraph main["主进程（Main，可信）"]
