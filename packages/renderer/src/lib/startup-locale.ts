@@ -34,6 +34,11 @@ export async function activateStartupLocale(): Promise<void> {
 /**
  * 首帧语言引导（同步内联，updater 入口）：
  * 语言包已静态打包进入口，调用返回即完成激活，React 挂载即可渲染目标语言文案。
+ *
+ * 当前 updater 入口传入全量 PRELOADED_MESSAGES（仅中英两个语种）。
+ * 若将来内联白名单收窄为部分语种：`resolveStartupLocale()` 仍必须无条件先执行（写 store），
+ * 未内联语种不要直接 `activateLocaleSync`，改为 `void dynamicActivate(locale)` 异步加载，
+ * 接受首帧 Source-as-Key 中文闪烁（届时参数类型相应放宽为 Partial<Record<SupportedLocale, Messages>>）。
  */
 export function activateStartupLocaleSync(
   messagesByLocale: Record<SupportedLocale, Messages>,
