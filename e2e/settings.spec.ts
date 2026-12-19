@@ -279,13 +279,13 @@ test.describe('应用偏好设置模块 (Settings Features) E2E 自动化测试'
     } finally {
       // 恢复默认偏好，避免 dark / en-US / 托盘关闭残留给同进程内的后续用例
       await page.evaluate(async () => {
-        await (window as any).api?.config?.update?.({
+        await (window as any).api?.['config:update']?.({
           theme: 'system',
           language: 'zh-CN',
           minimizeToTray: true,
         });
       });
-      // 直接调用 config.update 不会经过 Settings hook 的本地回填，重载以重新读取持久化配置
+      // 直接调用 config:update 不会经过 Settings hook 的本地回填，重载以重新读取持久化配置
       await page.reload();
       await page.waitForLoadState('domcontentloaded');
       await expect(html).toHaveAttribute('lang', 'zh-CN');

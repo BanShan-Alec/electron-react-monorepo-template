@@ -79,7 +79,7 @@ test.describe
     test.beforeAll(async ({ page }) => {
       // 确保界面处于简体中文环境：等待 lang 真正切换完成，而不是固定等待
       await page.evaluate(async () => {
-        await (window as any).api?.config?.update?.({ language: 'zh-CN' });
+        await (window as any).api?.['config:update']?.({ language: 'zh-CN' });
       });
       await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
     });
@@ -171,7 +171,7 @@ test.describe
       expect(fs.existsSync(nonExistentPath)).toBe(false);
 
       const result = await page.evaluate(async (testPath) => {
-        return await (window as any).api?.shell?.showItemInFolder?.({ path: testPath });
+        return await (window as any).api?.['shell:show-item-in-folder']?.({ path: testPath });
       }, nonExistentPath);
 
       // 断言后端返回 failure 状态与 NOT_FOUND 错误码

@@ -51,7 +51,7 @@ export function useArchitecture() {
     setMintedTraceId(traceId);
     // dev 下把号打进 DevTools：页面上的 traceId 可直接拿去检索主进程日志
     if (window.__APP_ENV__?.mode === APP_ENV.DEVELOPMENT) {
-      console.info('[trace-demo] system.ping traceId', traceId);
+      console.info('[trace-demo] system:ping traceId', traceId);
     }
     const startedAt = performance.now();
     try {

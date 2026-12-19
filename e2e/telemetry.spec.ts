@@ -97,7 +97,7 @@ test.describe('本地遥测系统 (Mini-OTel) E2E 验证与日志捞取', () => 
       // diagnostics:log 仅作为静默传输管道，不生成无意义伪 Span 污染拓扑
       expect(spanNames).not.toContain('ipc.receive:diagnostics:log');
 
-      // 校验 main.log 中成功注入了 trace_id 与 span_id（config.update handler 内的 info 日志）
+      // 校验 main.log 中成功注入了 trace_id 与 span_id（config:update handler 内的 info 日志）
       expect(mainLogContent).toMatch(/\[trace_id:[0-9a-f]{32}\s+span_id:[0-9a-f]{16}\]/);
 
       // Handling 入口标记已降为 debug：test/生产模式的 main.log 不应再出现
