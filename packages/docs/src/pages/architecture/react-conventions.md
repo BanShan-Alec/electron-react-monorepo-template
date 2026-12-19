@@ -87,19 +87,19 @@ export const CounterCard = memo(_CounterCard);
 ```ts
 // 节选：useEffect 订阅主进程状态与进度推送，并在 cleanup 成对取消
 useEffect(() => {
-  // 状态流转订阅：onStateChanged 为粘性通道，订阅瞬间即重放最新快照（含开窗即查判定）
-  const unsubState = subscribeIpc('updater.onStateChanged', (next) => {
+  // 状态流转订阅：updater:event:state 为粘性通道，订阅瞬间即重放最新快照（含开窗即查判定）
+  const unsubState = subscribeIpc(IPC_CHANNELS.UPDATER_EVENT_STATE, (next) => {
     setSnapshot(next);
     if (!autoCheckEvaluatedRef.current) {
       autoCheckEvaluatedRef.current = true;
       if (shouldAutoCheckOnOpen(next.state)) {
-        void runAction(callIpc('updater.check', { source: 'window-auto' }));
+        void runAction(callIpc(IPC_CHANNELS.UPDATER_CHECK, { source: 'window-auto' }));
       }
     }
   });
 
   // 下载进度流式订阅：进度不是完整快照，仅叠加在前一状态上
-  const unsubProgress = subscribeIpc('updater.onProgressChanged', (progress) => {
+  const unsubProgress = subscribeIpc(IPC_CHANNELS.UPDATER_EVENT_PROGRESS, (progress) => {
     // 只有正在下载时才叠加进度：取消/失败后迟到的进度事件不得把状态拨回 downloading
     setSnapshot((prev) => (prev?.state === 'downloading' ? { ...prev, progress } : prev));
   });

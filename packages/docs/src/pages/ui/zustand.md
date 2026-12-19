@@ -22,7 +22,7 @@ description: 采用单一无 Provider 的 Zustand Store，主题与语言按需�
 
 ```mermaid
 flowchart LR
-  Main["主进程 ConfigStore<br/>userData/config.json"] -->|"config.get / onChanged"| Providers["AppProviders"]
+  Main["主进程 ConfigStore<br/>userData/config.json"] -->|"config:get / config:event:changed"| Providers["AppProviders"]
   Providers -->|"setThemeMode / setLanguage"| Store["useAppStore<br/>内存壳状态"]
   Store -->|"useAppStore(s => s.resolvedTheme)"| Theme["useTheme / ConfigProvider"]
   Store -->|"useAppStore(s => s.language)"| I18n["dynamicActivate / locale"]
@@ -73,7 +73,7 @@ function resolveTheme(mode: ThemeMode): ResolvedTheme {
 ## 3. 桌面端避坑注意事项
 
 - **组件严禁解构整个 Store**：错误写法 `const { themeMode } = useAppStore();` 会订阅整个 Store 对象，导致任意无关字段更新触发重渲；必须用精确 selector：`const themeMode = useAppStore((state) => state.themeMode);`。
-- **禁止在 Store 中接入 persist 中间件**：Zustand 仅保留在当前渲染进程内存，偏好设置持久化唯一归属主进程 `userData/config.json`，启动拉取与跨窗口同步统一走 `callIpc('config.get')` 与 `subscribeIpc('config.onChanged', ...)`（见 [主题链路](/ui/theme-pipeline)）。
+- **禁止在 Store 中接入 persist 中间件**：Zustand 仅保留在当前渲染进程内存，偏好设置持久化唯一归属主进程 `userData/config.json`，启动拉取与跨窗口同步统一走 `callIpc(IPC_CHANNELS.CONFIG_GET)` 与 `subscribeIpc(IPC_CHANNELS.CONFIG_EVENT_CHANGED, ...)`（见 [主题链路](/ui/theme-pipeline)）。
 - **业务领域状态严禁塞入全局 Store**：计数器、计算器、USB 设备列表等状态必须由 `features/<domain>/hooks/` 自行维护（见 [功能域组织](/architecture/feature-domains)），`useAppStore` 只承载跨全屏壳层的基础属性。
 
 ## 延伸阅读

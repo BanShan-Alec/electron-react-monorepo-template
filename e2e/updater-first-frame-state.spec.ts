@@ -18,7 +18,7 @@ test('已检查到更新时打开更新窗口，不闪保持最新（loading 后
     });
 
     await page.evaluate(async () => {
-      await (window as any).api?.config?.update?.({ language: 'en-US' });
+      await (window as any).api?.['config:update']?.({ language: 'en-US' });
     });
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
 
@@ -79,7 +79,7 @@ test('已检查到更新时打开更新窗口，不闪保持最新（loading 后
       }
     });
     await page.evaluate(async () => {
-      await (window as any).api?.config?.update?.({ language: 'zh-CN' });
+      await (window as any).api?.['config:update']?.({ language: 'zh-CN' });
     });
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
   }

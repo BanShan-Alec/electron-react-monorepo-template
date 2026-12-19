@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { formatPayload } from '@/features/architecture/format-payload';
 
 describe('formatPayload', () => {
-  it('renders a system.ping payload as two-space indented JSON', () => {
+  it('renders a system:ping payload as two-space indented JSON', () => {
     expect(
       formatPayload({ message: 'pong', timestamp: 1, serverTime: '12:00:00', mainDurationMs: 0.4 }),
     ).toBe(

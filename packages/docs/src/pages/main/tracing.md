@@ -38,7 +38,7 @@ sequenceDiagram
         participant T as traces.ndjson
     end
 
-    R->>P: callIpc('domain.method') → window.api.*
+    R->>P: callIpc(IPC_CHANNELS.X) → window.api[通道]
     P->>M: invokeTraced → ipcRenderer.invoke(channel, { __trace_carrier, data })
     M->>M: isTracedIpcPayload 守卫 → 解包并 extract 父上下文
     M->>ALS: startActiveSpan → storage.run(context, fn)

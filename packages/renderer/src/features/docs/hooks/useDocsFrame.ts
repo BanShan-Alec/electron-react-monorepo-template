@@ -1,3 +1,4 @@
+import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import { PROJECT_DOCS_URL } from '@shared/constants/docs';
 import { useEffect, useRef, useState } from 'react';
 import { callIpc } from '@/lib/ipc';
@@ -74,7 +75,7 @@ export function useDocsFrame() {
   };
 
   const handleOpenExternal = () => {
-    void callIpc('shell.openExternal', PROJECT_DOCS_URL)
+    void callIpc(IPC_CHANNELS.SHELL_OPEN_EXTERNAL, PROJECT_DOCS_URL)
       .then(() => logger.info('Docs opened in external browser'))
       .catch(() => undefined);
   };

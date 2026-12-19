@@ -9,7 +9,7 @@
 | 目录层级     | 核心职责                           | 规范与依赖约束                                                                                                                                            | 子路径导出与消费方式             |
 | :----------- | :--------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------- |
 | `constants/` | 系统级常量与跨域枚举               | `SCREAMING_SNAKE_CASE` 常量，领域特定默认值就近维护在对应 schema                                                                                          | `@app/shared/constants/<domain>` |
-| `types/`     | 纯 TypeScript 接口（零运行时体积） | 纯返回结构体、`Result<T>` 与 `ElectronApi`（含 `StickyEventSubscriber` / `EventChannelSubscriber` 品牌类型）                                              | `@app/shared/types/<domain>`     |
+| `types/`     | 纯 TypeScript 接口（零运行时体积） | 纯返回结构体、`Result<T>` 与 `ElectronApi`（键即通道常量；含 `StickyEventSubscriber` / `EventChannelSubscriber` 品牌类型）                                | `@app/shared/types/<domain>`     |
 | `schemas/`   | Zod 运行时数据校验模型             | 输入参数必须由 Zod 驱动；`z.infer` 推导类型**必须且仅允许**就近导出                                                                                       | `@app/shared/schemas/<domain>`   |
 | `utils/`     | 跨端纯函数工具                     | 零 Electron/Node 依赖，包含环境编解码 (`env-packer`)、changelog 编解码与解析 (`changelog-codec` / `changelog-parser`) 与 W3C Trace 序列化 / trace_id 校验 | `@app/shared/utils/<util>`       |
 
@@ -60,12 +60,15 @@ export const IPC_CHANNELS = {
   NOTES_LIST: 'notes:list',
 } as const;
 
-// 4. 全局 Bridge API 契约扩充 (src/types/api.ts):
+// 4. 全局 Bridge API 契约扩充 (src/types/api.ts)：键即通道常量
+import { IPC_CHANNELS } from '../constants/ipc-channels';
+
 export interface ElectronApi {
-  // ... 其他领域
-  notes: {
-    create: (input: CreateNoteInput) => Promise<Result<NoteItem>>;
-  };
+  // ... 其他通道
+  [IPC_CHANNELS.NOTES_CREATE]: (
+    input: CreateNoteInput,
+    options?: IpcCallOptions,
+  ) => Promise<Result<NoteItem>>;
 }
 ```
 

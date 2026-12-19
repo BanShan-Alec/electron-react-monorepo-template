@@ -18,7 +18,7 @@ test('英文模式下打开更新窗口首帧即为英文，不闪中文', async
   });
 
   await page.evaluate(async () => {
-    await (window as any).api?.config?.update?.({ language: 'en-US' });
+    await (window as any).api?.['config:update']?.({ language: 'en-US' });
   });
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
 
@@ -75,7 +75,7 @@ test('英文模式下打开更新窗口首帧即为英文，不闪中文', async
     }
   });
   await page.evaluate(async () => {
-    await (window as any).api?.config?.update?.({ language: 'zh-CN' });
+    await (window as any).api?.['config:update']?.({ language: 'zh-CN' });
   });
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
 });

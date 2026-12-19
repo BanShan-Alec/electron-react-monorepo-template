@@ -1,3 +1,4 @@
+import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import { t } from '@lingui/core/macro';
 import { useInterval } from 'ahooks';
 import { App } from 'antd';
@@ -10,7 +11,7 @@ import { useIpc } from '@/hooks/useIpc';
 
 /**
  * 系统信息域：初次挂载拉取 + 1s 受控轮询（请求进行中时静默跳过防积压）。
- * useIpc 从契约路径推导 data 类型，无需手写 Result 解构与类型断言。
+ * useIpc 从通道契约推导 data 类型，无需手写 Result 解构与类型断言。
  */
 export function useSystemInfo() {
   const { message } = App.useApp();
@@ -20,7 +21,7 @@ export function useSystemInfo() {
     data: systemInfo,
     loading: isFetchingInfo,
     run: fetchSystemInfo,
-  } = useIpc('system.getSystemInfo', {
+  } = useIpc(IPC_CHANNELS.SYSTEM_GET_INFO, {
     recordSuccess: false,
     onError: (err) => {
       const detail = err.message;

@@ -121,14 +121,14 @@ export const DEFAULT_CONFIG: AppConfig = configSchema.parse({});
 
 ### 新增一个配置项的完整链路
 
-| 步骤      | 改哪里                                                                                                  | 漏掉的症状                                        |
-| :-------- | :------------------------------------------------------------------------------------------------------ | :------------------------------------------------ |
-| 1. 契约   | `shared/schemas/config.ts`：`configSchema` 加字段（带 `.default()`）；可更新则同时进 `configBaseSchema` | 前端传了也被入参 schema 剥掉，永远写不进去        |
-| 2. 副作用 | `services/config.service.ts`：需联动系统时（主题 / 语言 / 开机自启）在此同步                            | 值存了，界面与系统行为不变，重启才生效            |
-| 3. 消费   | 渲染层 hook 与卡片组件，按需给兜底值                                                                    | 旧配置缺该键时 UI 渲染 `undefined`                |
-| 4. 广播   | 主进程写后 `broadcast(CONFIG_EVENT_CHANGED, updated)`（已在 controller 统一处理）                       | 多窗口不同步（preload 已封装 `config.onChanged`） |
-| 5. 测试   | `packages/main/tests/unit/config-store.test.ts`：默认值、非法值拒绝、重置                               | 契约回退无人守护                                  |
-| 6. 词条   | 新增文案则 `pnpm i18n:extract` → 补英译 → `pnpm i18n:check`                                             | CI 直接失败                                       |
+| 步骤      | 改哪里                                                                                                  | 漏掉的症状                                            |
+| :-------- | :------------------------------------------------------------------------------------------------------ | :---------------------------------------------------- |
+| 1. 契约   | `shared/schemas/config.ts`：`configSchema` 加字段（带 `.default()`）；可更新则同时进 `configBaseSchema` | 前端传了也被入参 schema 剥掉，永远写不进去            |
+| 2. 副作用 | `services/config.service.ts`：需联动系统时（主题 / 语言 / 开机自启）在此同步                            | 值存了，界面与系统行为不变，重启才生效                |
+| 3. 消费   | 渲染层 hook 与卡片组件，按需给兜底值                                                                    | 旧配置缺该键时 UI 渲染 `undefined`                    |
+| 4. 广播   | 主进程写后 `broadcast(CONFIG_EVENT_CHANGED, updated)`（已在 controller 统一处理）                       | 多窗口不同步（preload 已封装 `config:event:changed`） |
+| 5. 测试   | `packages/main/tests/unit/config-store.test.ts`：默认值、非法值拒绝、重置                               | 契约回退无人守护                                      |
+| 6. 词条   | 新增文案则 `pnpm i18n:extract` → 补英译 → `pnpm i18n:check`                                             | CI 直接失败                                           |
 
 ## 3. 桌面端避坑注意事项
 

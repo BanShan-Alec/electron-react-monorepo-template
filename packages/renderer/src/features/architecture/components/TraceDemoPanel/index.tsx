@@ -47,7 +47,7 @@ export function TraceDemoPanel(props: TraceDemoPanelProps) {
           loading={demo.loading}
           onClick={demo.run}
         >
-          <span className="font-mono">{t`运行 system.ping`}</span>
+          <span className="font-mono">{t`运行 system:ping`}</span>
         </Button>
         {status === 'success' && <StatusTag tone="success">{t`调用成功`}</StatusTag>}
         {status === 'failure' && <StatusTag tone="danger">{t`调用失败`}</StatusTag>}

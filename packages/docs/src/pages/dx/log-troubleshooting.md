@@ -31,7 +31,7 @@ flowchart LR
 
 ### 日志文件分工与目录定位
 
-在 Dashboard 的「生产分级日志 (LogManager)」卡片点击「打开日志目录」，渲染层会调用 `diagnostics.openLogFolder`，由主进程 `LogManager.openLogFolder()` 通过 `shell.openPath` 打开日志文件所在目录：
+在 Dashboard 的「生产分级日志 (LogManager)」卡片点击「打开日志目录」，渲染层会调用 `diagnostics:open-log-folder`，由主进程 `LogManager.openLogFolder()` 通过 `shell.openPath` 打开日志文件所在目录：
 
 | 文件名                    | 记录内容与排障重点                                                          |
 | :------------------------ | :-------------------------------------------------------------------------- |
@@ -83,7 +83,7 @@ if (traceMarker) {
 
 ```text
 # 1. renderer-home.log（渲染层等待 IPC 返回后落盘，附完整 Error 堆栈）
-[2026-10-20 17:03:55.865] [error] [trace_id:2611dd45ea5ca5a37b97c91eb46e504a] [Renderer] [home] [ipc] diagnostics.performAction failed 2.7ms {
+[2026-10-20 17:03:55.865] [error] [trace_id:2611dd45ea5ca5a37b97c91eb46e504a] [Renderer] [home] [ipc] diagnostics:perform-action failed 2.7ms {
   name: 'Error',
   message: 'Disallowed external URL: https://example.com',
   stack: 'Error: Disallowed external URL: https://example.com\n' +

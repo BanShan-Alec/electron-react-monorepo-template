@@ -1,4 +1,5 @@
 import { SettingOutlined, WarningOutlined } from '@ant-design/icons';
+import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import type { AppConfig } from '@shared/schemas/config';
@@ -170,7 +171,7 @@ const _SettingsCard = (props: SettingsCardProps) => {
                 size="small"
                 onClick={() => {
                   // 检查动作内聚在 updater 窗口（开窗即查），此处只负责唤起窗口
-                  void callIpc('updater.openWindow').catch(() => {
+                  void callIpc(IPC_CHANNELS.UPDATER_OPEN_WINDOW).catch(() => {
                     message.error(t`打开更新窗口失败`);
                   });
                 }}

@@ -1,3 +1,4 @@
+import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import { t } from '@lingui/core/macro';
 import { App } from 'antd';
 import { useState } from 'react';
@@ -25,7 +26,7 @@ export function useLogging() {
         logger[action.level](`Test ${levelUpper} log emitted from Renderer`);
         return t`✅ 已发送 ${levelUpper} 日志到 renderer-home.log`;
       }
-      const data = await callIpc('diagnostics.openLogFolder');
+      const data = await callIpc(IPC_CHANNELS.DIAGNOSTICS_OPEN_LOG_FOLDER);
       logger.info('Log folder opened');
       const { path } = data;
       return t`📂 已打开日志目录: ${path}`;
