@@ -31,13 +31,11 @@ test.describe('本地遥测系统 (Mini-OTel) E2E 验证与日志捞取', () => 
       const res = await page.evaluate(async (repeatCount) => {
         const { api, logger } = window as unknown as {
           api: {
-            counter: { increment: (args: unknown) => Promise<unknown> };
-            calculator: {
-              calculate: (
-                args: unknown,
-              ) => Promise<{ success: boolean; data: { result: number }; traceId?: string }>;
-            };
-            config: { update: (input: unknown) => Promise<unknown> };
+            'counter:increment': (args: unknown) => Promise<unknown>;
+            'calculator:calculate': (
+              args: unknown,
+            ) => Promise<{ success: boolean; data: { result: number }; traceId?: string }>;
+            'config:update': (input: unknown) => Promise<unknown>;
           };
           logger: {
             info: (message: string, ...args: unknown[]) => void;
@@ -47,11 +45,11 @@ test.describe('本地遥测系统 (Mini-OTel) E2E 验证与日志捞取', () => 
             ) => { info: (message: string, ...args: unknown[]) => void };
           };
         };
-        const counterRes = await api.counter.increment({ step: 1 });
-        const calcRes = await api.calculator.calculate({ a: 15, b: 27, op: 'add' });
-        // Handling 入口标记已降为 debug（test/生产不落盘）；用 config.update 内部的主进程
+        const counterRes = await api['counter:increment']({ step: 1 });
+        const calcRes = await api['calculator:calculate']({ a: 15, b: 27, op: 'add' });
+        // Handling 入口标记已降为 debug（test/生产不落盘）；用 config:update 内部的主进程
         // info 日志继续校验 main.log 的跨进程 trace 注入
-        await api.config.update({ serverCounter: 1 });
+        await api['config:update']({ serverCounter: 1 });
         // 经 withTrace 显式绑定业务 Trace 打业务日志（端到端贯通验证）
         logger
           .withTrace('4bf92f3577b34da6a3ce929d0e0e4736', '00f067aa0ba902b7')
@@ -99,7 +97,7 @@ test.describe('本地遥测系统 (Mini-OTel) E2E 验证与日志捞取', () => 
       // diagnostics:log 仅作为静默传输管道，不生成无意义伪 Span 污染拓扑
       expect(spanNames).not.toContain('ipc.receive:diagnostics:log');
 
-      // 校验 main.log 中成功注入了 trace_id 与 span_id（config.update handler 内的 info 日志）
+      // 校验 main.log 中成功注入了 trace_id 与 span_id（config:update handler 内的 info 日志）
       expect(mainLogContent).toMatch(/\[trace_id:[0-9a-f]{32}\s+span_id:[0-9a-f]{16}\]/);
 
       // Handling 入口标记已降为 debug：test/生产模式的 main.log 不应再出现

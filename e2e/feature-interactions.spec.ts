@@ -78,17 +78,15 @@ test.describe('Feature interactions', () => {
       const api = (
         window as unknown as {
           api: {
-            calculator: {
-              calculate: (input: {
-                a: number;
-                b: number;
-                op: string;
-              }) => Promise<{ success: boolean }>;
-            };
+            'calculator:calculate': (input: {
+              a: number;
+              b: number;
+              op: string;
+            }) => Promise<{ success: boolean }>;
           };
         }
       ).api;
-      return api.calculator.calculate({ a: 1, b: 2, op: 'add' });
+      return api['calculator:calculate']({ a: 1, b: 2, op: 'add' });
     });
     expect(probe.success).toBe(true);
     await expect
@@ -129,7 +127,7 @@ test.describe('Feature interactions', () => {
       // 手动触发路径：再点一次，预生成的 traceId 必须换新
       const traceIdPattern = /^[0-9a-f]{32}$/;
       const traceBefore = (await page.getByText(traceIdPattern).textContent()) ?? '';
-      await page.getByRole('button', { name: '运行 system.ping' }).click();
+      await page.getByRole('button', { name: '运行 system:ping' }).click();
       await expect
         .poll(async () => (await page.getByText(traceIdPattern).textContent()) ?? '')
         .not.toBe(traceBefore);

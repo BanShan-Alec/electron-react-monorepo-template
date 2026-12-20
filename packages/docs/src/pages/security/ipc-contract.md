@@ -22,7 +22,7 @@ Electron 默认的 IPC 通信缺少端到端约束：
 
 ## 2. 核心机制
 
-一次 `counter.increment` 调用穿过三层信任边界：Renderer 只持有 `window.api` 的 `ElectronApi` 契约；Preload 用 `apiBridge` 收窄可调用面，并由 `invokeTraced` 注入 `traceparent`；Main 在 `handleTraced` 包装的 Controller 入口用 Zod 校验，通过后才进入 Service，最终以 `Result<T>` 互斥返回。
+一次 `counter:increment` 调用穿过三层信任边界：Renderer 只持有 `window.api` 的 `ElectronApi` 契约（键即通道常量）；Preload 用 `apiBridge` 收窄可调用面，并由 `invokeTraced` 注入 `traceparent`；Main 在 `handleTraced` 包装的 Controller 入口用 Zod 校验，通过后才进入 Service，最终以 `Result<T>` 互斥返回。
 
 ```mermaid
 flowchart LR
@@ -31,7 +31,7 @@ flowchart LR
     API["window.api<br/>ElectronApi 契约"]
   end
   subgraph preload["Preload（隔离桥）"]
-    BRIDGE["apiBridge<br/>白名单命名空间"]
+    BRIDGE["apiBridge<br/>白名单通道集合"]
     TRACE["invokeTraced<br/>注入 W3C traceparent"]
   end
   subgraph main["主进程（Main，可信）"]
@@ -82,16 +82,18 @@ Preload 只把收窄后的 `apiBridge` 与只写日志桥 `loggerBridge` 挂载�
 → 源码：[packages/preload/src/index.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/src/index.ts)
 
 ```ts
-  // 节选：apiBridge.counter 命名空间与 contextBridge 暴露入口
-  counter: {
-    get: (_payload, options) => invokeTraced(IPC_CHANNELS.COUNTER_GET, undefined, options),
-    increment: (input: StepInput | undefined, options?: IpcCallOptions) =>
-      invokeTraced(IPC_CHANNELS.COUNTER_INCREMENT, input, options),
-    decrement: (input: StepInput | undefined, options?: IpcCallOptions) =>
-      invokeTraced(IPC_CHANNELS.COUNTER_DECREMENT, input, options),
-    reset: (_payload, options) => invokeTraced(IPC_CHANNELS.COUNTER_RESET, undefined, options),
-  },
-// ... 其余业务命名空间同构
+  // 节选：apiBridge 用 defineIpcBridge 按键生成实现，通道名只出现一次
+  ...defineIpcBridge({
+    invoke: [
+      IPC_CHANNELS.COUNTER_GET,
+      IPC_CHANNELS.COUNTER_INCREMENT,
+      IPC_CHANNELS.COUNTER_DECREMENT,
+      IPC_CHANNELS.COUNTER_RESET,
+    ],
+    sticky: [IPC_CHANNELS.CONFIG_EVENT_CHANGED],
+    event: [IPC_CHANNELS.WINDOW_CLOSE_REQUESTED, IPC_CHANNELS.UPDATER_EVENT_PROGRESS],
+  }),
+// ... 其余通道同构
 contextBridge.exposeInMainWorld('api', apiBridge);
 contextBridge.exposeInMainWorld('logger', loggerBridge);
 ```

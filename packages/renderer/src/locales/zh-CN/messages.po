@@ -844,8 +844,8 @@ msgid "软件更新 (Updater)"
 msgstr "软件更新 (Updater)"
 
 #: src/features/architecture/components/TraceDemoPanel/index.tsx
-msgid "运行 system.ping"
-msgstr "运行 system.ping"
+msgid "运行 system:ping"
+msgstr "运行 system:ping"
 
 #: src/features/ping/components/PingCard/index.tsx
 msgid "进程间通信 (IPC Ping)"

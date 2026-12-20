@@ -1,3 +1,4 @@
+import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import { t } from '@lingui/core/macro';
 import { App } from 'antd';
 import { useEffect } from 'react';
@@ -14,7 +15,7 @@ export function useUsbDevices() {
     loading: isLoading,
     refresh: fetchDevices,
     run: fetchDevicesRun,
-  } = useIpc('usb.getDeviceList', {
+  } = useIpc(IPC_CHANNELS.USB_GET_DEVICE_LIST, {
     onError: (err) => {
       const isDescriptorError = /getString error|error 31/i.test(err.message);
       const detail = err.message;

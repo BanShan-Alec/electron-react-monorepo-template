@@ -42,7 +42,7 @@ const NOTE_CLASS = 'text-xs text-foreground-secondary leading-relaxed max-w-pros
  * 一旦译文与源码脱节，教学示例就变成了谎言。语种只影响标题、角色与收益说明。
  */
 const CODE_RENDERER = `// packages/renderer/src/features/ping/hooks/usePing.ts
-const data = await callIpc('system.ping');`;
+const data = await callIpc(IPC_CHANNELS.SYSTEM_PING);`;
 
 const CODE_PRELOAD = `// packages/preload/src/telemetry/ipc-tracer.ts
 const traceparent = serializeTraceParent({ traceId, spanId, traceFlags: '01' });

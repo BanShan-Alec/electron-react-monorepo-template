@@ -1,3 +1,4 @@
+import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import { t } from '@lingui/core/macro';
 import { PROJECT_DOCS_URL } from '@shared/constants/docs';
 import type { PerformActionInput } from '@shared/schemas/diagnostics';
@@ -27,7 +28,7 @@ export function useDevTools() {
         action.kind === 'toggleDevTools'
           ? { action: 'toggleDevTools' }
           : { action: 'openUrl', url: action.url };
-      const data = await callIpc('diagnostics.performAction', input);
+      const data = await callIpc(IPC_CHANNELS.DIAGNOSTICS_PERFORM_ACTION, input);
       // 用户动作只记结果：成功行在此补（失败已被 logIpc 中心化记录，不重复记）
       if (action.kind === 'toggleDevTools') {
         logger.info('DevTools toggled');

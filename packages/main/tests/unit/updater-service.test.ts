@@ -785,7 +785,7 @@ describe('内嵌 changelog 优先路径：release 正文 HTML 注释直达', () 
       hasAppUpdateConfig: () => false,
     });
 
-    await getTracer().startActiveSpan('ipc.receive:updater.check', undefined, async () => {
+    await getTracer().startActiveSpan('ipc.receive:updater:check', undefined, async () => {
       await service.check('window-manual');
     });
     emitAvailable(updater, '1.15.0', embedded);
@@ -819,7 +819,7 @@ describe('检查来源显式声明：X-Trace-Id 只随窗口来源透传到 CHAN
   };
 
   /**
-   * 窗口来源的语境：渲染端 callIpc('updater.check') 经 handleTraced 建立的 span
+   * 窗口来源的语境：渲染端 callIpc(IPC_CHANNELS.UPDATER_CHECK) 经 handleTraced 建立的 span
    * 在本次 await 链内是 active context，check() 从这里取 traceId。
    */
   async function checkInsideSpan(
@@ -827,7 +827,7 @@ describe('检查来源显式声明：X-Trace-Id 只随窗口来源透传到 CHAN
     source: UpdaterCheckSource = 'window-manual',
   ): Promise<string> {
     let traceId = '';
-    await getTracer().startActiveSpan('ipc.receive:updater.check', undefined, async () => {
+    await getTracer().startActiveSpan('ipc.receive:updater:check', undefined, async () => {
       traceId = getTracer().getActiveContext()?.traceId ?? '';
       await service.check(source);
     });
@@ -923,7 +923,7 @@ describe('检查来源显式声明：X-Trace-Id 只随窗口来源透传到 CHAN
     // 窗口手动检查卡在 checking：入口已把这次 traceId 存好
     let firstTraceId = '';
     let firstCheck: Promise<unknown> = Promise.resolve();
-    getTracer().startActiveSpan('ipc.receive:updater.check', undefined, () => {
+    getTracer().startActiveSpan('ipc.receive:updater:check', undefined, () => {
       firstTraceId = getTracer().getActiveContext()?.traceId ?? '';
       firstCheck = service.check('window-manual');
       return firstCheck;

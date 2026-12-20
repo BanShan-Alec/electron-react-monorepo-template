@@ -28,7 +28,7 @@ sequenceDiagram
   participant C as Main Controller (handleTraced)
   participant S as Main Service
 
-  R->>P: callIpc('counter.increment', { step })
+  R->>P: callIpc(IPC_CHANNELS.COUNTER_INCREMENT, { step })
   P->>C: invoke(IPC_CHANNELS.COUNTER_INCREMENT, { __trace_carrier, data })
   C->>C: handleTraced 内置 stepInputSchema.safeParse
   alt 校验失败
@@ -44,7 +44,7 @@ sequenceDiagram
 
 ### Step 1：契约层（`@app/shared`）
 
-在 `schemas/<domain>.ts` 用 Zod 定义入参并就近导出 `z.infer` 类型，在 `types/<domain>.ts` 定义纯返回结构，在 `constants/ipc-channels.ts` 声明通道常量，最后扩充 `types/api.ts` 的 `ElectronApi` 接口（规则见 [packages/shared/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/AGENTS.md)）。
+在 `schemas/<domain>.ts` 用 Zod 定义入参并就近导出 `z.infer` 类型，在 `types/<domain>.ts` 定义纯返回结构，在 `constants/ipc-channels.ts` 声明通道常量，最后在 `types/api.ts` 的 `ElectronApi` 上以通道常量为键扩充成员（键即通道名，规则见 [packages/shared/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/shared/AGENTS.md)）。
 
 - **完成判据**：未新增任何桶文件（`index.ts`），且消费方全部通过 `@app/shared/<layer>/<file>` 子路径直出导入。
 
@@ -60,17 +60,18 @@ export const stepInputSchema = z
 export type StepInput = z.infer<typeof stepInputSchema>;
 
 // constants/ipc-channels.ts：COUNTER_INCREMENT: 'counter:increment'
-// types/api.ts（节选）：在 ElectronApi 中声明统一签名 (input?, options?) => Promise<Result<T>>
+// types/api.ts（节选）：键即通道常量，值声明统一签名 (input?, options?) => Promise<Result<T>>
 export interface ElectronApi {
-  counter: {
-    increment: (input?: StepInput, options?: IpcCallOptions) => Promise<Result<CounterResult>>;
-  };
+  [IPC_CHANNELS.COUNTER_INCREMENT]: (
+    input?: StepInput,
+    options?: IpcCallOptions,
+  ) => Promise<Result<CounterResult>>;
 }
 ```
 
 ### Step 2：安全桥接层（`@app/preload`）
 
-在 [packages/preload/src/index.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/src/index.ts) 的 `apiBridge` 中挂载对应方法，统一经 `invokeTraced(IPC_CHANNELS.<KEY>, input, options)` 转发（第 0 位固定为业务载荷，无参传 `undefined`；第 1 位固定为可选 `IpcCallOptions`）。若需主进程主动推送，必须以品牌类型显式区分为粘性通道（`createStickyChannel`）或普通事件通道（`createEventChannel`）。
+在 [packages/preload/src/index.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/src/index.ts) 的 `apiBridge` 中，把通道常量列进 `defineIpcBridge({ invoke, sticky, event })` 对应分组，由工厂按键生成 `invokeTraced(通道, payload, options)`（第 0 位固定为业务载荷，无参传 `undefined`；第 1 位固定为可选 `IpcCallOptions`）或粘性/事件订阅器，通道名不再需要手写第二遍。若需主进程主动推送，先在 `ElectronApi` 上以品牌类型 `StickyEventSubscriber` / `EventChannelSubscriber` 声明，再把通道放进 `sticky` / `event` 组。
 
 - **完成判据**：`apiBridge` 类型与 `ElectronApi` 100% 对齐，执行 `pnpm typecheck` 与 `pnpm --filter @app/preload run build` 无报错。
 
@@ -90,22 +91,22 @@ handleTraced(IPC_CHANNELS.COUNTER_INCREMENT, { schema: stepInputSchema }, (data)
 
 ### Step 4：渲染展示层（`@app/renderer`）
 
-在 `features/<domain>/hooks/` 下封装业务 Hook（单一通道优先用 `useIpc('domain.method')`，多通道编排使用 `useManualRequest` + `callIpc`，推送事件统一经 `subscribeIpc` 订阅并在 cleanup 释放），在 `features/<domain>/components/<Xxx>/index.tsx` 按七段式纯展示渲染，并仅通过 `features/<domain>/index.tsx` 向外导出入口组件（规则见 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md)）。
+在 `features/<domain>/hooks/` 下封装业务 Hook（单一通道优先用 `useIpc(IPC_CHANNELS.<KEY>)`，多通道编排使用 `useManualRequest` + `callIpc(IPC_CHANNELS.<KEY>, payload?)`，推送事件统一经 `subscribeIpc(IPC_CHANNELS.<KEY>, cb)` 订阅并在 cleanup 释放），在 `features/<domain>/components/<Xxx>/index.tsx` 按七段式纯展示渲染，并仅通过 `features/<domain>/index.tsx` 向外导出入口组件（规则见 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md)）。
 
 - **完成判据**：组件内不碰 `window.api`，请求均为 `manual: true` 显式触发，全仓执行 `pnpm typecheck && pnpm lint && pnpm test` 全绿。
 
 → 源码：[packages/renderer/src/features/counter/hooks/useCounter.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/features/counter/hooks/useCounter.ts)（节选）
 
 ```ts
-// 单通道场景可用 useIpc('counter.get')；多动作编排在 useManualRequest 内统一路由 callIpc
+// 单通道场景可用 useIpc(IPC_CHANNELS.COUNTER_GET)；多动作编排在 useManualRequest 内统一路由 callIpc
 async function runCounterAction(action: CounterAction, step: number): Promise<CounterResult> {
   if (action === 'increment') {
-    return callIpc('counter.increment', { step });
+    return callIpc(IPC_CHANNELS.COUNTER_INCREMENT, { step });
   }
   if (action === 'decrement') {
-    return callIpc('counter.decrement', { step });
+    return callIpc(IPC_CHANNELS.COUNTER_DECREMENT, { step });
   }
-  return callIpc('counter.reset');
+  return callIpc(IPC_CHANNELS.COUNTER_RESET);
 }
 ```
 

@@ -30,7 +30,7 @@ flowchart LR
   subgraph R["渲染层"]
     A["设置 Select"] --> B["useAppConfig：先 IPC 后本地"]
     B --> C["zustand setThemeMode → resolvedTheme"]
-    D["AppProviders onChanged 订阅"] --> C
+    D["AppProviders config:event:changed 订阅"] --> C
     C --> E["ConfigProvider 换 algorithm"]
     E --> F["cssVar 模式原位热改写 --ant-*"]
     C --> G["applyColorScheme"]
@@ -40,7 +40,7 @@ flowchart LR
     I --> J["@theme inline → Tailwind 语义类"]
   end
   subgraph M["主进程"]
-    B -- "config.update" --> K["ConfigStore 原子落盘"]
+    B -- "config:update" --> K["ConfigStore 原子落盘"]
     K --> L["applyNativeThemeSource"]
     L --> N["broadcast config:event:changed"]
     N --> D
@@ -52,25 +52,25 @@ flowchart LR
 
 → 源码：[packages/renderer/src/stores/useAppStore.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/stores/useAppStore.ts)
 
-zustand 只持有运行态并拆成两层：`themeMode` 是用户偏好三态（`'system' | 'light' | 'dark'`），`resolvedTheme` 是即时解析后的具体明暗（`'light' | 'dark'`）。持久化唯一归属主进程 ConfigStore（见 [配置持久化](/main/config-persistence)），渲染层刷新后靠 `config.get` 重建。
+zustand 只持有运行态并拆成两层：`themeMode` 是用户偏好三态（`'system' | 'light' | 'dark'`），`resolvedTheme` 是即时解析后的具体明暗（`'light' | 'dark'`）。持久化唯一归属主进程 ConfigStore（见 [配置持久化](/main/config-persistence)），渲染层刷新后靠 `config:get` 重建。
 
 ### 传播：先落盘，再广播，双通道收敛
 
 → 源码：[packages/renderer/src/components/layout/AppProviders/index.tsx](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/components/layout/AppProviders/index.tsx)
 
-设置项更新走「先 IPC 成功，再本地回填」（`useAppConfig.handleUpdateConfig`），不做乐观更新。主进程在 `config.update` 内原子落盘、同步 `nativeTheme.themeSource`，随后 `broadcast(config:event:changed)`，使发起窗口与托盘、配置重置等旁路修改都经 `AppProviders` 收敛到同一个 `setThemeMode`：
+设置项更新走「先 IPC 成功，再本地回填」（`useAppConfig.handleUpdateConfig`），不做乐观更新。主进程在 `config:update` 内原子落盘、同步 `nativeTheme.themeSource`，随后 `broadcast(config:event:changed)`，使发起窗口与托盘、配置重置等旁路修改都经 `AppProviders` 收敛到同一个 `setThemeMode`：
 
 ```tsx
 // 节选：初始拉取与跨窗口同步（JSX 装配省略）
 useEffect(() => {
-  callIpc('config.get')
+  callIpc(IPC_CHANNELS.CONFIG_GET)
     .then((data) => {
       if (data.theme) setThemeMode(data.theme);
       if (data.language) setLanguage(data.language);
     })
     .catch(() => {});
 
-  const unsubscribe = subscribeIpc('config.onChanged', (config) => {
+  const unsubscribe = subscribeIpc(IPC_CHANNELS.CONFIG_EVENT_CHANGED, (config) => {
     if (config.theme) setThemeMode(config.theme);
     if (config.language) setLanguage(config.language);
   });

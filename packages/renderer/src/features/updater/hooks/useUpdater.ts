@@ -1,3 +1,4 @@
+import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import type { UpdaterSnapshot } from '@shared/types/updater';
 import { useEffect, useRef, useState } from 'react';
 import { callIpc, subscribeIpc } from '@/lib/ipc';
@@ -20,15 +21,16 @@ export function useUpdater() {
   };
 
   // 窗口内点击 = 用户的显式动作，与开窗即查区分开；来源随调用一起声明
-  const handleCheck = () => runAction(callIpc('updater.check', { source: 'window-manual' }));
+  const handleCheck = () =>
+    runAction(callIpc(IPC_CHANNELS.UPDATER_CHECK, { source: 'window-manual' }));
 
-  const handleDownload = () => runAction(callIpc('updater.download'));
+  const handleDownload = () => runAction(callIpc(IPC_CHANNELS.UPDATER_DOWNLOAD));
 
-  const handleCancel = () => runAction(callIpc('updater.cancel'));
+  const handleCancel = () => runAction(callIpc(IPC_CHANNELS.UPDATER_CANCEL));
 
   const handleInstall = async () => {
     try {
-      await callIpc('updater.install');
+      await callIpc(IPC_CHANNELS.UPDATER_INSTALL);
     } catch {
       // 同上
     }
@@ -36,7 +38,7 @@ export function useUpdater() {
 
   const handleClose = async () => {
     try {
-      await callIpc('updater.closeWindow');
+      await callIpc(IPC_CHANNELS.UPDATER_CLOSE_WINDOW);
     } catch {
       // 同上
     }
@@ -53,22 +55,22 @@ export function useUpdater() {
 
   // ⑥ 组件 Effect
   useEffect(() => {
-    // 状态流转订阅：onStateChanged 为粘性通道（preload 常驻监听 + 缓存最新快照 + 订阅微任务重放），
+    // 状态流转订阅：updater:event:state 为粘性通道（preload 常驻监听 + 缓存最新快照 + 订阅微任务重放），
     // 订阅瞬间即可拿到初始快照；后续每次状态变更由主进程推送，单一数据源、IPC 保序，无需拉取与版本号
-    const unsubState = subscribeIpc('updater.onStateChanged', (next) => {
+    const unsubState = subscribeIpc(IPC_CHANNELS.UPDATER_EVENT_STATE, (next) => {
       setSnapshot(next);
       if (!autoCheckEvaluatedRef.current) {
         autoCheckEvaluatedRef.current = true;
         // 开窗即查仅限「还没有结果」的阶段（其它阶段有结果或正在推进，见 shouldAutoCheckOnOpen）
         if (shouldAutoCheckOnOpen(next.state)) {
           // 开窗即查属于背景动作（用户没点），与窗口内的手动检查区分开
-          void runAction(callIpc('updater.check', { source: 'window-auto' }));
+          void runAction(callIpc(IPC_CHANNELS.UPDATER_CHECK, { source: 'window-auto' }));
         }
       }
     });
 
     // 下载进度流式订阅：进度不是完整快照，仅叠加在前一状态上
-    const unsubProgress = subscribeIpc('updater.onProgressChanged', (progress) => {
+    const unsubProgress = subscribeIpc(IPC_CHANNELS.UPDATER_EVENT_PROGRESS, (progress) => {
       // 只有正在下载时才叠加进度：取消/失败后迟到的进度事件不得把状态拨回 downloading
       setSnapshot((prev) => (prev?.state === 'downloading' ? { ...prev, progress } : prev));
     });

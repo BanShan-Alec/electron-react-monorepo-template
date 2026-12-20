@@ -19,9 +19,9 @@
 
 所有 IPC 通信必须走安全包装层，严禁在业务中手写 `window.api.*` + `if (!res.success)` 散装解构。
 
-- **调用原语**：单接口请求一律使用 `useIpc('domain.method')`；多通道业务编排使用 `useManualRequest` 并在内部按需调用 `callIpc('domain.method', payload?)`——payload 直接传对象（Preload 统一 `(payload?, options?)` 签名），无参通道不传第二参。
-- **选项只落 hook 层**：`recordSuccess` 这类可序列化的调用选项写在 hook 的 options 里（`useIpc(path, { … })`），由 hook 交给 lib，调用点不必在实参里排位置。
-- **traceId 默认由 preload 现造，预生成只留给「发起前必须上屏」的那一处**：常规调用不传 `traceId`，`callIpc` 的 options 只承载调用选项，id 由 preload 在 `invokeTraced` 里生成。全仓当前**唯一**的预生成调用点是架构页的链路演示（`features/architecture/hooks/useArchitecture.ts` 的 `callIpc('system.ping', undefined, { traceId })`）：它要在发起前把号摆上屏做展示与对账，所以在 service 里 `generateTraceId()` 现造一个传进去。新增页面**默认不要照抄这一句**，只有同样需要「发起前展示可复制 trace_id」时才算命中条件；命中时同样守两条：一次调用一个 id，严禁复用；不要把 id 塞进 hook options——hook 的 options 每次渲染只求值一份，会被该渲染内的每次 `run` 重复使用，在主进程造出并列的多条根链路。
+- **调用原语**：单接口请求一律使用 `useIpc(IPC_CHANNELS.<KEY>)`；多通道业务编排使用 `useManualRequest` 并在内部按需调用 `callIpc(IPC_CHANNELS.<KEY>, payload?)`——第一个参数就是 `@app/shared/constants/ipc-channels` 的通道常量本身（通道即键，日志 / span / 调试面板逐字相同），payload 直接传对象（Preload 统一 `(payload?, options?)` 签名），无参通道不传第二参。
+- **选项只落 hook 层**：`recordSuccess` 这类可序列化的调用选项写在 hook 的 options 里（`useIpc(IPC_CHANNELS.<KEY>, { … })`），由 hook 交给 lib，调用点不必在实参里排位置。
+- **traceId 默认由 preload 现造，预生成只留给「发起前必须上屏」的那一处**：常规调用不传 `traceId`，`callIpc` 的 options 只承载调用选项，id 由 preload 在 `invokeTraced` 里生成。全仓当前**唯一**的预生成调用点是架构页的链路演示（`features/architecture/hooks/useArchitecture.ts` 的 `callIpc(IPC_CHANNELS.SYSTEM_PING, undefined, { traceId })`）：它要在发起前把号摆上屏做展示与对账，所以在 service 里 `generateTraceId()` 现造一个传进去。新增页面**默认不要照抄这一句**，只有同样需要「发起前展示可复制 trace_id」时才算命中条件；命中时同样守两条：一次调用一个 id，严禁复用；不要把 id 塞进 hook options——hook 的 options 每次渲染只求值一份，会被该渲染内的每次 `run` 重复使用，在主进程造出并列的多条根链路。
 - **manual-only 铁律**：所有异步请求写死 `manual: true`，严禁隐式轮询/自动触发，触发点必须显式（事件回调或挂载 `useEffect`）；防抖用 `useDebounceFn`，轮询用 `useInterval`。
 - **安全纪律**：仅记录 channel、耗时与结果状态；严禁在日志中打印包含敏感路径与 URL 的入参 body。
 
@@ -29,10 +29,10 @@
 
 所有主进程 ➔ 渲染层推送通道，在 `@app/shared` 声明时必须**显式归类**为以下二选一，并在 `ElectronApi` 类型上可区分：
 
-| 类别                  | 语义                                                     | preload 实现                                                                             | 渲染层消费契约                                                              |
-| :-------------------- | :------------------------------------------------------- | :--------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------- |
-| **粘性状态** (Sticky) | 最新一条事件即当前状态（快照型：更新器状态机、配置变更） | `createStickyChannel` 包装（`StickyEventSubscriber<T>`）：常驻监听 + 缓存重放 + 引用守卫 | 经 `subscribeIpc('domain.onEvent', cb)` 挂载即得最新值，返回取消函数        |
-| **普通事件** (Event)  | 错过即错过（Toast 型、一次性提示、进度脉冲）             | `createEventChannel` 包装（`EventChannelSubscriber<T>`），返回取消函数                   | 经 `subscribeIpc('domain.onEvent', cb)` 订阅，在 `useEffect` cleanup 中释放 |
+| 类别                  | 语义                                                     | preload 实现                                                                             | 渲染层消费契约                                                                |
+| :-------------------- | :------------------------------------------------------- | :--------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------- |
+| **粘性状态** (Sticky) | 最新一条事件即当前状态（快照型：更新器状态机、配置变更） | `createStickyChannel` 包装（`StickyEventSubscriber<T>`）：常驻监听 + 缓存重放 + 引用守卫 | 经 `subscribeIpc(IPC_CHANNELS.<KEY>, cb)` 挂载即得最新值，返回取消函数        |
+| **普通事件** (Event)  | 错过即错过（Toast 型、一次性提示、进度脉冲）             | `createEventChannel` 包装（`EventChannelSubscriber<T>`），返回取消函数                   | 经 `subscribeIpc(IPC_CHANNELS.<KEY>, cb)` 订阅，在 `useEffect` cleanup 中释放 |
 
 **判据**：渲染层挂载迟到时，丢一条消息会不会导致 UI 显示错误状态？会 ➔ 粘性；只是少一次闪烁/提示 ➔ 事件。
 
@@ -41,7 +41,7 @@
 1. **事件不是状态源**。任何由事件驱动的 UI 状态，必须存在对应的 `invoke` 重取路径；事件只做「提示该刷新了」。渲染层持有的是缓存，不是第二真相源——缓存过期以重取为准，不以上次收到的事件为准。
 2. **订阅必须成对释放**。消费侧 hook 的 effect cleanup 必须调用订阅返回的取消函数；禁止组件卸载后仍持有监听（泄漏的监听会在事件到达时对已卸载组件 setState）。
 3. **高频流必须收敛**。速率可能达到每秒十次级的通道（进度、日志、字节级推送），消费侧必须节流 / 合并 / 窄选后再进状态，禁止逐事件 `setState` 引发整卡重渲染。工具：`useDebounceFn` / `useInterval`（同上一节），或自建 rAF 批量提交。
-4. **禁止绕过包装层**。业务与壳层代码不得直接手写 `window.api.*.on*`；新增通道先补 preload 包装与 `ElectronApi` 品牌类型声明，再通过 `lib/ipc.ts` 的 `subscribeIpc` 消费。
+4. **禁止绕过包装层**。业务与壳层代码不得直接手写 `window.api[...]`；新增通道先补 `ElectronApi` 契约（`[IPC_CHANNELS.X]` 键）与 preload 桥接表条目，再通过 `lib/ipc.ts` 的 `subscribeIpc` 消费。
 
 ## 5. UI 组件选型与组件库优先 (Component-First)
 
@@ -115,7 +115,7 @@ const _UserCard = (props: UserCardProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   // ③ 网络IO / 异步操作（useIpc, useManualRequest 等通信 Hooks）
-  const { data, loading, runAsync } = useIpc('user.get');
+  const { data, loading, runAsync } = useIpc(IPC_CHANNELS.USER_GET);
 
   // ④ 数据转换 / 派生（React Compiler 自动记忆化推导，无需手动 useMemo）
   const filteredList = data?.filter((item) => item.name.includes(filterText)) ?? [];
@@ -151,7 +151,7 @@ export const UserCard = memo(_UserCard);
 - **源码直书中文**：文案以 LinguiJS 的 `t` 宏包裹（`t`文案``），中文原文即 msgid（Source-as-Key），杜绝层级 JSON 键名。
 - **提取与完整性校验**：改动文案后必须在根目录执行 `pnpm i18n:extract` 抽词条并补充 `en-US/messages.po` 翻译，随后运行 `pnpm i18n:check`（缺译即失败）。
 - **动态按需加载**：`locales/i18n.ts` 经 `dynamicActivate` 动态加载语言包 Chunk，组件通过 `useLingui()` 响应式监听语言切换。
-- **首帧语言引导**：主进程创建窗口时把语言偏好写进 URL query（`STARTUP_LANGUAGE_QUERY_KEY`），渲染入口挂载 React 前完成激活，保证首帧即为目标语言，不闪 Source-as-Key 中文：home 入口在 `activateStartupLocale()` 中 `await` 动态语言包 Chunk（启动壳遮挡等待期）；updater 入口静态内联两个语言包（`locales/preloaded-messages.ts`）并 `activateStartupLocaleSync()` 同步激活，首帧即带文案、无空白帧。运行时切换仍由 `AppProviders` 经 `config.onChanged` 驱动。
+- **首帧语言引导**：主进程创建窗口时把语言偏好写进 URL query（`STARTUP_LANGUAGE_QUERY_KEY`），渲染入口挂载 React 前完成激活，保证首帧即为目标语言，不闪 Source-as-Key 中文：home 入口在 `activateStartupLocale()` 中 `await` 动态语言包 Chunk（启动壳遮挡等待期）；updater 入口静态内联两个语言包（`locales/preloaded-messages.ts`）并 `activateStartupLocaleSync()` 同步激活，首帧即带文案、无空白帧。运行时切换仍由 `AppProviders` 经 `config:event:changed` 驱动。
 
 ## 8. 提交前门禁
 

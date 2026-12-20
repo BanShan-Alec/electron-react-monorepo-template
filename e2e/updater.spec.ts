@@ -12,7 +12,7 @@ test.describe
     test.beforeAll(async ({ page }) => {
       // 确保界面处于简体中文环境以稳定匹配测试文案：等待 lang 真正切换完成
       await page.evaluate(async () => {
-        await (window as any).api?.config?.update?.({ language: 'zh-CN' });
+        await (window as any).api?.['config:update']?.({ language: 'zh-CN' });
       });
       await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
     });
@@ -129,7 +129,7 @@ test.describe
 
       // 验证外链白名单安全防御：非白名单域名被拦截
       const disallowedResult = await updaterPage.evaluate(async () => {
-        return (window as any).api?.shell?.openExternal?.('https://malicious-site.com');
+        return (window as any).api?.['shell:open-external']?.('https://malicious-site.com');
       });
       expect(disallowedResult?.success).toBe(false);
 
@@ -388,9 +388,9 @@ test.describe
 
     test('用例 8：更新窗口随语言切换为英文', async ({ page, electronApp }) => {
       try {
-        // 切到 en-US：两个窗口经 config.onChanged 同步重渲染
+        // 切到 en-US：两个窗口经 config:event:changed 同步重渲染
         await page.evaluate(async () => {
-          await (window as any).api?.config?.update?.({ language: 'en-US' });
+          await (window as any).api?.['config:update']?.({ language: 'en-US' });
         });
         await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
 
@@ -400,7 +400,7 @@ test.describe
       } finally {
         // 恢复中文，避免影响同进程内的后续断言
         await page.evaluate(async () => {
-          await (window as any).api?.config?.update?.({ language: 'zh-CN' });
+          await (window as any).api?.['config:update']?.({ language: 'zh-CN' });
         });
         await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
       }

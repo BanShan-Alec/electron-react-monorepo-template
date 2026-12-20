@@ -1,3 +1,4 @@
+import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import { t } from '@lingui/core/macro';
 import type { AppConfig } from '@shared/schemas/config';
 import type { AutoLaunchStatus } from '@shared/types/system';
@@ -29,7 +30,7 @@ export function useAppConfig(): UseAppConfigResult {
     loading: isFetching,
     refresh: fetchConfig,
     run: fetchConfigRun,
-  } = useIpc('config.get', {
+  } = useIpc(IPC_CHANNELS.CONFIG_GET, {
     onSuccess: (data) => {
       setThemeMode(data.theme);
       setLanguage(data.language);
@@ -45,7 +46,7 @@ export function useAppConfig(): UseAppConfigResult {
     data: autoLaunchStatus,
     refresh: fetchAutoLaunchStatus,
     run: fetchAutoLaunchStatusRun,
-  } = useIpc('system.getAutoLaunchStatus');
+  } = useIpc(IPC_CHANNELS.SYSTEM_GET_AUTO_LAUNCH_STATUS);
 
   // 显式挂载触发：初次拉取（run 引用稳定，不会自触循环）
   useEffect(() => {
@@ -54,7 +55,7 @@ export function useAppConfig(): UseAppConfigResult {
   }, [fetchConfigRun, fetchAutoLaunchStatusRun]);
 
   // 网络IO（显式触发）—— 局部更新后回填
-  const { runAsync: updateConfigAsync } = useIpc('config.update', {
+  const { runAsync: updateConfigAsync } = useIpc(IPC_CHANNELS.CONFIG_UPDATE, {
     onError: (err) => {
       const detail = err.message;
       message.error(t`更新偏好设置失败: ${detail}`);
@@ -62,7 +63,7 @@ export function useAppConfig(): UseAppConfigResult {
   });
 
   // 网络IO（显式触发）—— 恢复默认值后回填
-  const { runAsync: resetConfigAsync, loading: isResetting } = useIpc('config.reset', {
+  const { runAsync: resetConfigAsync, loading: isResetting } = useIpc(IPC_CHANNELS.CONFIG_RESET, {
     onSuccess: (data) => {
       setThemeMode(data.theme);
       setLanguage(data.language);

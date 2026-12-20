@@ -54,20 +54,20 @@ logger.error(`Renderer process gone unexpectedly: reason=${details.reason}`);
 - **事件推送路径无 trace**：不经 invoke 的错误（如 `updater:event:state` 推送）其呈现行不带 trace_id、不产生 span，真实原因按写入点文案到 `main.log` 检索（降级查法）。
 - **主进程背景异步无 trace 属预期**：electron-updater 事件回调、定时器等不在任何 invoke 上下文内，按写入点文案检索即可。
 - **唯一的定向豁免：窗口来源检查更新的 `X-Trace-Id` 请求头**：`updaterService.check(source)` 的判据是**显式声明的来源**，不是「有没有 active context」——托盘菜单同为用户动作但不在 invoke 链内，从上下文反推必然误判。`window-auto` / `window-manual` 两条来源把当前 trace_id 存一手（`pendingTraceId`），`update-available` 事件来时取走并带到 `CHANGELOG.md` 抓取的 `net.fetch` 请求头——上游看不到本机日志，这条头是把「用户点过的那次检查」与上游抓取关联起来的唯一线索。边界：只覆盖窗口来源那一次；`tray` 与静默检查（`checkSilently()`）恒不带该头，且静默检查会清掉上一次可能悬着的残留；electron-updater 自己发的元数据请求加不了头（不受本仓控制）。
-- **启动静默降级必须有行**：UI 静默回落默认值（如 `config.get` 失败不弹窗）时，落盘日志是唯一痕迹，不得空吞——这是「UI 有错必有行」铁律在无提示侧的对偶。
+- **启动静默降级必须有行**：UI 静默回落默认值（如 `config:get` 失败不弹窗）时，落盘日志是唯一痕迹，不得空吞——这是「UI 有错必有行」铁律在无提示侧的对偶。
 
 ## 7. 渲染层 IPC 调用合规基线（2026-10-24 全量审计）
 
 渲染层每个 `window.api.*` 消费点必须归入下表六类之一；新增请求调用一律经 `callIpc` / `useIpc` / `useManualRequest`，新增推送订阅一律经 `subscribeIpc`（`packages/renderer/src/lib/ipc.ts` 头注释纪律：禁止裸调 `window.api.*`），code review 按类别核对——各类条数随迭代漂移，本表不维护计数：
 
-| 类别                                 | 失败日志                                        | UI 反馈                         |
-| :----------------------------------- | :---------------------------------------------- | :------------------------------ |
-| callIpc 直用                         | `logIpc` 自动落盘                               | 调用方 onError 提供             |
-| useIpc hook                          | 同上                                            | 同上，附带 loading 状态机       |
-| useManualRequest 包裹（manual-only） | 同上（内层 callIpc 落盘）                       | 调用方承接 runAsync，附 loading |
-| fire-and-forget                      | `callIpc` + 空 catch（如 `shell.openExternal`） | 不打扰用户                      |
-| 事件订阅（`subscribeIpc`）           | 失败语义由快照承载，消费方记呈现行              | 随快照状态渲染                  |
-| 同步读取                             | 不适用（`usePlatform`，非 Result）              | 不适用                          |
+| 类别                                 | 失败日志                                         | UI 反馈                         |
+| :----------------------------------- | :----------------------------------------------- | :------------------------------ |
+| callIpc 直用                         | `logIpc` 自动落盘                                | 调用方 onError 提供             |
+| useIpc hook                          | 同上                                             | 同上，附带 loading 状态机       |
+| useManualRequest 包裹（manual-only） | 同上（内层 callIpc 落盘）                        | 调用方承接 runAsync，附 loading |
+| fire-and-forget                      | `callIpc` + 空 catch（如 `shell:open-external`） | 不打扰用户                      |
+| 事件订阅（`subscribeIpc`）           | 失败语义由快照承载，消费方记呈现行               | 随快照状态渲染                  |
+| 同步读取                             | 不适用（`usePlatform`，非 Result）               | 不适用                          |
 
 裸调违规于 2026-10-24 审计后清零（修复见 PR #54、#55）。
 

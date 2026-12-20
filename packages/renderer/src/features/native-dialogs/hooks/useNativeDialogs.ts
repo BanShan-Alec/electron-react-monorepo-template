@@ -1,3 +1,4 @@
+import { IPC_CHANNELS } from '@app/shared/constants/ipc-channels';
 import { t } from '@lingui/core/macro';
 import { ErrorCode } from '@shared/constants/error-codes';
 import { useState } from 'react';
@@ -35,7 +36,7 @@ async function runDialogAction(
   try {
     switch (action) {
       case 'openFile': {
-        const data = await callIpc('dialog.openFile', { title: t`选择测试文件` });
+        const data = await callIpc(IPC_CHANNELS.DIALOG_OPEN_FILE, { title: t`选择测试文件` });
         logger.info('File dialog completed', { action });
         if (!data.canceled && data.filePaths.length > 0) {
           const path = data.filePaths[0];
@@ -44,7 +45,9 @@ async function runDialogAction(
         return { statusMessage: t`用户取消了选择` };
       }
       case 'openDirectory': {
-        const data = await callIpc('dialog.openDirectory', { title: t`选择测试文件夹` });
+        const data = await callIpc(IPC_CHANNELS.DIALOG_OPEN_DIRECTORY, {
+          title: t`选择测试文件夹`,
+        });
         logger.info('File dialog completed', { action });
         if (!data.canceled && data.filePaths.length > 0) {
           const path = data.filePaths[0];
@@ -53,7 +56,7 @@ async function runDialogAction(
         return { statusMessage: t`用户取消了选择` };
       }
       case 'saveFile': {
-        const data = await callIpc('dialog.saveFile', {
+        const data = await callIpc(IPC_CHANNELS.DIALOG_SAVE_FILE, {
           title: t`另存为示例`,
           defaultPath: 'example.txt',
           content: `Hello from ${window.__APP_ENV__?.appName || 'Electron React Template'}!\n`,
@@ -66,7 +69,7 @@ async function runDialogAction(
         return { statusMessage: t`用户取消了保存` };
       }
       default: {
-        await callIpc('shell.showItemInFolder', { path: selectedPath });
+        await callIpc(IPC_CHANNELS.SHELL_SHOW_ITEM_IN_FOLDER, { path: selectedPath });
         logger.info('File dialog completed', { action });
         return {
           statusMessage: t`已在资源管理器中定位: ${selectedPath}`,
