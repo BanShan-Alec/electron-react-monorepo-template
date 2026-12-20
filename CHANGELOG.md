@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.16.3
+
+[compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.16.2...v1.16.3)
+
+### 💅 代码重构 (Refactoring)
+
+- **ipc:** 通道即键，调用点直接使用 IPC_CHANNELS 常量 ([#160](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/160))
+
+### 📖 文档更新 (Documentation)
+
+- **renderer:** 注释固化 updater 语言包内联白名单与闪烁取舍 ([#161](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/161))
+
+### ❤️ Contributors
+
+- 半山Alec ([@BanShan-Alec](https://github.com/BanShan-Alec))
+
 ## v1.16.2
 
 [compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.16.1...v1.16.2)
