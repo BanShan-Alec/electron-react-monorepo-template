@@ -121,4 +121,4 @@ jobs:
 
 - 想看提交代码时如何自动校验与拦截不规范的 Commit 信息 → 见 [提交信息规范（Commitlint）](/engineering/commit-convention)
 - 想看安装包构建脚本、应用身份推导与安全熔丝配置 → 见 [应用打包（Electron-builder）](/delivery/packaging)
-- 想看合并代码前在 GitHub Actions 中运行的 5 路并行质量门禁 → 见 [CI 并行门禁（GitHub-Actions）](/delivery/ci-gates)
+- 想看合并代码前在 GitHub Actions 中运行的分层并行质量门禁 → 见 [CI 并行门禁（GitHub-Actions）](/delivery/ci-gates)

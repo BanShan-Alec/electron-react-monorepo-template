@@ -71,4 +71,4 @@ pnpm preview
 
 - 想看本地开发时渲染层、预加载与主进程如何联动热重载 → 见 [开发编排](/dx/dev-orchestration)
 - 想看桌面端安装包构建参数、签名与各平台产物输出 → 见 [应用打包](/delivery/packaging)
-- 想看提交代码后云端自动运行的五项并发检查流程 → 见 [CI 并行门禁](/delivery/ci-gates)
+- 想看提交代码后云端自动运行的分层并发检查流程 → 见 [CI 并行门禁](/delivery/ci-gates)

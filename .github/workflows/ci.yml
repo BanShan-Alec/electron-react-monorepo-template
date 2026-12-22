@@ -1,5 +1,9 @@
 # PR / main 分支门禁:类型检查、代码规范、单元测试、Electron e2e、文档站构建。
-# 五个 job 并行,均为分支保护的 required checks。
+# 五个 job 并行,均为 main 分支保护的 required checks。
+# 分层策略:
+# - Draft PR 不跑任何重型 CI；转 Ready 后再跑。
+# - 非 Draft PR 中, typecheck / lint / test / docs 对所有 PR 运行（Ticket PR / Closing PR 基础门禁）。
+# - e2e 仅在非 Draft 且目标为默认分支（Spec PR / 单 PR）以及 push 到 main 时运行。
 name: CI
 
 on:
@@ -18,6 +22,7 @@ permissions:
 jobs:
   typecheck:
     name: typecheck
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -27,6 +32,7 @@ jobs:
 
   lint:
     name: lint
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -38,6 +44,7 @@ jobs:
 
   test:
     name: test
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -47,6 +54,9 @@ jobs:
 
   e2e:
     name: e2e
+    # e2e 只在非 Draft 且目标为默认分支的 PR（Spec PR / 单 PR）与 main push 运行；
+    # Ticket PR / Closing PR 目标为 spec/<slug>，不需要重复跑重型端到端。
+    if: github.event_name == 'push' || (github.event.pull_request.draft == false && github.event.pull_request.base.ref == github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -61,6 +71,7 @@ jobs:
 
   docs:
     name: docs
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

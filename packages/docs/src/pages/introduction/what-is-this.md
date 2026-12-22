@@ -53,7 +53,7 @@ flowchart LR
 - **日常静态与单测门禁**：运行 `pnpm typecheck && pnpm lint && pnpm test && pnpm verify:prebuild` 校验全仓类型、Biome 规则、单元测试及预构建检查（源码见 [scripts/verify-prebuild.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/scripts/verify-prebuild.ts)）。
 - **打包产物冒烟与 ASAR 体积校验**：运行 `pnpm build:unpack && pnpm verify:postbuild` 检查 `app.asar` 总体积（默认阈值 `MAX_ASAR_SIZE_MB = 10`）与 `app-update.yml` 完整性，并启动解包二进制等待首屏就绪标记（源码见 [scripts/verify-postbuild.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/scripts/verify-postbuild.ts)）。
 - **端到端真实窗口回归**：通过 Playwright 的 `electron.launch` 拉起**真实 Electron 窗口**执行断言，而非无头网页模拟；运行 `pnpm test:e2e:build` 可在本地复现（辅助封装见 [e2e/helpers/electron.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/helpers/electron.ts)）。
-- **三平台物理打包与持续集成**：GitHub Actions 在 Windows / macOS / Linux 矩阵构建 NSIS / DMG / DEB 产物（见 [release.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/release.yml)），PR 合并前须通过五项并发检查（见 [ci.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/ci.yml)）。
+- **三平台物理打包与持续集成**：GitHub Actions 在 Windows / macOS / Linux 矩阵构建 NSIS / DMG / DEB 产物（见 [release.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/release.yml)），PR 按角色分层运行并发检查（合入 `main` 须通过五项 Required Checks，见 [ci.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/ci.yml)）。
 
 ## 3. 源码同源、AI 协同与阅读起点
 

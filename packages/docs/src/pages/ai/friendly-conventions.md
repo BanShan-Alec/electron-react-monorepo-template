@@ -88,4 +88,4 @@ const Configuration: UserConfig = {
 
 - 想看人机协作的三层规则路由与初始化提示词写法 → 见 [与 AI 协作](/introduction/ai-collaboration)
 - 想看新增跨端功能从契约到界面的四步标准开发顺序 → 见 [全栈端到端功能开发](/ai/fullstack-sop)
-- 想看自动化代码评审看板与本地命令行协作闭环 → 见 [AI 评审闭环](/ai/review-loop)
+- 想看 OpenCodeReview 覆盖裁决、分支分层与本地安全合入护栏 → 见 [AI 评审闭环](/ai/review-loop)
