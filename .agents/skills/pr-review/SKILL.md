@@ -1,7 +1,7 @@
 ---
 
 name: pr-review
-description: 项目专用的 PR 生命周期与 OpenCodeReview (OCR) 评审工作流。标准 PR CRUD（创建、查看、编辑、评论、转 Ready、关闭）使用原生 `gh` CLI；合入护栏（`merge`）、单次异步评审状态（`review-status`）与 CI 覆盖裁决（`verify-run`）使用 `pnpm pr-review`；处理 OCR / 远端评审发现时必须先二次核验。
+description: 当用户要求创建/编辑/查看/合并 PR、处理 OCR 或远端评审发现、收口规格分支（implement-spec）、排查 CI 门禁或执行发版时，必须先读取本技能与 `.github/CICD.md`。标准 PR CRUD 使用原生 `gh` CLI，合入护栏（`merge`）、单次异步评审状态（`review-status`）与覆盖裁决（`verify-run`）使用 `pnpm pr-review`；处理 OCR 发现前必须先经真实代码二次核验，且严禁未经显式授权执行合并或发版。
 ---
 
 # PR Review 工作流操作指南
