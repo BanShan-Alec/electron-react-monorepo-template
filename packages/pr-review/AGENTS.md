@@ -1,6 +1,6 @@
 # @app/pr-review AGENTS.md — OCR 裁决与合入护栏工具包规则
 
-> 全局红线与全仓任务路由见 [根 AGENTS.md](../../AGENTS.md)。仓库侧 PR 流程唯一真源见 [docs/contracts/pr-workflow.md](../../docs/contracts/pr-workflow.md)，命令使用手册见 [.agents/skills/pr-review/SKILL.md](../../.agents/skills/pr-review/SKILL.md)，工程术语见 [docs/engineering/GLOSSARY.md](../../docs/engineering/GLOSSARY.md)。
+> 全局红线与全仓任务路由见 [根 AGENTS.md](../../AGENTS.md)。仓库侧 PR 流程、术语与门禁唯一真源见 [.github/CICD.md](../../.github/CICD.md)，命令使用手册见 [.agents/skills/pr-review/SKILL.md](../../.agents/skills/pr-review/SKILL.md)。
 
 ## 1. 架构分层与目录职责
 
@@ -18,7 +18,7 @@
 
 ## 2. 核心架构与交互铁律
 
-1. **唯一真源对齐**：修改命令逻辑或参数前，**必须先读** [docs/contracts/pr-workflow.md](../../docs/contracts/pr-workflow.md) 与 [.agents/skills/pr-review/SKILL.md](../../.agents/skills/pr-review/SKILL.md)，所有对外命令契约以此为基准。
+1. **唯一真源对齐**：修改命令逻辑或参数前，**必须先读** [.github/CICD.md](../../.github/CICD.md) 与 [.agents/skills/pr-review/SKILL.md](../../.agents/skills/pr-review/SKILL.md)，所有对外命令契约以此为基准。
 2. **职责边界清晰**：本包只承载 `merge` / `review-status` / `verify-run`；不要再往本包加回 `create` / `edit` / `comment` / `ready` / `status` 等标准 `gh` CRUD 封装。
 3. **严格参数校验与 `--help`**：所有命令共用 `src/utils/args.ts`，严格拒绝未知 `--*`/`-*` 标志位、多余位置参数、重复赋值与缺值/空值；顶层与各子命令 `--help` / `-h` 零副作用输出用法并退出 `0`。
 4. **全仓 ESM-only 执行**：源码为 ES Module，直接经 `tsx` 运行，禁止引入 CommonJS 混编或 `ts-node`。

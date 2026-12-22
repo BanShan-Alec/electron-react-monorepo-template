@@ -69,7 +69,7 @@ jobs:
 - **`pnpm pr-review review-status --spec-branch spec/<slug> [--json]`**：单次分组列出已合入 Ticket PR（决定 Spec PR Ready gate）与 Closing PR（不计入 Ready gate）的五态评审状态及耗时 / token / 分级发现指标，不轮询、不等待。
 - **`pnpm pr-review verify-run [--run <RunID>] [--artifact <path>]`**：CI 侧或本地单次覆盖裁决。
 
-完整命令配方、核实汇总规范及 AI 红线见 [pr-workflow.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/docs/contracts/pr-workflow.md)、[SKILL.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/skills/pr-review/SKILL.md) 与 [CICD.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/CICD.md)。
+完整命令配方、核实汇总规范及 AI 红线见 [CICD.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/CICD.md) 与 [SKILL.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/skills/pr-review/SKILL.md)。
 
 ## 3. 避坑注意事项与失败排查
 

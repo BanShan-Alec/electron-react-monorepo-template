@@ -184,7 +184,7 @@ export function summarizeReviewStatus(
 }
 
 /**
- * 合并 Spec PR 前对已合入 Closing PR 的非阻塞提醒（见 docs/contracts/pr-workflow.md §2）：
+ * 合并 Spec PR 前对已合入 Closing PR 的非阻塞提醒（见 .github/CICD.md §2）：
  * - 未跑完或失败：按约定直接抛弃，不阻塞合并；
  * - 已完成评审：提醒先核实 PR 评论发现，有真问题则先修复后再合并 Spec PR。
  */
