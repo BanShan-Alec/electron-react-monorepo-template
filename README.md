@@ -77,7 +77,7 @@ electron-react-monorepo-template/
 └── e2e/               # Playwright 桌面端 E2E
 ```
 
-各业务包的职责与架构规则都在 `packages/<name>/` 下，全仓任务路由与红线指引见根 [AGENTS.md](AGENTS.md)。
+各业务包的职责与架构规则都在 `packages/<name>/` 下，全仓任务路由与红线指引见根 [AGENTS.md](AGENTS.md)。日常 AI 研发推荐搭配基于 Matt Pocock 工程方法论的中文增强技能集 [BanShan-Alec/skills](https://github.com/BanShan-Alec/skills)（与本仓两层 PR 规格交付及分级 CI 原生对齐，详见 [与 AI 协作](https://banshan-alec.github.io/electron-react-monorepo-template/introduction/ai-collaboration) 与 [多 PR 规格交付](https://banshan-alec.github.io/electron-react-monorepo-template/ai/implement-spec)）。
 
 ## 🚀 快速开始
 
