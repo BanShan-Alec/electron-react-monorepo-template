@@ -47,6 +47,14 @@ flowchart TB
 3. **落代码并守契约**：新增跨端通信时必须先改 `@app/shared`，再依次修改 `preload`、`main`、`renderer`；新增目录、导出或脚本时在同一 PR 内同步更新对应包的 `AGENTS.md`。
 4. **跑通对应门禁**：日常改动执行 `pnpm typecheck && pnpm lint && pnpm test`；触及 `@app/pr-review` 须追加 `pnpm test:pr-review`；文案改动须执行 `pnpm i18n:extract` 补译后跑 `pnpm i18n:check`；提交前确保通过 `pnpm verify:prebuild`。
 
+### 推荐搭配的工程技能工作流（BanShan-Alec/skills）
+
+本仓库的分层规则与机器门禁完全自包含、不强制绑定外部技能；但如果你希望把「需求追问 → 规格拆解 → 编码与测试 → 审查与交付」整条研发链路也系统化，**推荐搭配基于 Matt Pocock 工程方法论的中文增强技能集 [BanShan-Alec/skills](https://github.com/BanShan-Alec/skills)**（读它可获取 30 个面向真实工程场景的 AI 技能、安装方式与中文自适应细节）：
+
+- **先追问对齐、再写代码**：用 `/brainstorming`、`/grill-me` 压实设计决策，通过 `/to-spec` 与 `/to-tickets` 产出带阻塞依赖的工单图，配合 `/tdd` 与自适应 2–3 路并行 `/code-review` 控住代码质量。
+- **与本仓 CI / PR 底座原生对齐**：日常单 PR 走 `/implement`，大需求走增强版 `/implement-spec`（`spec/<slug>` 规格分支 + Ticket PR + Draft Spec PR 看板 + Closing PR 收口），开箱即无缝对接本仓 [.github/CICD.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/CICD.md)、分层 CI 与 `@app/pr-review` 护栏（详见 [多 PR 规格交付](/ai/implement-spec)）。
+- **零预设包袱、按需初始化**：模板默认不替派生项目写入第三方技能的 Issue/标签配置文件；安装技能集后，在你的派生仓库按需运行一次初始化（如 `/setup-matt-pocock-skills`）即可启用。
+
 ## 3. 桌面端避坑注意事项
 
 - **勿将提示词当成硬门禁**：`AGENTS.md` 与 `.agents/rules/` 负责对齐语义与上下文，真正阻断非法导入、循环依赖或沙箱越权仍依赖 TypeScript、`Biome`、`verify:prebuild` 与 CI 门禁。
@@ -55,6 +63,8 @@ flowchart TB
 
 ## 延伸阅读
 
+- 想获取本仓库推荐搭配的 Matt 风格中文增强工程技能集与工作流 → 见 [BanShan-Alec/skills](https://github.com/BanShan-Alec/skills)
+- 想看大需求如何按规格分支拆成多 PR 逐工单推进、收口与验收 → 见 [多 PR 规格交付](/ai/implement-spec)
 - 想看提交代码前如何逐项核对架构边界与校验命令 → 见 [AI 产出验收清单](/ai/friendly-conventions)
 - 想看新增跨端功能从契约到界面的四步标准开发顺序 → 见 [全栈端到端功能开发](/ai/fullstack-sop)
 - 想看 OpenCodeReview 覆盖裁决、分支分层与本地安全合入护栏 → 见 [AI 评审闭环](/ai/review-loop)
