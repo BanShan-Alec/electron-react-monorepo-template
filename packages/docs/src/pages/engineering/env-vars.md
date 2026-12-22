@@ -47,7 +47,7 @@ flowchart LR
 | **主进程运行时**   | `csp.ts`、`sentry.module.ts`、`updater.service.ts`、`getRuntimeEnvSnapshot()`                                                           | 直接读取 `process.env.EL_* ?? ''`（dev 与 packed 完全统一）                                                                                          | 入口先执行 `hydrateBundledRuntimeEnv()` 仅补 `undefined` 空位，外部注入始终优先                                                         |
 | **渲染进程**       | `Header`、`ErrorBoundary`、`ipc.ts`、`lib/app-info.ts`、`lib/sentry.ts`、`useNativeDialogs`                                             | 只读冻结的 `window.__APP_ENV__`（经 `--app-meta=` 传入 Preload 冻结）                                                                                | `mode`、`appVersion`、`appName`、`channel`、`apiBaseUrl`、`systemCode`、`sentryDsn`、`releaseName`、`appInfo`（非环境变量，随快照同行） |
 
-为什么不把 `.env` 直接放进打包安装目录（`extraResources`）？因为安装在 macOS `.app/Contents/Resources` 或 Windows `Program Files` 下的独立文件脱离 `app.asar` 完整性校验，会同时破坏 Apple 签名、触发无管理员写权限问题并在 OTA 更新时被覆盖；而在主进程入口用内存回填 `process.env` 既受 ASAR 保护、零启动磁盘 I/O，又让业务代码在 dev 与 packed 下保持同一套 `process.env.EL_*` 读法。渲染层仍**严禁读取 `import.meta.env.VITE_*`**，否则打包写死后无法靠外部环境变量切环境（透传细节见 [窗口初始传参](/architecture/window-params)）。
+为什么不把 `.env` 直接放进打包安装目录（`extraResources`）？因为安装在 macOS `.app/Contents/Resources` 或 Windows `Program Files` 下的独立文件脱离 `app.asar` 完整性校验，会同时破坏 Apple 签名、触发无管理员写权限问题并在 OTA 更新时被覆盖；而在主进程入口用内存回填 `process.env` 既受 ASAR 保护、零启动磁盘 I/O，又让业务代码在 dev 与 packed 下保持同一套 `process.env.EL_*` 读法。渲染层仍**严禁读取 `import.meta.env.VITE_*`**，否则打包写死后无法靠外部环境变量切环境（透传细节见 [渲染进程状态初始化](/architecture/renderer-hydration)）。
 
 → 源码：[packages/main/src/env/runtime-env.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/env/runtime-env.ts)
 
@@ -87,5 +87,5 @@ export function hydrateBundledRuntimeEnv(
 ## 延伸阅读
 
 - 想看应用身份、构建脚本与用户偏好分别该改哪份文件 → 见 [配置项归属](/dx/configuration-map)
-- 想看主进程如何在创建窗口时把运行快照只读传给渲染层 → 见 [窗口初始传参](/architecture/window-params)
+- 想看主进程如何在创建窗口时把运行快照只读传给渲染层 → 见 [渲染进程状态初始化](/architecture/renderer-hydration)
 - 想看自动发版时云端如何注入签名证书与发布密钥 → 见 [发版流水线](/delivery/release-pipeline)

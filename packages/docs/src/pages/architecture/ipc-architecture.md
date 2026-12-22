@@ -8,7 +8,7 @@ description: 通道即键收拢跨进程契约，按 invoke / sticky / event 三
 
 > **TL;DR**：以「通道即键（Channel-as-Key）」打通 `@app/shared`、`@app/preload` 与 `@app/renderer`——通道常量直接作为 `ElectronApi` 属性键，按 `invoke` / `sticky` / `event` 三类语义分层桥接，渲染层统一经 `useIpc`、`callIpc` 与 `subscribeIpc` 消费，代码、日志、Trace 与调试面板共享同一个字符串。
 
-想看沙箱边界下如何通过 Zod 校验、`contextBridge` 白名单与 `Result<T>` 兜底防越权注入？直接看 [类型安全的 IPC 契约（Zod + ContextBridge）](/security/ipc-contract)。
+想看沙箱边界下如何通过 Zod 校验、`contextBridge` 白名单与 `Result<T>` 兜底防越权注入？直接看 [类型安全的 IPC 契约（Zod + ContextBridge）](/security/ipc-contract)。想按步骤从零新增一个跨端业务域（含四层检查判据）？直接看 [全栈端到端功能开发（Fullstack-SOP）](/ai/fullstack-sop)。
 
 ## 1. 为什么用 Channel-as-Key 统一治理 IPC
 
@@ -110,4 +110,4 @@ export function useIpc<P extends IpcInvokeChannel>(
 - 想看跨进程边界如何用 Zod 校验、沙箱隔离与 `Result<T>` 兜底防越权 → 见 [类型安全的 IPC 契约（Zod + ContextBridge）](/security/ipc-contract)
 - 想在开发态与打包态像 Network 面板一样实时查看每条 IPC 入参、出参与耗时 → 见 [IPC 调试面板（DevTools）](/dx/ipc-devtools)
 - 想看主进程侧 Controller 校验、Service 解耦与集中注册细节 → 见 [分层架构（Controller / Service）](/architecture/layering)
-- 想按步骤从零新增一个跨端业务域（含四层检查判据） → 见 [全栈端到端功能开发（Fullstack-SOP）](/ai/fullstack-sop)
+- 想看渲染进程如何按首帧、环境、激活与挂载时机分层接收初始状态 → 见 [渲染进程状态初始化（Renderer-hydration）](/architecture/renderer-hydration)

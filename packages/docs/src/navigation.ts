@@ -59,7 +59,10 @@ export const SIDEBAR_GROUPS: NavigationGroup[] = [
     collapsed: true,
     items: [
       { text: '多窗口入口（MPA）', link: '/architecture/multi-window' },
-      { text: '窗口初始传参（Window-params）', link: '/architecture/window-params' },
+      {
+        text: '渲染进程状态初始化（Renderer-hydration）',
+        link: '/architecture/renderer-hydration',
+      },
       { text: '功能域组织（Features）', link: '/architecture/feature-domains' },
       {
         text: 'React 组件编写规范（Code-partition + Hooks）',

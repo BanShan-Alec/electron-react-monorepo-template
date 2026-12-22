@@ -88,6 +88,6 @@ initApp({
 ## 延伸阅读
 
 - 想看渲染层怎么按第三方库拆分构建产物并控制打包后的体积上限 → 见 [分包与体积门禁（Chunk + Asar）](/security/bundle-budget)
-- 想看主进程在创建窗口时如何按时机向页面传递初始参数 → 见 [窗口初始传参（Window-params）](/architecture/window-params)
+- 想看主进程如何按消费时机向渲染进程初始化首帧、环境与快照状态 → 见 [渲染进程状态初始化（Renderer-hydration）](/architecture/renderer-hydration)
 - 想看多屏幕环境下如何记住并安全恢复窗口位置与尺寸 → 见 [窗口位置与尺寸（Window-state）](/ui/window-state)
 - 想看托盘图标常驻与二次打开应用时如何唤醒已有窗口 → 见 [托盘常驻、单实例与开机自启（Tray + Single-instance + Auto-launch）](/main/tray-single-instance)

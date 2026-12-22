@@ -1,10 +1,10 @@
 ---
 
-title: 窗口初始传参（Window-params）
-description: 梳理 Electron 窗口初始传参的四种范式（URL Query、additionalArguments、粘性事件重放、useIpc 主动拉取），消灭首屏闪烁与时序竞态。
+title: 渲染进程状态初始化（Renderer-hydration）
+description: 梳理 Electron 渲染进程状态初始化的四种范式（URL Query、additionalArguments、粘性事件重放、useIpc 主动拉取），消灭首屏闪烁与时序竞态。
 ---
 
-# 窗口初始传参（Window-params）
+# 渲染进程状态初始化（Renderer-hydration）
 
 > **TL;DR**：拒绝「所有参数一律挂载后 IPC 异步拉取」；按消费时机将窗口传参分为四层：首帧防闪烁走 **URL Query**，静态基座走 **`additionalArguments`**，动态激活与复用走 **Preload 粘性事件重放**，持久化配置（`electron-store`）走 **`useIpc` 主动拉取**。
 
@@ -124,5 +124,6 @@ export function createStickyChannel<T>(channel: string): StickyEventSubscriber<T
 
 - 想看主窗口与更新弹窗如何拆分成独立的物理页面入口 → 见 [多窗口入口（MPA）](/architecture/multi-window)
 - 想看用户偏好设置如何在本地持久化存储并在结构变更时安全重置 → 见 [配置持久化（Electron-store）](/main/config-persistence)
+- 想看跨进程 IPC 的 Channel-as-Key 架构、`invoke / sticky / event` 三类通道治理与消费原语 → 见 [IPC 通信与通道治理（Channel-as-Key）](/architecture/ipc-architecture)
 - 想看跨进程调用如何用参数校验与安全桥接暴露给渲染层 → 见 [类型安全的 IPC 契约（Zod + ContextBridge）](/security/ipc-contract)
 - 想看应用启动时如何衔接开屏动画与界面首帧消除白屏 → 见 [首屏体验（Startup-orchestration）](/ui/first-screen)
