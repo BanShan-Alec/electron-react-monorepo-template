@@ -18,25 +18,20 @@ export interface PrDetails {
 
 export const CI_CHECK_SUCCESS_STATE = 'SUCCESS' as const;
 
-export const CI_CHECK_FAILURE_STATES = [
-  'FAILURE',
-  'ERROR',
-  'CANCELLED',
-  'TIMED_OUT',
-  'STARTUP_FAILURE',
-  'ACTION_REQUIRED',
-  'SKIPPING',
-  'STALE',
+export const CI_CHECK_PENDING_STATES = [
+  'PENDING',
+  'IN_PROGRESS',
+  'QUEUED',
+  'WAITING',
+  'EXPECTED',
+  'REQUESTED',
 ] as const;
 
-export const CI_CHECK_PENDING_STATES = ['PENDING', 'IN_PROGRESS', 'QUEUED', 'WAITING'] as const;
-
-export type CiCheckFailureState = (typeof CI_CHECK_FAILURE_STATES)[number];
 export type CiCheckPendingState = (typeof CI_CHECK_PENDING_STATES)[number];
 
 export interface CiCheck {
   name: string;
-  state: typeof CI_CHECK_SUCCESS_STATE | CiCheckFailureState | CiCheckPendingState | (string & {});
+  state: typeof CI_CHECK_SUCCESS_STATE | CiCheckPendingState | (string & {});
 }
 
 export interface CheckGateResult {

@@ -95,4 +95,4 @@ files: [
 - 想看环境变量如何分级加载、过滤并安全透传到客户端 → 见 [环境变量管理](/engineering/env-vars)
 - 想看桌面端安装包体积上限检查与分包产物扫描规则 → 见 [分包与体积门禁](/security/bundle-budget)
 - 想看安装包构建参数、安全熔丝开关与各平台产物输出 → 见 [应用打包](/delivery/packaging)
-- 想看云端多平台构建与五项并发检查的自动化调度流程 → 见 [CI 并行门禁](/delivery/ci-gates)
+- 想看云端分层并行检查与主干门禁的自动化调度流程 → 见 [CI 并行门禁](/delivery/ci-gates)

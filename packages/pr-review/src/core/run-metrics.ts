@@ -1,9 +1,8 @@
 /**
  * 评审轮次指标：把 OCR 产物里散落的「覆盖 / token / 终态」收敛成一个可断言的形状。
  *
- * 存在的理由（spec #103）：本轮改造前，一次评审到底覆盖了多少文件只能靠翻 artifact
- * 的 `manifest.coverage` 才知道——而 `summary.files_reviewed` 写的是 selected 数，
- * 看起来像「51 个文件都审了」。绿灯掩盖 partial 就是这样发生的。
+ * 存在的理由：上游产物中的 `summary.files_reviewed` 记录的是 selected 文件数，并非实际完成数；
+ * 必须以 `manifest.coverage` 与 `manifest.terminal_state` 联合裁决覆盖完整性，避免绿灯掩盖 partial。
  */
 
 export type RunVerdict = 'complete' | 'budget' | 'timeout' | 'provider' | 'unknown';
@@ -215,12 +214,19 @@ export function formatCoverageLine(metrics: RunMetrics): string {
   return parts.join('，');
 }
 
+export function formatTokensBreakdown(tokens: RunTokens): string {
+  return `${tokens.total}（未命中 ${tokens.uncachedInput} / 缓存读 ${tokens.cacheRead} / 输出 ${tokens.output}）`;
+}
+
+export function formatFindingsSummary(total: number, severity: SeverityCounts): string {
+  return `${total} 条（高 ${severity.critical + severity.high} / 中 ${severity.medium} / 低 ${severity.low}）`;
+}
+
 export function formatVerdictLine(metrics: RunMetrics): string {
-  const tokens = metrics.tokens;
   return [
     `${metrics.verdict.toUpperCase()}（${metrics.reason}）`,
     formatCoverageLine(metrics),
-    `token ${tokens.total}（未命中 ${tokens.uncachedInput} / 缓存读 ${tokens.cacheRead} / 输出 ${tokens.output}）`,
-    `发现 ${metrics.findingsTotal} 条（高 ${metrics.findingsBySeverity.critical + metrics.findingsBySeverity.high} / 中 ${metrics.findingsBySeverity.medium} / 低 ${metrics.findingsBySeverity.low}）`,
+    `token ${formatTokensBreakdown(metrics.tokens)}`,
+    `发现 ${formatFindingsSummary(metrics.findingsTotal, metrics.findingsBySeverity)}`,
   ].join(' | ');
 }

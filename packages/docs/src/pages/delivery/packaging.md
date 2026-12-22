@@ -113,5 +113,5 @@ Windows NSIS 卸载向导通过 [build/installer.nsh](https://github.com/BanShan
 
 - 想看生产构建如何防止 `.map` 源码映射和类型声明混入安装包 → 见 [源码映射隔离（Source-map）](/delivery/sourcemap)
 - 想看根目录与各子包的依赖归属规则和静态白名单防线 → 见 [依赖管理（Monorepo）](/engineering/dependency-management)
-- 想看提交合并请求时触发的 5 路并行自动化质量门禁 → 见 [CI 并行门禁（GitHub-Actions）](/delivery/ci-gates)
+- 想看提交合并请求时触发的分层并行自动化质量门禁 → 见 [CI 并行门禁（GitHub-Actions）](/delivery/ci-gates)
 - 想看打标签后如何自动在三平台出包并发布到 GitHub Release → 见 [发版流水线（Changelogen）](/delivery/release-pipeline)

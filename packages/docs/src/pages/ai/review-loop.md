@@ -36,7 +36,7 @@ flowchart LR
 
 ### 工作流安全边界与核心治理参数
 
-工作流定义在 [.github/workflows/open-code-review.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/open-code-review.yml)，在 `opened / reopened / ready_for_review / synchronize` 自动触发增量审查，同时支持协作者在 open PR 评论 `/review` 或 `/ocr` 手动补跑。关于 `pull_request` / `issue_comment` 在权限与 Secrets 上的安全边界，可查阅 [GitHub Actions 事件触发文档](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#pull_request)。
+工作流定义在 [.github/workflows/open-code-review.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/open-code-review.yml)，在 `opened / reopened / ready_for_review / synchronize` 自动触发非 Draft PR 的增量审查，同时支持协作者在 open PR 评论 `/review` 或 `/ocr` 手动补跑。关于 `pull_request` / `issue_comment` 在权限与 Secrets 上的安全边界，可查阅 [GitHub Actions 事件触发文档](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#pull_request)（读它能确认为何 Fork PR 无法访问仓库密钥以及 `permissions` 最小授权原则）。
 
 → 源码：[.github/workflows/open-code-review.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/open-code-review.yml)（节选）
 

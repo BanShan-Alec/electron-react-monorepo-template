@@ -133,6 +133,29 @@ describe('PrWorkflowEngine', () => {
         '门禁失败: e2e (SKIPPING)',
       );
     });
+
+    it('treats EXPECTED and REQUESTED check states as pending instead of failing', async () => {
+      const clock = { sleep: vi.fn().mockResolvedValue(undefined) };
+      const vcs = new InMemoryVcsAdapter({
+        currentBranch: 'feat/expected-check',
+        requiredChecks: ['typecheck', 'e2e'],
+        checksPollSequence: [
+          [
+            { name: 'typecheck', state: 'EXPECTED' },
+            { name: 'e2e', state: 'REQUESTED' },
+          ],
+          [
+            { name: 'typecheck', state: 'SUCCESS' },
+            { name: 'e2e', state: 'SUCCESS' },
+          ],
+        ],
+      });
+      const engine = new PrWorkflowEngine({ vcs, clock });
+
+      const res = await engine.waitForChecks('feat/expected-check');
+      expect(res.status).toBe('PASSED');
+      expect(clock.sleep).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('mergePr', () => {
@@ -179,6 +202,38 @@ describe('PrWorkflowEngine', () => {
       await expect(engine.mergePr()).rejects.toThrow('存在代码冲突');
       expect(confirmMerge).not.toHaveBeenCalled();
       expect(vcs.mergedPrs).toHaveLength(0);
+    });
+
+    it('fails fast without invoking checkConflict when PR mergeable is already CONFLICTING', async () => {
+      const vcs = new InMemoryVcsAdapter({
+        currentBranch: 'feat/gh-conflict',
+        existingPr: {
+          number: 9,
+          title: 'feat: conflict',
+          url: 'https://example.com/9',
+          baseRefName: 'main',
+          headRefName: 'feat/gh-conflict',
+          mergeable: 'CONFLICTING',
+        },
+      });
+      const checkConflictSpy = vi.spyOn(vcs, 'checkConflict');
+      const engine = new PrWorkflowEngine({ vcs, clock: dummyClock });
+
+      await expect(engine.mergePr({ yes: true })).rejects.toThrow('CONFLICTING');
+      expect(checkConflictSpy).not.toHaveBeenCalled();
+    });
+
+    it('does not call getBranchContext repeatedly during mergePr', async () => {
+      const vcs = new InMemoryVcsAdapter({
+        currentBranch: 'feat/single-ctx',
+        requiredChecks: ['typecheck'],
+        checksPollSequence: [[{ name: 'typecheck', state: 'SUCCESS' }]],
+      });
+      const ctxSpy = vi.spyOn(vcs, 'getBranchContext');
+      const engine = new PrWorkflowEngine({ vcs, clock: dummyClock });
+
+      await engine.mergePr({ yes: true });
+      expect(ctxSpy).toHaveBeenCalledTimes(1);
     });
 
     it('cancels merge gracefully if user rejects prompt', async () => {

@@ -102,14 +102,15 @@ describe('queryClosingPrsReviewStatus', () => {
   });
 });
 
-describe('querySpecBranchReviewStatus batching', () => {
+describe('querySpecBranchReviewStatus batching and early stop', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('fetches artifacts list only once across multiple completed PRs without calling gh pr view', () => {
+  it('fetches active artifacts once with expired filter and stops early once all PRs match', () => {
     let artifactApiCalls = 0;
     let prViewCalls = 0;
+    let lastJq = '';
 
     vi.spyOn(processUtils, 'probe').mockImplementation((cmd, args) => {
       if (cmd === 'gh' && args[0] === '--version') return 'gh version 2.80.0';
@@ -144,10 +145,15 @@ describe('querySpecBranchReviewStatus batching', () => {
       }
       if (cmd === 'gh' && args[0] === 'api') {
         artifactApiCalls += 1;
-        return [
-          'ocr-review-result-10-5001\t2026-12-22T06:00:00Z\t5001',
-          'ocr-review-result-11-5002\t2026-12-22T06:30:00Z\t5002',
-        ].join('\n');
+        lastJq = args[args.indexOf('--jq') + 1] ?? '';
+        return JSON.stringify({
+          count: 100,
+          hasActive: true,
+          lines: [
+            'ocr-review-result-10-5001\t2026-12-22T06:00:00Z\t5001',
+            'ocr-review-result-11-5002\t2026-12-22T06:30:00Z\t5002',
+          ],
+        });
       }
       return null;
     });
@@ -161,5 +167,41 @@ describe('querySpecBranchReviewStatus batching', () => {
     expect(statuses).toHaveLength(2);
     expect(prViewCalls).toBe(0);
     expect(artifactApiCalls).toBe(1);
+    expect(lastJq).toContain('.expired != true');
+  });
+
+  it('stops paginating immediately when current page has no active (non-expired) artifacts', () => {
+    let artifactApiCalls = 0;
+    const fetchSpy = vi.spyOn(ocrModule, 'fetchOcrResult');
+
+    vi.spyOn(processUtils, 'probe').mockImplementation((cmd, args) => {
+      if (cmd === 'gh' && args[0] === '--version') return 'gh version 2.80.0';
+      if (cmd === 'gh' && args[0] === 'pr' && args[1] === 'list') {
+        return JSON.stringify([
+          {
+            number: 10,
+            title: 'expired pr',
+            url: 'https://example.com/10',
+            headRefName: 'feat/t1',
+            statusCheckRollup: [
+              { name: 'AI Code Review', status: 'COMPLETED', conclusion: 'SUCCESS' },
+            ],
+          },
+        ]);
+      }
+      if (cmd === 'gh' && args[0] === 'repo' && args[1] === 'view') return 'owner/repo';
+      if (cmd === 'gh' && args[0] === 'api') {
+        artifactApiCalls += 1;
+        return JSON.stringify({ count: 100, hasActive: false, lines: [] });
+      }
+      return null;
+    });
+
+    const statuses = querySpecBranchReviewStatus('spec/demo');
+    expect(statuses).toHaveLength(1);
+    expect(statuses[0]?.state).toBe('finished with full coverage');
+    expect(statuses[0]?.metrics).toBeUndefined();
+    expect(artifactApiCalls).toBe(1);
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

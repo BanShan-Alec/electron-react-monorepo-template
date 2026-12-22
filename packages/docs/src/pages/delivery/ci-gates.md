@@ -1,7 +1,7 @@
 ---
 
 title: CI 并行门禁（GitHub-Actions）
-description: 5 大工作流并行校验，结合前置命名与样式静态扫描及 i18n 缺译拦截，全绿方可合并。
+description: 分层并行校验（基础 4 项 + 面向 main 补跑 e2e），结合前置命名样式扫描与 i18n 缺译拦截，全绿方可合并。
 ---
 
 # CI 并行门禁（GitHub-Actions）
@@ -12,10 +12,10 @@ description: 5 大工作流并行校验，结合前置命名与样式静态扫�
 
 桌面端仓库同时包含主进程、预加载脚本、React 界面、文档站和真实 Electron 窗口端到端测试。如果把所有检查串成一条长流水线，每次提交都要等上十几分钟才能发现类型报错或文案漏译；如果缺少硬性门禁，打包命名违规、越界依赖或文档死链就会顺着合并请求直接流进主干。
 
-本仓库用「5 路并行 + 前置秒级拦截 + 强制全绿」形成发布前的自动化质量闭环：
+本仓库用「分层并行 + 前置秒级拦截 + 强制全绿」形成发布前的自动化质量闭环：
 
-- **5 路解耦并行压低反馈耗时**：类型检查、规范扫描、纯 Node 单测、真实 Electron 端到端测试与 Vocs 文档构建互不阻塞并行执行，总耗时收敛在最慢的 `e2e` 任务内。
-- **分支保护强门禁（Required Checks）**：5 个 Job 均在仓库规则中列为必过检查项，工作流显式声明最小只读权限 `permissions: contents: read`，任一门禁失败即阻断合并。
+- **分层解耦并行压低反馈耗时**：Draft PR 跳过全部重型 CI；非 Draft 的工单/收口 PR（目标为 `spec/<slug>`）仅并行运行 `typecheck`、`lint`、`test`、`docs` 四项基础门禁；面向 `main` 的 PR（Spec PR / 单 PR）与 `main` 推送再叠加 `e2e` 真实窗口测试，总耗时收敛在最慢任务内。
+- **主干分支保护强门禁（Required Checks）**：5 个 Job 均在 `main` 分支保护规则中列为必过检查项，工作流显式声明最小只读权限 `permissions: contents: read`，任一门禁失败即阻断合并。
 - **前置静态拦截早暴露问题**：在进入耗时的全仓编译和 Electron 测试前，`lint` Job 即通过 `verify:prebuild` 与 `i18n:check` 拦截包名违规、非法根依赖、离阶样式与英文缺译。
 
 ## 2. 核心机制
@@ -89,7 +89,7 @@ if (designProblems.length > 0) {
 
 - **官方文档**：[GitHub Actions Workflow Syntax](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions) — 读它能解决什么：理解 `concurrency` 并发分组、`permissions` 最小权限与 Job 独立运行语义。
 
-只有 5 个 Required Checks 全部返回绿灯，PR 才具备合并资格；本地改完代码后应先跑通核心门禁命令再推送评审。
+只有对应目标分支所需的门禁全部返回绿灯（规格分支四项基础门禁 / `main` 五项 Required Checks），PR 才具备合并资格；本地改完代码后应先跑通核心门禁命令再推送评审。
 
 ## 3. 桌面端避坑注意事项
 

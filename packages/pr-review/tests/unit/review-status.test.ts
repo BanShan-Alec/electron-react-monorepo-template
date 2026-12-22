@@ -285,6 +285,47 @@ describe('review-status metrics formatting', () => {
     expect(output).toContain('#160 t2 — finished with full coverage — 指标 —');
     expect(output).toContain('累计：耗时 2m 04s · token 153,163');
     expect(output).toContain('· 发现 1（C 0 / H 0 / M 0 / L 1）');
+    expect(report.ticketTotals).toEqual({
+      elapsedMs: 124_389,
+      tokens: {
+        total: 153163,
+        input: 144589,
+        output: 8574,
+        cacheRead: 114432,
+        uncachedInput: 30157,
+      },
+      findingsTotal: 1,
+      findingsBySeverity: { critical: 0, high: 0, medium: 0, low: 1, unknown: 0 },
+    });
+  });
+
+  it('omits ticketTotals when no ticket PR has metrics and excludes closing PR metrics from ticketTotals', () => {
+    const report = summarizeReviewStatus('spec/demo', [
+      {
+        prNumber: 10,
+        title: 't1',
+        url: 'https://example.com/10',
+        headRefName: 'feat/t1',
+        state: 'finished with full coverage',
+      },
+      {
+        prNumber: 11,
+        title: 'closing',
+        url: 'https://example.com/11',
+        headRefName: 'closing/demo',
+        state: 'finished with full coverage',
+        metrics: {
+          model: 'qwen',
+          elapsedMs: 30_000,
+          tokens: { total: 500, input: 400, output: 100, cacheRead: 0, uncachedInput: 400 },
+          coverage: { selected: 1, completed: 1, reused: 0, failed: 0 },
+          findingsTotal: 2,
+          findingsBySeverity: { critical: 0, high: 1, medium: 1, low: 0, unknown: 0 },
+        },
+      },
+    ]);
+
+    expect(report.ticketTotals).toBeUndefined();
   });
 
   it('renders closing PRs in a separate section without affecting ticket totals or Ready gate', () => {

@@ -5,7 +5,7 @@ import {
   formatCoverageLine,
 } from '../../src/core/run-metrics.ts';
 
-/** 夹具取自 spec #93 收口 PR #101 第三轮的真实产物结构（partial + 预算耗尽） */
+/** 典型部分覆盖产物夹具（partial + 预算耗尽） */
 function partialArtifact() {
   return {
     status: 'partial',

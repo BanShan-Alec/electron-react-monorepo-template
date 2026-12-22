@@ -22,9 +22,10 @@ jobs:
     name: AI Code Review
     # 给足 job 级超时余量，防止撞 job 上限被 cancel 导致检查点无法写入（下轮退化为全量）。
     timeout-minutes: 90
-    # 触发条件过滤：同源 PR 直接运行（跳过 Fork PR 避免缺 Secrets 必败）；issue_comment 须为 open 状态的 PR、协作者及以上身份，且以 /review 或 /ocr 开头
+    # 触发条件过滤：非 Draft 的同源 PR 自动运行（跳过 Fork PR 避免缺 Secrets 必败，跳过 Draft 避免 WIP 重复消耗）；issue_comment 须为 open 状态的 PR、协作者及以上身份，且以 /review 或 /ocr 开头
     if: >
       (github.event_name == 'pull_request' &&
+       github.event.pull_request.draft == false &&
        github.event.pull_request.head.repo.full_name == github.repository) ||
       (github.event.issue.pull_request &&
        github.event.issue.state == 'open' &&
@@ -165,21 +166,23 @@ jobs:
 
       # ===== 裁决：没跑完不允许伪绿灯 =====
       # 判定逻辑在 packages/pr-review（有离线单测），这里只交产物路径并把退出码交给 CI。
+      # 条件使用 `(success() || failure())` + `pr_info` 成功且未跳过：
+      # OpenCodeReview 失败时仍执行覆盖裁决与产物上传；Spec PR 跳过或作业被取消时全部跳过。
       - name: Checkout (for verify steps)
-        if: always()
+        if: (success() || failure()) && steps.pr_info.outcome == 'success' && steps.pr_info.outputs.skip != 'true'
         uses: actions/checkout@v4
         with:
           ref: ${{ steps.pr_info.outputs.head_sha }}
           fetch-depth: 1
 
       - name: Setup Node (for verify steps)
-        if: always()
+        if: (success() || failure()) && steps.pr_info.outcome == 'success' && steps.pr_info.outputs.skip != 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "24"
 
       - name: Verify Review Coverage
-        if: always() && steps.pr_info.outputs.skip != 'true'
+        if: (success() || failure()) && steps.pr_info.outcome == 'success' && steps.pr_info.outputs.skip != 'true'
         run: |
           result=$(ls -1 "${{ runner.temp }}"/ocr-review.*/ocr-result.json 2>/dev/null | head -1 || true)
           if [ -z "$result" ]; then
@@ -193,7 +196,7 @@ jobs:
       # 注意：OCR 把结果写在 $RUNNER_TEMP/ocr-review.<随机后缀>/ 下（OCR_REPORT_DIR），
       # 名称前缀 ocr-review-result-<PR>- 供 `pnpm pr-review review-status` 提取指标与覆盖度。
       - name: Upload Review Artifact (1 day retention)
-        if: always()
+        if: (success() || failure()) && steps.pr_info.outcome == 'success' && steps.pr_info.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ocr-review-result-${{ steps.pr_info.outputs.pr_number }}-${{ github.run_id }}

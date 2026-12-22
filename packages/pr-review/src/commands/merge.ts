@@ -3,7 +3,6 @@ import { CliVcsAdapter } from '../adapters/cli-vcs.ts';
 import { queryClosingPrsReviewStatus } from '../adapters/review-status-query.ts';
 import { PrWorkflowEngine } from '../core/workflow-engine.ts';
 import { parseArgs } from '../utils/args.ts';
-import { fail, toErrorMessage } from '../utils/process.ts';
 
 export const MERGE_USAGE = `
 用法: pnpm pr-review merge [--required <name,...>] [--yes]
@@ -69,18 +68,14 @@ export function parseMergeArgs(args: readonly string[]): ParsedMergeArgs {
 }
 
 export async function mergePr(args: readonly string[] = []): Promise<void> {
-  try {
-    const parsed = parseMergeArgs(args);
-    if (parsed.help) {
-      console.log(MERGE_USAGE);
-      return;
-    }
-    const engine = createEngine();
-    await engine.mergePr({
-      yes: parsed.yes,
-      ...(parsed.requiredChecks ? { requiredChecks: parsed.requiredChecks } : {}),
-    });
-  } catch (err: unknown) {
-    fail(toErrorMessage(err));
+  const parsed = parseMergeArgs(args);
+  if (parsed.help) {
+    console.log(MERGE_USAGE);
+    return;
   }
+  const engine = createEngine();
+  await engine.mergePr({
+    yes: parsed.yes,
+    ...(parsed.requiredChecks ? { requiredChecks: parsed.requiredChecks } : {}),
+  });
 }

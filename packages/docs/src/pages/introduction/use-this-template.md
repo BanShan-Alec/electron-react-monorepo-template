@@ -83,7 +83,8 @@ description: 把模板转为自己项目的八组原子任务，提供引导 Age
 
 - 根 `AGENTS.md`：`@app/docs` 包索引行与「文档站内容变动」门禁行；
 - `CONTRIBUTING.md`：涉及文档站或 `docs:build` 的说明条目；
-- `.github/CICD.md`：`docs` check 条目与「五个 check」计数（删后改为四个）；
+- `.github/CICD.md` 与 `docs/contracts/pr-workflow.md`：`docs` check 条目与门禁计数（基础门禁改为三项，主干门禁改为四项）；
+- `packages/pr-review/src/core/workflow-engine.ts`：从 `BASELINE_CHECKS` 与 `DEFAULT_MAIN_REQUIRED_CHECKS` 移除 `'docs'`（否则 Ticket PR 或降级路径执行 `pnpm pr-review merge` 会永久等待不存在的 `docs` 检查），并同步更新 `packages/pr-review/tests/unit/workflow-engine.test.ts`；
 - `.github/workflows/docs-deploy.yml`：整文件删除（不再向 GitHub Pages 发布模板文档站）；
 - 代码注释与常量中的 `@app/docs` 或 `PROJECT_DOCS_URL`（如 `scripts/dev.ts`、`packages/shared/src/constants/docs.ts`）。
 

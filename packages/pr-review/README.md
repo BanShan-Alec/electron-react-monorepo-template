@@ -22,4 +22,4 @@
 - `review-status` 按 `closing/*` 分支名分组展示 Ticket PR 与 Closing PR，将每张 PR 归入五态：`queued`、`in progress`、`finished with full coverage`、`failed`、`partial coverage`；Closing PR 不计入 Ready gate。
 - Closing PR（`closing/*`）与单 PR 均采用「合并前跑完就核实，未跑完或失败直接抛弃」策略，不创建遗留 Issue（见 [pr-workflow.md](../../docs/contracts/pr-workflow.md) §2）。
 - `verify-run` 在 GitHub Actions 中以 `npx --yes tsx packages/pr-review/src/cli.ts verify-run --artifact ... --run ...` 零依赖直接运行（含安全 `skipped` 折叠）。
-- 文件数不再触发自动跳过 OCR；`SIZE_OK_MAX_FILES`（15）只作拆分提示，真源见 [docs/contracts/pr-workflow.md](../../docs/contracts/pr-workflow.md)。
+- 分支命名是 PR 角色与 OCR 跳过的唯一判据；`SIZE_OK_MAX_FILES`（15）只作拆分提示，真源见 [docs/contracts/pr-workflow.md](../../docs/contracts/pr-workflow.md)。

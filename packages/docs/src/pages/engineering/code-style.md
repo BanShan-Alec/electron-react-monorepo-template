@@ -23,7 +23,7 @@ description: Biome 统一接管格式化、Lint、导入排序与架构红线，
 
 ### 架构红线规则与局部豁免
 
-注意 `noCommonJs` 与 `noRestrictedImports` 属于 **`style` 分组**（非 `correctness`）；`overrides` 对产物输出 `.cjs` 的 `packages/main/**/*` 与 `packages/preload/**/*` 显式豁免 `noCommonJs`，对封装层 `packages/renderer/src/hooks/useManualRequest.ts` 关闭 `noRestrictedImports`，同时放宽测试文件的部分检查：
+注意 `noCommonJs` 与 `noRestrictedImports` 属于 **`style` 分组**（非 `correctness`），`noFloatingPromises` / `noMisusedPromises` 属于 **`nursery` 分组**（设为 `warn` 在静态阶段先拦掉未 await / 误用 Promise）；`overrides` 对产物输出 `.cjs` 的 `packages/main/**/*` 与 `packages/preload/**/*` 显式豁免 `noCommonJs`，对封装层 `packages/renderer/src/hooks/useManualRequest.ts` 关闭 `noRestrictedImports`，对 `packages/renderer/**/*` 关闭 `noFloatingPromises`（规避 antd `message.*` UI 通知返回值），同时放宽测试文件的部分检查：
 
 → 源码：[biome.json](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/biome.json)
 
@@ -33,7 +33,11 @@ description: Biome 统一接管格式化、Lint、导入排序与架构红线，
   "enabled": true,
   "rules": {
     "preset": "recommended",
-    "nursery": { "useReactCompiler": "error" },
+    "nursery": {
+      "noFloatingPromises": "warn",
+      "noMisusedPromises": "warn",
+      "useReactCompiler": "error"
+    },
     "performance": { "noBarrelFile": "error", "noReExportAll": "error" },
     "style": {
       "noCommonJs": "error",
@@ -53,6 +57,10 @@ description: Biome 统一接管格式化、Lint、导入排序与架构红线，
   {
     "includes": ["packages/main/**/*", "packages/preload/**/*"],
     "linter": { "rules": { "style": { "noCommonJs": "off" } } }
+  },
+  {
+    "includes": ["packages/renderer/**/*"],
+    "linter": { "rules": { "nursery": { "noFloatingPromises": "off" } } }
   }
 ]
 ```
@@ -81,7 +89,7 @@ description: Biome 统一接管格式化、Lint、导入排序与架构红线，
 - **格式化基准约定**：全局采用 2 空格缩进、100 列宽、JS 单引号（`quoteStyle: "single"`）、JSX 双引号、强制分号与全尾逗号；Markdown 与 YAML 同样受 `biome check` 与 `lint-staged` 拦截。
 - **目录排除与测试豁免**：`files.includes` 显式排除 `dist`、`node_modules`、`build/resources` 与 `public`；测试文件（`e2e/**/*`、`*.spec.ts`、`*.test.ts`）通过 `overrides` 关闭 `useDomNodeTextContent` 与 `noExplicitAny`。
 - **桶文件判定边界**：`noBarrelFile` 与 `noReExportAll` 不设全局白名单，个别确需桶走评审 + 单条 override 豁免，禁止新增只做重导出的 `index.ts` 或 `export *`；形如 `Xxx/index.tsx` 的一组件一文件夹本体实现不构成桶文件（详见 [React 组件编写规范](/architecture/react-conventions)）。
-- **豁免只加在唯一封装点与指定包**：严禁在业务文件通过 `biome-ignore` 绕过 `noRestrictedImports` 或 `noCommonJs`；仅 `useManualRequest.ts` 豁免 `noRestrictedImports`，仅 `packages/main` 与 `packages/preload` 豁免 `noCommonJs`。
+- **豁免只加在唯一封装点与指定包**：严禁在业务文件通过 `biome-ignore` 绕过 `noRestrictedImports` 或 `noCommonJs`；仅 `useManualRequest.ts` 豁免 `noRestrictedImports`，仅 `packages/main` 与 `packages/preload` 豁免 `noCommonJs`，仅 `packages/renderer/**/*` 关闭 `noFloatingPromises`（antd `message.*` UI 通知返回值）。
 
 ## 延伸阅读
 

@@ -27,7 +27,7 @@
   - 若此时 Closing PR 的 OCR 已跑完，经代码二次核实其 PR 评论发现；确认有真实问题则提示修复（沿用新的 Closing PR，如新开 `closing/<slug>-2` 或复用 `closing/<slug>` 合入 `spec/<slug>`，修完后再合并 Spec PR，不递归等待新 Closing PR 的 OCR）；
   - 若此时 OCR 仍未跑完或已失败（`queued` / `in progress` / `failed` / `partial coverage`），直接抛弃，不等待、不阻塞合并 Spec PR，也不创建遗留 Issue。
 - **单 PR**（非 `spec/*` → 默认分支）：本地 `code-review` 与 `main` 五项必需门禁是准入门槛；OCR 自动运行但仅作信息性评审，不强制等待或阻断。与 Closing PR 采用同一口径：合并前若 OCR 已跑完就核实其发现（有真问题先修），未跑完或失败直接抛弃，不创建遗留 Issue。
-- 不使用 `spec-integration` / `force-ai-review` 标签；文件数不再改变 PR 角色或跳过 OCR。单张 PR 建议拆分阈值 `SIZE_OK_MAX_FILES` = `15`（仅作拆分提示，不作硬门禁）。
+- 分支命名是 PR 角色与 OCR 跳过的唯一判据（不依赖额外标签或文件数阈值）；单张 PR 建议拆分阈值 `SIZE_OK_MAX_FILES` = `15`（仅作拆分提示，不作硬门禁）。
 
 ## 3. 远端评审状态（单次检查）
 
@@ -71,7 +71,7 @@ Spec PR 的 Ready gate：所有已合入 Ticket PR 均为 `finished with full co
 - **Ticket PR / Closing PR**（目标为规格分支）：基础门禁 = `typecheck / lint / test / docs`。
 - **Spec PR / 单 PR**（目标为 `main`）：必需门禁 = `main` 分支保护的五项 `typecheck / lint / test / e2e / docs`。
 - **`main` push**：保持五项全量运行。
-- 文件数只影响拆分建议，不再触发自动跳过 OCR。
+- 文件数只作拆分提示，不影响 CI 门禁或 OCR 跳过判据。
 
 ## 5. 命令契约
 
