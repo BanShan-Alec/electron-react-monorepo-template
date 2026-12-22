@@ -106,5 +106,6 @@ if (traceMarker) {
 
 ## 延伸阅读
 
+- 想在 DevTools 里实时查看每条 IPC 的入参、出参、耗时瀑布与 `traceId` → 见 [IPC 调试面板（DevTools）](/dx/ipc-devtools)
 - 想看日志如何按文件大小自动轮转、过滤敏感字段并限流保护 → 见 [本地日志](/main/logging)
 - 想看跨进程调用上下文如何注入、续接并记录耗时跨度 → 见 [全链路追踪](/main/tracing)
