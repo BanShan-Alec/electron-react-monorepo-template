@@ -17,7 +17,7 @@ description: 免配置内置 DevTools IPC 面板，开发态与打包态默认�
 
 本仓库将调试能力收口为独立的 MV3 DevTools 扩展 `@app/ipc-devtools`：主进程记录器在 `handleTraced` 与推送出口旁路采样，无需改动任何业务通道即可在 **DevTools → IPC** 像看 HTTP 请求一样实时检视每条 IPC 记录。
 
-![IPC 调试面板界面](/electron-react-monorepo-template/images/ipc-devtools-panel.png)
+![IPC 调试面板界面](/electron-react-monorepo-template/images/ipc-devtools-panel.webp)
 
 ## 2. 核心机制
 
