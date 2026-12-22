@@ -8,6 +8,8 @@ description: 解释 PR 分层评审归属、OpenCodeReview 覆盖裁决与防死
 
 > **TL;DR**：通过 GitHub Actions 集成 `open-code-review` 实现「Spec PR 分支名跳过 + 每次 push 增量审查 + `verify-run` 覆盖裁决 + 低优分流减噪」；标准 PR CRUD 回归原生 `gh` CLI，确定性合入护栏与单次状态查询统一收敛在 `pnpm pr-review <merge|review-status|verify-run>`。
 
+如果你想了解大需求如何按 `spec/<slug>` 规格分支拆成多张 PR 逐工单推进与收口，直接看 [多 PR 规格交付](/ai/implement-spec)。
+
 ## 1. 为什么要做评审分层与覆盖裁决
 
 在多 PR 规格交付（`implement-spec`）或日常单 PR 开发中，如果不区分 PR 角色、不对 OCR 覆盖度做机械裁决、或把未验证的 AI 评论当指令直接执行，会遇到三类典型失效：
@@ -29,10 +31,7 @@ flowchart LR
   check -->|"二次核实评论发现 + 必需门禁全绿"| merge["安全 Squash 合并<br/>pnpm pr-review merge"]
 ```
 
-- **角色归属（唯一判据看分支名）**：
-  - **Ticket PR**（工单分支 → `spec/<slug>`）：逐行 OCR 发生地；采用 `low` effort 增量运行。
-  - **Spec PR**（`spec/<slug>` → `main`）：Draft 进度看板与唯一交付 PR，按分支名自动跳过 OCR，永不做逐行评审。
-  - **Closing PR**（`closing/<slug>` → `spec/<slug>`）与 **单 PR**（普通特性分支 → `main`）：不阻塞合入；在合并前做一次检查——若 OCR 已跑完则二次核实 PR 评论发现（有真问题先修），未跑完或失败直接抛弃。
+分支角色与多 PR 规格交付编排详见 [多 PR 规格交付](/ai/implement-spec)；本页聚焦 OpenCodeReview 的触发安全边界、防死锁治理、覆盖裁决与 `@app/pr-review` 本地护栏。
 
 ### 工作流安全边界与核心治理参数
 
@@ -69,7 +68,7 @@ jobs:
 - **`pnpm pr-review review-status --spec-branch spec/<slug> [--json]`**：单次分组列出已合入 Ticket PR（决定 Spec PR Ready gate）与 Closing PR（不计入 Ready gate）的五态评审状态及耗时 / token / 分级发现指标，不轮询、不等待。
 - **`pnpm pr-review verify-run [--run <RunID>] [--artifact <path>]`**：CI 侧或本地单次覆盖裁决。
 
-完整命令配方、核实汇总规范及 AI 红线见 [pr-workflow.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/docs/contracts/pr-workflow.md)、[SKILL.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/skills/pr-review/SKILL.md) 与 [CICD.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/CICD.md)。
+完整命令配方、核实汇总规范及 AI 红线见 [CICD.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/CICD.md) 与 [SKILL.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/skills/pr-review/SKILL.md)。
 
 ## 3. 避坑注意事项与失败排查
 
@@ -83,6 +82,7 @@ jobs:
 
 ## 延伸阅读
 
+- 想看大需求如何按 `spec/<slug>` 与 `closing/<slug>` 拆分成多 PR 推进、收口与验收 → 见 [多 PR 规格交付](/ai/implement-spec)
 - 想看 PR 分层门禁与五项并发检查详情 → 见 [CI 并行门禁](/delivery/ci-gates)
 - 想看提交信息中文校验与自动生成更新日志的格式规范 → 见 [提交信息规范](/engineering/commit-convention)
 - 想看本地 PR 命令配方与二次核验纪律 → 见 [pr-review SKILL.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/skills/pr-review/SKILL.md)

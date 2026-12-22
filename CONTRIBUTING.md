@@ -15,6 +15,7 @@
 
 - **桶文件**：只做重导出的 `index.ts` 禁止新增（Biome 硬拦截）。组件目录里的 `Xxx/index.tsx` 是组件本体，不算桶文件；确实需要桶时，走评审 + 单条 override 豁免 + 显式命名导出。
 - **构建期转换**（需要自己写转译 / 插件时）：只用 Vite 8 / Rolldown / Oxc 原生 API，不引 esbuild / babel。
+- **异步防漏静态规则**：根 `biome.json` 开启 `nursery.noFloatingPromises` / `noMisusedPromises`（`warn`）在静态阶段拦截未 `await` 或误用 Promise，不再把这类机械问题留给远端 LLM 评审；`packages/renderer/**/*` 下关闭 `noFloatingPromises`（antd `message.*` 为 UI 通知返回值，非业务异步）。
 
 ## 二、提交与 PR
 
@@ -65,42 +66,3 @@
 - **工作树只用于并行长任务**，合并后立即清理；`git worktree list` 里长期挂着条目等同于孤儿分支。
 - **Windows 删工作树的坑**：`git worktree remove` 遇到 `node_modules` 长路径会以 `failed to delete: Filename too long` 失败，而它此时**已经注销了元数据**，只留下一个无主目录。可靠做法是先 `node -e "fs.rmSync(path,{recursive:true,force:true})"`（Node 会加 `\\?\` 前缀绕开 MAX_PATH）再 `git worktree prune`。
 - **清理后用 `git gc`，不要加 `--prune=now`**：默认行为保留 reflog，它是唯一「不需要任何操作就自动存在」的回滚网；换来的体积收益不值得。
-
-## 八、第三方评审（OpenCodeReview）发现的处理纪律
-
-OCR 的发现是**调查线索**，不是变更要求。它不构成合并门禁（`AI Code Review` 非必需检查），也不允许绕过人工判断直接落地。PR 流程、评审归属与状态查看见 [docs/contracts/pr-workflow.md](docs/contracts/pr-workflow.md)。
-
-1. **采纳前必须给证据**：每条要修的发现，先在回复或提交信息里写清 `file:line` 或一段可复现实验。没有证据的「按评审说法修」一律视为未验证。
-2. **驳回必须给依据**：要么是代码事实（`file:line`），要么是规格 / 契约原文。**禁止使用自造量级**（例如「亚毫秒窗口，不可能触发」）作为驳回理由。
-3. **禁止把未验证的结论作为指令下发给子代理**：给子代理的输入必须标注哪些是「已验证（附证据）」、哪些是「推断」。
-4. **先看覆盖裁决，再看内容**：CI 的 `pnpm pr-review verify-run` 会裁决单次 OCR 是否完整覆盖；裁决不是全量覆盖时，不得据此宣布「某模块没问题」，也不得把部分覆盖当成全量背书。
-5. **不要为了消警偏离规格**：评审建议与规格冲突时，以规格为准，不要塞占位数据或改契约来「消除告警」。
-
-配套的确定性工具：根 `biome.json` 的 `nursery.noFloatingPromises` / `noMisusedPromises` 负责「未 await / Promise 用错位置」这类机械缺陷，**不要**再把这类问题留给 LLM 评审。`noFloatingPromises` 在 `packages/renderer/**/*` 下关闭（antd `message.*` 为 UI 通知返回值，非业务异步）。
-
-## 九、PR 分层与评审归属
-
-完整的交付结构、分支命名、CI 分层、门禁与收口规则见 [docs/contracts/pr-workflow.md](docs/contracts/pr-workflow.md)。要点：
-
-- **Ticket PR**（目标为规格分支）是逐行评审发生的地方；**Spec PR**（`spec/*` 分支 → 默认分支）永不做逐行评审，只作为 Draft 进度看板与交付汇总；**Closing PR**（`closing/<slug>` → 规格分支）是收口修复进入规格分支的唯一非工单路径；**单 PR** 直接面向默认分支，本地 `code-review` 与五项必需门禁是准入门槛，远端 OCR 仅作信息性评审。Closing PR 与单 PR 均在合并前做一次非阻塞检查：若异步 OCR 已完成则二次核实其评论发现（有真问题先修），若未跑完或失败则直接抛弃，不创建遗留 Issue。
-- OCR 跳过只看规格分支命名（`spec/*` → 默认分支），不依赖标签或文件数判定。
-- 收口与合并 Spec PR 前的评审状态用 `pnpm pr-review review-status --spec-branch <branch>` 单次分组查询，不轮询、不等待。
-
-### 体量约束的两条防跑偏口径
-
-文件数只作拆分提示，阈值真源是 [docs/contracts/pr-workflow.md](docs/contracts/pr-workflow.md) 中的 `SIZE_OK_MAX_FILES`（15）。
-
-1. **文件数包含测试与跨包胶水文件**：把测试挪出这个 PR、或把入口文件不算进去，都是自欺欺人。
-2. **垂直切片优先，不为了凑文件数按层横切**：横切出来的“干净”小 PR 会牺牲可验证性。自检问句：**这个 PR 能用一句话说清它做的一件可验证的事吗？不能就拆。**
-
-宽重构（一个概念要动很多文件、又无法垂直切开）走 **expand-contract** 三段：先加新路径并在旧路径委托（expand）、再逐处迁移调用方、最后删旧路径（contract）。每一段都是独立可合、独立可回滚的 PR。
-
-### OCR 时间预算的算术（改配置前必看）
-
-`review_task_timeout` 是**单个子任务**的分钟数，`--timeout` 会按 effort 轮数线性缩放：
-
-```text
-内部预算 = review_task_timeout × 轮数（low=1 / medium=2 / high=3）
-```
-
-必须满足 `内部预算 < job 的 timeout-minutes`，否则会撞 job 上限被 cancel——**被 cancel 与 partial 后果相同：都不写检查点，下一轮又是全量**。当前取值：`30 × 1(low) = 30min`，job `90min`；要更严复核靠拆分小 PR（≤15 文件），不靠提高 effort 轮数。
