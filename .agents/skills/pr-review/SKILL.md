@@ -1,7 +1,7 @@
 ---
 
 name: pr-review
-description: 当用户要求创建/编辑/查看/合并 PR、处理 OCR 或远端评审发现、收口规格分支（implement-spec）、排查 CI 门禁或执行发版时，必须先读取本技能与 `.github/CICD.md`。标准 PR CRUD 使用原生 `gh` CLI，合入护栏（`merge`）、单次异步评审状态（`review-status`）与覆盖裁决（`verify-run`）使用 `pnpm pr-review`；处理 OCR 发现前必须先经真实代码二次核验，且严禁未经显式授权执行合并或发版。
+description: 当用户要求创建/编辑/查看/合并 PR、处理 OCR 或远端评审发现、收口规格分支（implement-spec）、排查 CI 门禁或执行发版时，必须先读取本技能与 `.github/CICD.md`。标准 PR CRUD 使用原生 `gh` CLI，合入护栏（`merge`）、单次异步评审状态（`review-status`）与覆盖裁决（`verify-run`）使用 `pnpm pr-review`；处理 OCR 发现前必须先经真实代码二次核验，且严禁未经显式指令合入 `main` 或执行发版。
 ---
 
 # PR Review 工作流操作指南
@@ -43,15 +43,11 @@ description: 当用户要求创建/编辑/查看/合并 PR、处理 OCR 或远�
    - 全部工单合入规格分支后，本地运行 `code-review` 并评论到 Spec PR；已验证问题由单个修复子代理经 `closing/<slug>` 开 Closing PR 合入规格分支；
    - 运行一次 `pnpm pr-review review-status --spec-branch spec/<slug>`（**绝不轮询、绝不等待**）；
    - 按 [.github/CICD.md](../../../.github/CICD.md) §2.2 在 Spec PR 维护独立的 `<!-- ocr-spec-rollup -->` 核实汇总评论；
-   - 仅当所有已合入 Ticket PR 均为 `finished with full coverage`（Closing PR 不计入）时执行 `gh pr ready <spec-pr>`，否则保持 Draft 并披露未完成项。
-4. **合并 Spec PR 前检查 Closing PR**（获用户明确合并指令后）：
-   - 运行一次 `pnpm pr-review review-status --spec-branch spec/<slug>`（执行 `pnpm pr-review merge` 合并 Spec PR 时也会自动打印非阻塞提醒）；
-   - 若 Closing PR 的 OCR 为 `queued` / `in progress` / `failed` / `partial coverage`，**直接抛弃**，不阻塞合并；
-   - 若已完成评审，读取其评论（`gh pr view <n> --comments`）按下方核验纪律二次核实；有真实问题则提示修复（新开 `closing/<slug>-2` 或复用 `closing/<slug>` 合入 `spec/<slug>`，修完不再递归等待新 Closing PR 的 OCR），无真实问题即执行 `pnpm pr-review merge`。
-5. **合并单 PR 前检查自身异步 OCR**：
-   - 用 `gh pr view <n> --comments` 查看自身异步 OCR 状态；
-   - 若已完成评审，经代码二次核实发现，有真实问题则在当前分支修复推送后再合并；
-   - 若未跑完或失败，**直接抛弃**，不等待、不阻塞合并。
+   - 仅当所有已合入 Ticket PR 均为 `finished with full coverage`（Closing PR 不计入）或仓库未启用异步远端评审时执行 `gh pr ready <spec-pr>`，否则保持 Draft 并披露未完成项。
+4. **合并 Spec PR 前检查 Closing PR**（获用户明确合并 `main` 指令后）：
+   - 运行一次 `pnpm pr-review review-status --spec-branch spec/<slug>`（执行 `pnpm pr-review merge` 时也会自动打印非阻塞提醒）；已完成评审的用 `gh pr view <n> --comments` 二次核实，未完/失败抛弃与修复路径口径见 [.github/CICD.md](../../../.github/CICD.md) §2。
+5. **合并单 PR 前检查自身异步 OCR**（获用户明确合并 `main` 指令后）：
+   - 用 `gh pr view <n> --comments` 查看自身异步 OCR 状态；已完成则二次核实（有真问题在当前分支修复推送后再合并），未完或失败直接抛弃（口径见 [.github/CICD.md](../../../.github/CICD.md) §2）。
 
 ## 三、核验与合并安全纪律
 

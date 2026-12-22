@@ -10,9 +10,10 @@
 
 1. **“提 PR / 走 PR 流程”严格终止于创建 PR**：
    - 收到“提 PR”、“提交代码并建 PR”、“走 PR 流程”等指令时，AI 的任务**严格终止于成功执行 `gh pr create` 并向用户提供 PR 网页链接**。
-   - 🛑 **严禁擅自执行 `pnpm pr-review merge` 或 `gh pr merge`**！合并主分支属于不可逆生产环境变更，决策权完全属于人类。
-2. **合并命令的唯一触发前提**：
-   - 只有当用户在对话中发出**显式、单独的合并指令**（例如：“确认合并”、“帮我把 PR 合并了”）时，AI 才可以协助执行 `pnpm pr-review merge`。
+   - 🛑 **严禁擅自将任何 PR 合入 `main`**！合并主分支属于不可逆生产环境变更，最终合并决定权完全属于人类。
+2. **合并命令的授权边界**：
+   - **合入 `main`（Spec PR / 单 PR）**：只有当用户在对话中发出**显式、单独的合并指令**（例如：“确认合并”、“帮我把 PR 合并了”）时，AI 才可以协助执行 `pnpm pr-review merge`。
+   - **合入规格分支（`spec/<slug>`）**：在 `implement-spec` 编排流程中，Ticket PR / Closing PR 可在通过基础门禁后经 `pnpm pr-review merge` 合入规格分支；但最终 Spec PR 合入 `main` 仍必须由用户明确下达合并指令。
 3. **严禁擅自发版**：
    - 严禁自主执行 `pnpm release:*` 或向远端推送 release tag。发版必须由人类明确下达指令。
 4. **禁止直推主干**：
@@ -104,7 +105,7 @@ OCR 发现只是**调查线索**，不是变更指令（`AI Code Review` 非必�
 5. **不为了消警偏离规格**：评审建议与规格冲突时以规格为准。
 
 **OCR 时间预算算术（改 workflow 配置前必看）**：
-`review_task_timeout` 是单个子任务分钟数，内部预算按 effort 轮数线性缩放：`内部预算 = review_task_timeout × 轮数（low=1 / medium=2 / high=3）`。必须保证 `内部预算 < job timeout-minutes`，否则撞上限被 cancel 会导致无法写入检查点、下轮退化为全量。当前取值：`30 × 1(low) = 30min`，job `90min`，`max_tokens_budget: 20000000`；要更严复核靠拆分小 PR（≤15 文件），不靠加轮数。
+`review_task_timeout` 是单个子任务分钟数，内部预算按 effort 轮数线性缩放：`内部预算 = review_task_timeout × 轮数（low=1 / medium=2 / high=3）`。必须保证 `内部预算 < job timeout-minutes`，否则撞上限被 cancel 会导致无法写入检查点、下轮退化为全量。当前具体参数取值以 `.github/workflows/open-code-review.yml` 为准；要更严复核靠拆分小 PR（≤15 文件），不靠加轮数。
 
 ---
 
@@ -130,18 +131,18 @@ GitHub Actions 流水线（`.github/workflows/ci.yml`）按 PR 状态与目标�
 
 常规 PR CRUD（创建 / 查看 / 编辑 / 评论 / 转 Ready / 关闭）统一使用原生 `gh` CLI；仓库专属的确定性校验与合入护栏由 `@app/pr-review`（`pnpm pr-review`）承担。所有子命令均支持 `--help` / `-h` 并严格校验参数。
 
-| 命令                                                  | 作用                                                                                                     | AI 权限级别     | 触发前提                         |
-| :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------- | :-------------- | :------------------------------- |
-| `pnpm lint` / `typecheck` / `test` / `docs:build`     | 本地质量、单测与文档构建自检（改 `packages/pr-review` 须额外跑 `pnpm test:pr-review`）                   | ✅ **自主允许** | 随时自检                         |
-| `pnpm test:e2e`                                       | Playwright + Electron 端到端测试                                                                         | ✅ **自主允许** | 提交面向 `main` 的 PR 前验证     |
-| `git commit`                                          | 规范提交代码（Conventional Commits + 中文说明）                                                          | ✅ **自主允许** | 本地自检通过后                   |
-| `gh pr create`                                        | 创建 Ticket PR / Spec PR / Closing PR / 单 PR（先 `git push -u origin <branch>`）                        | ✅ **自主允许** | 收到用户提 PR / 走 PR 流程意图   |
-| `gh pr status` / `view`                               | 查看 PR、检查与冲突状态                                                                                  | ✅ **自主允许** | 随时查询状态                     |
-| `gh pr edit` / `comment` / `ready` / `close`          | 更新 Spec PR 正文、评论报告、转 Ready、误建补救                                                          | ✅ **自主允许** | 收口或误建修正                   |
-| `pnpm pr-review review-status --spec-branch <branch>` | 单次分组列出已合入 Ticket PR（Ready gate）与 Closing PR 的异步评审状态与指标                             | ✅ **自主允许** | 收口 / 合并 Spec PR 前检查       |
-| `pnpm pr-review verify-run [--run] [--artifact]`      | CI 侧或本地离线裁决单次 OCR 运行是否完整覆盖                                                             | ✅ **自主允许** | CI 或本地排查                    |
-| `pnpm pr-review merge [--required <...>] [--yes]`     | 防漏推校验、冲突预演、合并 Spec PR 前非阻塞提醒 Closing PR OCR、等待所需检查全绿后 squash 合并并同步分支 | ⛔ **严格受限** | **必须有用户显式下达的合并指令** |
-| `pnpm release:*`                                      | 版本升级与打 tag                                                                                         | ⛔ **严格受限** | **必须有用户显式下达的发版指令** |
+| 命令                                                            | 作用                                                                                                         | AI 权限级别     | 触发前提                                                                      |
+| :-------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- | :-------------- | :---------------------------------------------------------------------------- |
+| `pnpm lint` / `typecheck` / `test` / `docs:build`               | 本地质量、单测与文档构建自检（改 `packages/pr-review` 须额外跑 `pnpm test:pr-review`）                       | ✅ **自主允许** | 随时自检                                                                      |
+| `pnpm test:e2e`                                                 | Playwright + Electron 端到端测试                                                                             | ✅ **自主允许** | 提交面向 `main` 的 PR 前验证                                                  |
+| `git commit`                                                    | 规范提交代码（Conventional Commits + 中文说明）                                                              | ✅ **自主允许** | 本地自检通过后                                                                |
+| `gh pr create`                                                  | 创建 Ticket PR / Spec PR / Closing PR / 单 PR（先 `git push -u origin <branch>`；参数模板见 `SKILL.md` §一） | ✅ **自主允许** | 收到用户提 PR / 走 PR 流程意图                                                |
+| `gh pr status` / `view`                                         | 查看 PR、检查与冲突状态                                                                                      | ✅ **自主允许** | 随时查询状态                                                                  |
+| `gh pr edit` / `comment` / `ready` / `close`                    | 更新 Spec PR 正文、评论报告、转 Ready、误建补救                                                              | ✅ **自主允许** | 收口或误建修正                                                                |
+| `pnpm pr-review review-status --spec-branch <branch> [--json]`  | 单次分组列出已合入 Ticket PR（Ready gate）与 Closing PR 的异步评审状态与指标                                 | ✅ **自主允许** | 收口 / 合并 Spec PR 前检查                                                    |
+| `pnpm pr-review verify-run [--run <RunID>] [--artifact <path>]` | CI 侧或本地离线裁决单次 OCR 运行是否完整覆盖                                                                 | ✅ **自主允许** | CI 或本地排查                                                                 |
+| `pnpm pr-review merge [--required <name,...>] [--yes]`          | 防漏推校验、冲突预演、合并 Spec PR 前非阻塞提醒 Closing PR OCR、等待所需检查全绿后 squash 合并并同步分支     | ⛔ **主干受限** | 合入 `main` 必须用户显式指令；`implement-spec` 编排合入 `spec/<slug>` 见 §0.2 |
+| `pnpm release:*`                                                | 版本升级与打 tag                                                                                             | ⛔ **严格受限** | **必须有用户显式下达的发版指令**                                              |
 
 `pnpm pr-review merge` 的所需检查解析顺序：显式 `--required` > 目标分支为默认分支时读取保护（不可读则回退五项 `typecheck / lint / test / e2e / docs`）> 目标为规格分支时的基础门禁四项（`typecheck / lint / test / docs`）；要求所有所需检查均已上报且严格为 `SUCCESS`。
 

@@ -17,7 +17,7 @@ Playwright（E2E，真实 Electron 窗口）· pnpm 12 monorepo · Node >= 24
 3. **路径推导最佳实践（非阻断门禁）**：Node 脚本与构建配置推荐优先基于 `import.meta.dirname`（仅 `main` / `preload` 豁免域兼容 `__dirname`）推导绝对路径，避免依赖 `process.cwd()` 产生工作目录偏移风险；作为工程指导原则遵循，非硬性机械阻断门禁。仓库根统一用 `build/lib/repo-paths.ts` 的 `REPO_ROOT`（见 CONTRIBUTING §五），其余路径用 `import.meta.dirname`。（事由：桌面快捷方式启动时工作目录偏移）
 4. **配置与依赖归属**：有归属包的配置与运行时依赖进该包；跨包编排工具的配置放根目录、依赖进根 `devDependencies`；工具解析机制强制的位置（如 `tsconfig.json`、`pnpm-workspace.yaml`、`.husky/`）不可挪动。
 5. **文档与代码同 PR 同步**：新增 / 删除目录、模块、导出、脚本或依赖时，同一 PR 内更新对应包 `AGENTS.md`；规则表述与代码冲突时先改文档使其可执行。
-6. **PR、合并与发版必先读真源**：执行任何 `gh pr`、`pnpm pr-review` 或 `pnpm release:*` 前，必须先读 [.github/CICD.md](.github/CICD.md) 与 [.agents/skills/pr-review/SKILL.md](.agents/skills/pr-review/SKILL.md)；“提 PR”严格止步于建 PR，未经用户显式指令严禁合并或发版。
+6. **PR、合并与发版必先读真源**：执行任何 `gh pr`、`pnpm pr-review` 或 `pnpm release:*` 前，必须先读 [.github/CICD.md](.github/CICD.md) 与 [.agents/skills/pr-review/SKILL.md](.agents/skills/pr-review/SKILL.md)；“提 PR”严格止步于建 PR，未经用户显式指令严禁合入 `main` 或执行发版（`implement-spec` 编排合入 `spec/<slug>` 边界见 `.github/CICD.md` §0）。
 
 ## 3. 包索引（包级入口在 AGENTS.md，专项细则按指针）
 
