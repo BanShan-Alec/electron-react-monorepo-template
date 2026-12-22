@@ -3,7 +3,8 @@ name: OpenCodeReview
 
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review] # 仅新开 PR 或标为 ready 时自动触发；后续 push 不自动触发
+    # synchronize：每次 push 自动触发增量审查（checkpoint_range 依赖连续推进的检查点）。
+    types: [opened, reopened, ready_for_review, synchronize]
   issue_comment:
     types: [created] # 支持在 PR 评论中回复 /review 或 /ocr 手动触发
 
@@ -19,7 +20,8 @@ permissions:
 jobs:
   review:
     name: AI Code Review
-    timeout-minutes: 20
+    # 给足 job 级超时余量，防止撞 job 上限被 cancel 导致检查点无法写入（下轮退化为全量）。
+    timeout-minutes: 90
     # 触发条件过滤：同源 PR 直接运行（跳过 Fork PR 避免缺 Secrets 必败）；issue_comment 须为 open 状态的 PR、协作者及以上身份，且以 /review 或 /ocr 开头
     if: >
       (github.event_name == 'pull_request' &&
@@ -30,38 +32,55 @@ jobs:
        (startsWith(github.event.comment.body, '/review') || startsWith(github.event.comment.body, '/ocr')))
     runs-on: ubuntu-latest
     # 协议开关单一定义：normalize 步骤与 action 输入都引用它，避免两处漂移。
-    # 选值依据：本仓 provider（Step Fun）的 step_plan 端点走 anthropic messages 协议
-    # （/v1/messages），填 false 会拼成 /chat/completions 而失败。
+    # 端点协议由 provider 决定：OpenAI 兼容置 false，Anthropic Messages 置 true。
     env:
-      LLM_USE_ANTHROPIC: "true"
+      LLM_USE_ANTHROPIC: "false"
     steps:
       - name: Resolve PR Info
         id: pr_info
         uses: actions/github-script@v7
         with:
           script: |
-            if (context.eventName === 'issue_comment') {
-              const { data: pr } = await github.rest.pulls.get({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pull_number: context.issue.number,
-              });
-              core.setOutput('base_ref', pr.base.ref);
-              core.setOutput('head_sha', pr.head.sha);
-              core.setOutput('pr_number', pr.number);
-            } else {
-              core.setOutput('base_ref', context.payload.pull_request.base.ref);
-              core.setOutput('head_sha', context.payload.pull_request.head.sha);
-              core.setOutput('pr_number', context.payload.pull_request.number);
+            const prNumber = context.issue?.number || context.payload.pull_request?.number;
+            if (!prNumber) {
+              core.setFailed('无法确定 PR 编号');
+              return;
             }
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: prNumber,
+            });
+            const files = pr.changed_files ?? 0;
+            const defaultBranch = pr.base.repo?.default_branch ?? 'main';
+            // 规格分支（spec/<slug>）指向默认分支的 PR 就是 Spec PR：本身永不做逐行评审
+            // （逐行评审发生在 Ticket PR 与 Closing PR 上）。跳过判据只看分支名，不看标签或文件数。
+            const isSpecPr = pr.head.ref.startsWith('spec/') && pr.base.ref === defaultBranch;
+            const skip = isSpecPr;
+            if (skip) {
+              core.warning(
+                `PR #${pr.number} head=${pr.head.ref} 是 Spec PR：按规格分支约定跳过 OCR（仅供审计）。`,
+              );
+            }
+            core.setOutput('pr_number', pr.number);
+            core.setOutput('pr_title', pr.title || '');
+            core.setOutput('base_ref', pr.base.ref);
+            core.setOutput('head_sha', pr.head.sha);
+            core.setOutput('files', String(files));
+            core.setOutput('skip', skip ? 'true' : 'false');
+            core.setOutput('skip_reason', isSpecPr ? 'spec-branch' : '');
+            core.info(
+              `PR #${pr.number} "${pr.title}" base=${pr.base.ref} head=${pr.head.sha} ` +
+                `files=${files} skip=${skip} reason=${isSpecPr ? 'spec-branch' : 'none'}`,
+            );
 
       # 归一化 LLM base URL：两种协议对 llm_url 的期望前缀不同 ——
       # OpenAI 模式拼 /chat/completions（要求 base 以 /v1 结尾），
       # Anthropic 模式拼 /v1/messages（要求 base 不含 /v1）。
-      # 若 secret 自带了 /v1/messages、/chat/completions 等尾巴，拼接会得到
-      # .../v1/messages/chat/completions → nginx 405 HTML。
+      # 若 secret 自带了 /v1/messages、/chat/completions 等尾巴，拼接会产生重复路径报错。
       - name: Normalize LLM Base URL
         id: llm_base
+        if: steps.pr_info.outputs.skip != 'true'
         env:
           RAW_LLM_URL: ${{ secrets.OCR_LLM_URL }}
         run: |
@@ -82,8 +101,6 @@ jobs:
               *) base="$base/v1" ;;
             esac
           fi
-          # 剥完尾巴后仍可能为空（如 secret 只写了 endpoint 后缀），此时必须报错而不是
-          # 把空 llm_url 交给 action 跑出诡异结果
           if [ -z "$base" ]; then
             echo "::error::归一化后 LLM base URL 为空，请检查 secrets.OCR_LLM_URL 是否只填了 endpoint 路径"
             exit 1
@@ -93,6 +110,7 @@ jobs:
           echo "base=$base" >> "$GITHUB_OUTPUT"
 
       - name: OpenCodeReview PR Review
+        if: steps.pr_info.outputs.skip != 'true'
         # 跟踪上游默认分支（main）拉最新版本，不在本仓锁定 SHA；升级即自动生效。
         # 代价：上游重写 main 会直接影响本 job（它持有 contents/pull-requests/issues write）。
         uses: alibaba/open-code-review@main
@@ -102,57 +120,78 @@ jobs:
           base_ref: ${{ steps.pr_info.outputs.base_ref }}
           head_sha: ${{ steps.pr_info.outputs.head_sha }}
 
+          # PR 标题作为评审背景，减少“不知道这个 PR 意图”类误报噪音
+          background: ${{ steps.pr_info.outputs.pr_title }}
+
           # ===== LLM API 配置 =====
           llm_url: ${{ steps.llm_base.outputs.base }}
           llm_auth_token: ${{ secrets.OCR_LLM_TOKEN }}
           llm_model: ${{ secrets.OCR_LLM_MODEL }}
-          # 端点协议由 provider 决定：Anthropic Messages 置 true，OpenAI 兼容置 false。
-          # 置错会在首个请求即 400 或拼错路径，文件组全挂导致 OCR_EXIT_CODE=1。
-          # 值在 job 级 env.LLM_USE_ANTHROPIC 统一维护。
+          # 端点协议由 provider 决定：OpenAI 兼容置 false，Anthropic Messages 置 true。
           llm_use_anthropic: ${{ env.LLM_USE_ANTHROPIC }}
-          # 文件组并行度。注意：串行瓶颈不在组间并发，而在单组内那条串行的
-          # plan → tool loop 链路（上游 #1681/#2113 已量化：1 文件 +378 行 → 68 次串行
-          # tool call → 9m07s），所以调它只影响多组 PR 的并行度。
-          # 定 2 而非 4 的依据是本仓实测：4 并发下 10 次运行失败 4 次，日志均为
-          # `429 rpm exhausted` / `inference exceeds tpm/rpm limit`（retried_requests: 6）。
-          # 4 已达 provider 按 key 限并发 5 的 80%，重试与正常请求抢同一配额。
+          # 显式开启思考模式（动作默认 {"thinking":{"type":"disabled"}}），
+          # 推理力度由 llm_reasoning_effort 合并进 extra_body。
+          llm_extra_body: '{"thinking": {"type": "enabled"}}'
+          llm_reasoning_effort: "low"
+          # 多组 PR 的温和并行度，避免压垮 provider 并发限额
           review_concurrency: "2"
 
           # effort 决定复核轮数（low/medium/high = 1/2/3），而 review_task_timeout 会乘以轮数。
-          # 默认 medium 意味着每组审两轮、请求量翻倍，直接放大上面那个 429；
-          # 降到 low 砍掉第二轮复核，是本版本唯一能线性减少请求数的开关。
+          # 使用 low（1 轮）线性压低墙钟与 token 消耗；要更严复核靠拆分小 PR（<=15 文件），而非加轮数。
           effort: "low"
 
-          # 单任务预算 = 本值 × 轮数（effort low = ×1 ⇒ 15min），job 级上限 20min 兜底。
-          # 显式写出而非吃默认值，避免调 effort 时预算被静默放大（snapword 曾因 40×2=80min
-          # 超过 job 的 45min，导致 OCR 自己的超时保护从未生效，现场只看到 cancelled）。
-          review_task_timeout: "15"
+          # 单任务内部预算 = 本值 × 轮数（low = 30×1 = 30min），显著小于 job 90min 上限，避免 cancel 丢检查点。
+          review_task_timeout: "30"
 
-          # 硬性 token 上限：每轮 LLM 请求前检查，超限的组给最后一轮提交后标记 failed(budget)，
-          # 不再派发后续组。没有它，模型可能无限循环搜库（snapword 曾出现 334 次 code_search
-          # 全部落空）。纯预算导致的部分评审 exits 0，全失败才非 0。
-          max_tokens_budget: "2000000"
+          # 失控护栏（20M）：只防工具调用风暴，避免过低预算触发 partial → 不写检查点 → 下轮全量的死锁。
+          max_tokens_budget: "20000000"
 
           # ===== 输出与语言配置 =====
           language: "Chinese"
 
           # ===== 增量审查配置 =====
-          checkpoint_range: "true" # 记录检查点，仅对最新 push 的 commits 进行增量审查
+          checkpoint_range: "true" # 记录检查点，仅对最新 push 的 commits 进行增量审查（仅 complete 时写入）
           incremental: "true" # 行内评论不重复覆盖历史位置
 
           # ===== 评论治理与看板配置 =====
           stream_progress: "true" # 实时流式输出审查进度至 Actions 控制台日志，避免静默等待
           sticky_summary: "true" # 置顶单一看板并原地更新，避免 PR 评论刷屏
-          route_severity_below: "" # 关闭向 Summary 倾倒 Low 建议，避免把看板变成垃圾桶
+          # low 只进 summary 看板，不发 PR 行内评论：行内只留需要行动的 medium+ 线索
+          route_severity_below: "medium"
           resolve_outdated: "true" # 代码修复后，自动 resolve 对应的旧 review threads
 
           # 关闭内部无天数限制的上传，改由后续步骤托管
           upload_artifacts: "false"
 
+      # ===== 裁决：没跑完不允许伪绿灯 =====
+      # 判定逻辑在 packages/pr-review（有离线单测），这里只交产物路径并把退出码交给 CI。
+      - name: Checkout (for verify steps)
+        if: always()
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pr_info.outputs.head_sha }}
+          fetch-depth: 1
+
+      - name: Setup Node (for verify steps)
+        if: always()
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Verify Review Coverage
+        if: always() && steps.pr_info.outputs.skip != 'true'
+        run: |
+          result=$(ls -1 "${{ runner.temp }}"/ocr-review.*/ocr-result.json 2>/dev/null | head -1 || true)
+          if [ -z "$result" ]; then
+            echo "::error::未找到 ocr-result.json —— 上游评审步骤失败或未产出结果（先看 OpenCodeReview PR Review 这一步），按未审完处理"
+            exit 1
+          fi
+          # pr-review 零运行时依赖（仅 node 内置模块），所以 npx tsx 就够，无需 pnpm install
+          npx --yes tsx packages/pr-review/src/cli.ts verify-run --artifact "$result" --run "${{ github.run_id }}"
+
       # ===== 自定义 Artifact 保存策略（保留 1 天）=====
       # 注意：OCR 把结果写在 $RUNNER_TEMP/ocr-review.<随机后缀>/ 下（OCR_REPORT_DIR），
-      # 不是 /tmp；旧路径恒不命中且 if-no-files-found: ignore 使其静默“成功”，
-      # 导致 `pnpm pr-review pull` 永远取不到看板（依赖 ocr-review-result-<PR>- 名称前缀）。
+      # 名称前缀 ocr-review-result-<PR>- 供 `pnpm pr-review review-status` 提取指标与覆盖度。
       - name: Upload Review Artifact (1 day retention)
         if: always()
         uses: actions/upload-artifact@v4

@@ -93,10 +93,10 @@ description: 把模板转为自己项目的八组原子任务，提供引导 Age
 
 ### 任务 4：pr-review 工具链（默认保留）
 
-默认保留、零改码：`create` / `status` / `merge` 依赖 `gh` 登录即可用；要启用 AI 自动评审，在仓库 Settings → Secrets and variables → Actions 配 `OCR_LLM_URL` / `OCR_LLM_TOKEN` / `OCR_LLM_MODEL` 三枚密钥。不打算用就删 `.github/workflows/open-code-review.yml` 一个文件（留着不配 secrets，每个 PR 都会挂一个红叉）。
+默认保留、零改码：常规 PR CRUD 直接用原生 `gh` CLI，安全合入（`pnpm pr-review merge`）与规格分支评审状态查询（`pnpm pr-review review-status`）依赖 `gh` 登录即可用；要启用 AI 自动评审，在仓库 Settings → Secrets and variables → Actions 配 `OCR_LLM_URL` / `OCR_LLM_TOKEN` / `OCR_LLM_MODEL` 三枚密钥（默认 `LLM_USE_ANTHROPIC: "false"` 走 OpenAI 兼容协议，若用 Anthropic Messages 端点则在 `.github/workflows/open-code-review.yml` 改为 `"true"`）。不打算用就删 `.github/workflows/open-code-review.yml` 一个文件（留着不配 secrets，每个 PR 都会挂一个红叉）。
 
-- **注意**：评审只在 PR opened / reopened / ready_for_review 时触发，后续 push 不会自动复查，需 `pnpm pr-review trigger`；`AI Code Review` 保持非 required。
-- **判据**：新开一个 PR 后 `AI Code Review` 正常跑完（或 workflow 已删），`pnpm pr-review status` 能列出 PR 与 checks。
+- **注意**：非 Spec PR 在 `opened / reopened / ready_for_review / synchronize` 自动增量触发审查，Spec PR（`spec/*` → 默认分支）按分支名自动跳过；`AI Code Review` 始终保持非 required。
+- **判据**：新开一个 PR 后 `AI Code Review` 正常跑完（或 workflow 已删），`gh pr status` 能列出 PR 与 checks，`pnpm test:pr-review` 全绿。
 
 ### 任务 5：重写根 README
 

@@ -68,7 +68,7 @@ electron-react-monorepo-template/
 │   ├── preload/       # 预加载桥：apiBridge 封闭暴露面 + invokeTraced 链路追踪
 │   ├── renderer/      # 渲染进程：React 19 + 双入口 + features 领域架构
 │   ├── shared/        # 跨进程契约层：IPC_CHANNELS / Result<T> / zod schemas
-│   ├── pr-review/     # PR 生命周期与 AI 审查看板 CLI
+│   ├── pr-review/     # OCR 覆盖裁决、五态状态查询与安全合入护栏 CLI
 │   ├── docs/          # 解法文档站（Vocs，GitHub Pages 部署）
 │   └── tsconfig/      # base / node / react 编译配置继承包
 ├── .github/           # CI / CodeQL / OpenCodeReview / Docs / Release

@@ -6,7 +6,7 @@ description: 5 大工作流并行校验，结合前置命名与样式静态扫�
 
 # CI 并行门禁（GitHub-Actions）
 
-> **TL;DR**：GitHub Actions 在每次 PR 与 `main` 推送时并行触发 `typecheck`、`lint`、`test`、`e2e`、`docs` 5 个 Required Checks；其中 `lint` 串联 `verify:prebuild`（根配置与渲染层设计系统扫描）与 `i18n:check`，`e2e` 预装二进制并先构建再跑 Electron 测试，全绿方可合入主干。
+> **TL;DR**：GitHub Actions 在非 Draft PR 与 `main` 推送时并行触发 `typecheck`、`lint`、`test`、`docs` 四项基础门禁；`e2e` 仅在非 Draft 且目标为 `main` 的 PR（Spec PR / 单 PR）以及 `main` 推送时运行（Draft PR 跳过全部重型 CI）。其中 `lint` 串联 `verify:prebuild` 与 `i18n:check`，面向 `main` 的 PR 须五项全绿方可合入主干。
 
 ## 1. 为什么设计并行 CI 门禁
 
@@ -20,25 +20,25 @@ description: 5 大工作流并行校验，结合前置命名与样式静态扫�
 
 ## 2. 核心机制
 
-PR 提交或更新后，GitHub Actions 立即基于 `.github/workflows/ci.yml` 启动 5 条互不阻塞的检查流水线；任一检查失败或处于挂起态时，分支保护规则都会阻止合入 `main`。
+PR 提交或更新后，GitHub Actions 基于 `.github/workflows/ci.yml` 按 PR 角色分层调度检查流水线：Draft PR 跳过重型 CI；非 Draft 的工单 PR / 收口 PR（目标为 `spec/<slug>`）仅跑 `typecheck / lint / test / docs` 四项基础门禁；目标为 `main` 的非 Draft PR（Spec PR / 单 PR）与 `main` push 跑满 5 项，任一检查失败或处于挂起态时，分支保护规则都会阻止合入 `main`。
 
 ```mermaid
 flowchart LR
-    Trigger["PR / push main<br/>concurrency cancel-in-progress"] --> J1["typecheck: pnpm typecheck"]
+    Trigger["非 Draft PR / push main<br/>concurrency cancel-in-progress"] --> J1["typecheck: pnpm typecheck"]
     Trigger --> J2["lint: lint + verify:prebuild + i18n:check"]
     Trigger --> J3["test: pnpm test"]
-    Trigger --> J4["e2e: install-electron + build + test:e2e"]
     Trigger --> J5["docs: @app/docs build (死链检查)"]
+    Trigger -->|"仅目标为 main / push main"| J4["e2e: install-electron + build + test:e2e"]
 ```
 
-### GitHub Actions 5 路并行工作流
+### GitHub Actions 分层并行工作流
 
-工作流启用 `concurrency.cancel-in-progress: true` 自动取消同一 PR 旧提交的排队运行；其中 `typecheck`（`pnpm run typecheck`）、`test`（`pnpm run test`）与 `docs`（`pnpm --filter @app/docs run build`）各自独立执行单条命令，而 `lint` 与 `e2e` 分别承担组合前置检查与构建后 Electron 测试：
+工作流启用 `concurrency.cancel-in-progress: true` 自动取消同一 PR 旧提交的排队运行；其中 `typecheck`、`lint`、`test`、`docs` 对所有非 Draft PR 生效，`e2e` 通过 `base.ref == default_branch` 条件限定在面向主干的 PR 与 `main` 推送：
 
 → 源码：[.github/workflows/ci.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/ci.yml)
 
 ```yaml
-# 节选：并发取消、只读权限与关键组合门禁（typecheck / test / docs 为单步运行）
+# 节选：并发取消、只读权限、Draft 跳过与面向 main 的 e2e 分层
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -48,6 +48,7 @@ permissions:
 
 jobs:
   lint:
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
       - uses: ./.github/actions/setup-env
@@ -55,6 +56,7 @@ jobs:
       - run: pnpm run verify:prebuild
       - run: pnpm run i18n:check
   e2e:
+    if: github.event_name == 'push' || (github.event.pull_request.draft == false && github.event.pull_request.base.ref == github.event.repository.default_branch)
     runs-on: ubuntu-latest
     steps:
       - uses: ./.github/actions/setup-env
