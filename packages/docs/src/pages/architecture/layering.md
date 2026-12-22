@@ -96,5 +96,6 @@ export function registerAllControllers(): void {
 
 - 想看主进程四条架构铁律与编码边界的完整规范 → 见 [packages/main/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/AGENTS.md)
 - 想看主进程启动时如何按顺序装配日志、窗口、托盘等系统模块 → 见 [模块生命周期（ModuleRunner）](/architecture/module-lifecycle)
+- 想看跨进程 IPC 的 Channel-as-Key 架构、三类通道治理与渲染层消费原语 → 见 [IPC 通信与通道治理（Channel-as-Key）](/architecture/ipc-architecture)
 - 想看跨进程通信的参数校验、通道定义与预加载脚本安全桥接 → 见 [类型安全的 IPC 契约（Zod + ContextBridge）](/security/ipc-contract)
 - 想看主进程如何脱离真实 Electron 窗口用依赖注入编写单元测试 → 见 [主进程单元测试（EventEmitter）](/testing/main-process-tests)

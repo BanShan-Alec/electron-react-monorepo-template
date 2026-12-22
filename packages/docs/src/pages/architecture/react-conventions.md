@@ -122,4 +122,4 @@ useEffect(() => {
 
 - 想看全仓代码格式化、导入限制与禁止桶文件的检查规则 → 见 [代码规范与风格（Biome）](/engineering/code-style)
 - 想看渲染层如何按业务功能域划分目录并隔离域间依赖 → 见 [功能域组织（Features）](/architecture/feature-domains)
-- 想看主进程推向窗口的初始参数与事件重放机制怎么配合组件消费 → 见 [窗口初始传参（Window-params）](/architecture/window-params)
+- 想看渲染进程如何按消费时机接收主进程的初始状态与事件重放 → 见 [渲染进程状态初始化（Renderer-hydration）](/architecture/renderer-hydration)

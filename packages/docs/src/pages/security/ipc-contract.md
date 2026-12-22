@@ -8,6 +8,8 @@ description: 通道、入参与返回值在 @app/shared 统一定义，Zod 边�
 
 > **TL;DR**：通信通道、入参校验与统一响应结构全部收敛在 `@app/shared`；Zod Schema 在主进程 Controller 边界执行 `safeParse`，Preload 只通过 `contextBridge` 暴露白名单 `apiBridge` 与只写日志的 `loggerBridge`，绝不向渲染端泄露原生 `ipcRenderer`。
 
+想知道通道如何按 `invoke` / `sticky` / `event` 分类命名，以及渲染层如何用 `useIpc` / `callIpc` / `subscribeIpc` 写业务？直接看 [IPC 通信与通道治理（Channel-as-Key）](/architecture/ipc-architecture)。
+
 ## 1. 为什么默认 IPC 需要强契约与边界校验
 
 Electron 默认的 IPC 通信缺少端到端约束：
@@ -77,23 +79,21 @@ handleTraced(IPC_CHANNELS.COUNTER_INCREMENT, { schema: stepInputSchema }, (data)
 
 ### Preload 白名单隔离代理
 
-Preload 只把收窄后的 `apiBridge` 与只写日志桥 `loggerBridge` 挂载到 `window`，业务方法全部走 `invokeTraced`：
+Preload 只通过 `contextBridge` 把白名单收窄后的 `apiBridge` 与只写日志桥 `loggerBridge` 挂载到 `window`，渲染进程无法接触底层 `ipcRenderer`，也无法向未声明通道发起任意调用：
 
 → 源码：[packages/preload/src/index.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/preload/src/index.ts)
 
 ```ts
-  // 节选：apiBridge 用 defineIpcBridge 按键生成实现，通道名只出现一次
+// 节选：仅将声明在白名单内的通道与只写日志桥暴露给渲染层，隔离原生 ipcRenderer
+const apiBridge: ElectronApi = {
+  getPlatform: () => process.platform,
+  getPathForFile: (file: File) => webUtils.getPathForFile(file),
   ...defineIpcBridge({
-    invoke: [
-      IPC_CHANNELS.COUNTER_GET,
-      IPC_CHANNELS.COUNTER_INCREMENT,
-      IPC_CHANNELS.COUNTER_DECREMENT,
-      IPC_CHANNELS.COUNTER_RESET,
-    ],
-    sticky: [IPC_CHANNELS.CONFIG_EVENT_CHANGED],
+    invoke: [IPC_CHANNELS.COUNTER_GET, IPC_CHANNELS.COUNTER_INCREMENT /* ... */],
+    sticky: [IPC_CHANNELS.CONFIG_EVENT_CHANGED, IPC_CHANNELS.UPDATER_EVENT_STATE],
     event: [IPC_CHANNELS.WINDOW_CLOSE_REQUESTED, IPC_CHANNELS.UPDATER_EVENT_PROGRESS],
   }),
-// ... 其余通道同构
+};
 contextBridge.exposeInMainWorld('api', apiBridge);
 contextBridge.exposeInMainWorld('logger', loggerBridge);
 ```
@@ -109,6 +109,7 @@ contextBridge.exposeInMainWorld('logger', loggerBridge);
 
 ## 延伸阅读
 
+- 想看通道即键、三类通道选型与渲染层 `useIpc` / `callIpc` / `subscribeIpc` 治理规范 → 见 [IPC 通信与通道治理（Channel-as-Key）](/architecture/ipc-architecture)
 - 想看一次跨进程调用如何传递链路上下文并串联起日志记录 → 见 [全链路追踪](/main/tracing)
 - 想看窗口的沙箱四件套隔离策略以及 Preload 脚本的权限边界 → 见 [渲染进程沙箱](/security/sandbox)
 - 想看新增一个跨端业务功能时四层代码该按什么顺序一步步落地 → 见 [全栈端到端功能开发](/ai/fullstack-sop)

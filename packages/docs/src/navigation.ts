@@ -50,6 +50,7 @@ export const SIDEBAR_GROUPS: NavigationGroup[] = [
       { text: '启动预检（Single-instance + Port）', link: '/dx/startup-preflight' },
       { text: '远程调试端口（CDP）', link: '/dx/debug-port' },
       { text: '日志与链路排查（Usage）', link: '/dx/log-troubleshooting' },
+      { text: 'IPC 调试面板（DevTools）', link: '/dx/ipc-devtools' },
       { text: '配置项归属（Configuration-map）', link: '/dx/configuration-map' },
     ],
   },
@@ -58,7 +59,10 @@ export const SIDEBAR_GROUPS: NavigationGroup[] = [
     collapsed: true,
     items: [
       { text: '多窗口入口（MPA）', link: '/architecture/multi-window' },
-      { text: '窗口初始传参（Window-params）', link: '/architecture/window-params' },
+      {
+        text: '渲染进程状态初始化（Renderer-hydration）',
+        link: '/architecture/renderer-hydration',
+      },
       { text: '功能域组织（Features）', link: '/architecture/feature-domains' },
       {
         text: 'React 组件编写规范（Code-partition + Hooks）',
@@ -66,6 +70,7 @@ export const SIDEBAR_GROUPS: NavigationGroup[] = [
       },
       { text: '模块生命周期（ModuleRunner）', link: '/architecture/module-lifecycle' },
       { text: '分层架构（Controller / Service）', link: '/architecture/layering' },
+      { text: 'IPC 通信与通道治理（Channel-as-Key）', link: '/architecture/ipc-architecture' },
     ],
   },
   {

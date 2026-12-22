@@ -120,6 +120,7 @@ async function runCounterAction(action: CounterAction, step: number): Promise<Co
 
 ## 延伸阅读
 
+- 想看通道即键、三类通道选型（`invoke` / `sticky` / `event`）与渲染层调用原语 → 见 [IPC 通信与通道治理（Channel-as-Key）](/architecture/ipc-architecture)
 - 想看主进程控制层与纯业务服务层的职责拆解与单测方式 → 见 [分层架构](/architecture/layering)
 - 想看跨进程通信如何用校验模型与安全桥接防止越权注入 → 见 [类型安全的 IPC 契约](/security/ipc-contract)
 - 想看功能写完后提交代码前的双层验收核对清单 → 见 [AI 产出验收清单](/ai/friendly-conventions)
