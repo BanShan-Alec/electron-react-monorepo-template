@@ -10,11 +10,20 @@ description: 以规格分支承接多工单逐行评审、本地收口与非阻�
 
 如果你想了解 OpenCodeReview 的增量检查点、防死锁调参与覆盖裁决机制，直接看 [AI 评审闭环](/ai/review-loop)。
 
-## 1. 为什么大需求不能靠一张巨型 PR 硬扛
+## 1. 为什么从原版「本地直合大 PR」演进为两层规格交付
 
-一个涉及跨进程契约、主进程服务、渲染层界面与端到端测试的完整特性，如果全塞进一张直接指向 `main` 的大 PR，很快会在三个环节同时失控：**远端 AI 评审超时或漏审**（文件数一多就撞时间预算，漏审文件被绿灯掩盖）、**重型 E2E 反复空烧 CI**（每改一行样式都要重跑真实 Electron 窗口回归）、**人工审阅失去粒度**（上百个文件的 diff 无法按工单追踪进度与回滚）。
+上游 `mattpocock/skills` 原版的 `implement-spec` 采用**本地直合模式**：所有工单分支都在本地直接合并进集成分支，最后只对外开**一个汇集全部改动的大型集成 PR**。在多包 Electron 桌面端项目里，这种做法很快会在三个环节失控：**远端 AI 评审撞预算或漏审**（几十上百个文件一次塞进单次审查，极易超时且绿灯掩盖未审文件）、**重型 E2E 反复空烧 CI**（每改一行都要重跑真实 Electron 窗口回归）、**缺乏工单级 PR 溯源与在线进度视图**（无法逐工单审阅、看不到哪张单已合入、也没有独立的收口修复通道）。
 
-本仓库在分支命名、CI 工作流与 `@app/pr-review` 工具链三层原生承接新版 `implement-spec` 规格交付流，带来三项核心收益：
+为解决这些痛点，中文增强版技能集 [BanShan-Alec/skills](https://github.com/BanShan-Alec/skills)（读它可获取支持两层 PR 交付、中文自适应与自适应 2–3 路并行 `/code-review` 的 30 个增强技能及安装方式）在完整保留离线本地模式的前提下，将 PR 模式升级为 **Ticket PR → `spec/<slug>` 规格分支 → Draft Spec PR 进度看板 + Closing PR 收口**，并由本仓库的 CI 与 `@app/pr-review` 原生承接：
+
+| 维度           | 上游原版 `mattpocock/skills`           | 增强版（`BanShan-Alec/skills` + 本仓底座）                                  |
+| :------------- | :------------------------------------- | :-------------------------------------------------------------------------- |
+| **工单合入**   | 所有工单分支本地直合集成分支           | 每张工单开独立 Ticket PR → `spec/<slug>`，串行 squash 合入留痕              |
+| **逐行评审**   | 全部改动堆在最后 1 个巨型集成 PR 上审  | 逐行 OCR 发生在小体量 Ticket PR；Spec PR 按分支名跳过，永不重复逐行审       |
+| **进度与收口** | 缺在线进度视图与独立收口修复通道       | Draft Spec PR 充当进度看板；收口修复统一经 `closing/<slug>` Closing PR      |
+| **CI 与门禁**  | 面向 `main` 反复重跑全量门禁，或难分层 | Draft 跳过 CI；Ticket/Closing PR 只跑基础 4 项，Spec PR 转 Ready 补跑 `e2e` |
+
+这套两层交付流在仓库侧带来三项直接收益：
 
 - **分支命名即唯一角色契约**：用 `spec/<slug>` 与 `closing/<slug>` 机械区分四类 PR，不依赖人工打标签或文件数阈值，CI、OCR 与本地 CLI 共享同一套判据。
 - **快慢门禁与逐行评审各归其位**：每张工单 PR 只跑轻量的四项基础门禁并接受逐行异步 OCR；汇总用的规格 PR 永不做重复逐行评审，只在面向 `main` 转 Ready 后补跑一次完整 `e2e`。
@@ -53,7 +62,7 @@ flowchart LR
 - **工单逐行推进与基础门禁合入**：每张工单开 Ticket PR 指向 `spec/<slug>`，CI 仅跑 `typecheck / lint / test / docs` 四项基础门禁，同时由 [open-code-review.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/open-code-review.yml) 自动增量评审。运行 `pnpm pr-review merge` 时，[workflow-engine.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/pr-review/src/core/workflow-engine.ts) 识别目标非默认分支，自动只等待四项基础门禁全绿即 squash 合入并同步本地规格分支，绝不阻塞在异步 OCR 上。
 - **本地收口、单次五态与 Ready gate 隔离**：全部工单入库后在规格分支跑本地 `code-review`，确需修复的问题经 `closing/<slug>` 开 Closing PR 合入规格分支；随后执行一次 `pnpm pr-review review-status --spec-branch spec/<slug>`。[review-status.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/pr-review/src/core/review-status.ts) 中的 `summarizeReviewStatus` 按 `isClosingBranch` 将 Ticket PR 与 Closing PR 分组展示，且 `allFinishedWithFullCoverage`（Ready gate）**仅计算 Ticket PR**；同时 [review-status-query.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/pr-review/src/adapters/review-status-query.ts) 按页早停只检索未过期产物，透出单 PR 与累计 `ticketTotals` 成本指标。
 - **合并 Spec PR 前非阻塞提醒**：人工验收通过并下达合并 `main` 指令后，`pnpm pr-review merge` 通过 `isSpecPr` 识别当前为 Spec PR，在交互确认前自动查询已合入 `closing/*` PR 的 OCR 状态并打印提醒——已完成评审则提示核实 PR 评论（有真问题再开新 Closing PR 修复），未跑完或失败则按约定直接抛弃，查询异常仅告警绝不阻断合并。
-- **与外部 `implement-spec` 技能对接**：若在派生项目中使用 `implement-spec` 配合 GitHub Sub-issues / `blocked_by` 依赖编排工单，只需按需初始化自己的 Issue 跟踪与标签约定即可；日常命令配方直接复用仓库自带的 [SKILL.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/skills/pr-review/SKILL.md)。
+- **与外部 `implement-spec` 技能对接**：若在派生项目中使用 [BanShan-Alec/skills](https://github.com/BanShan-Alec/skills) 的 `implement-spec` 配合 GitHub Sub-issues / `blocked_by` 依赖编排工单，只需按需初始化自己的 Issue 跟踪与标签约定即可；技能侧的 `PR-MODE.md` 定义通用编排契约，具体到本仓则在 [CICD.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/CICD.md) 中落地为更轻量的「合并 Spec PR 前一次性核实 Closing PR，未完/失败即抛弃、不建遗留 Issue」约定。日常命令配方直接复用仓库自带的 [SKILL.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/skills/pr-review/SKILL.md)。
 
 ## 3. 校验判据与避坑清单
 
@@ -67,6 +76,7 @@ flowchart LR
 
 ## 延伸阅读
 
+- 想获取这套支持两层 PR 交付、中文自适应与自适应并行 `/code-review` 的增强版技能集及安装指南 → 见 [BanShan-Alec/skills](https://github.com/BanShan-Alec/skills)
 - 想看 OpenCodeReview 的增量检查点、防死锁调优、`verify-run` 覆盖裁决与二次核验纪律 → 见 [AI 评审闭环](/ai/review-loop)
 - 想看 Draft 跳过、四项基础门禁与面向 `main` 补跑 E2E 的完整工作流设计 → 见 [CI 并行门禁](/delivery/ci-gates)
 - 想看完整的 PR 契约、权限矩阵、核实汇总规范与发版 SOP → 见 [CICD.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/CICD.md)
