@@ -132,6 +132,9 @@ grep -rin "banshan-alec\|electron-react-monorepo-template\|packages/docs\|@app/d
 ## 3. 桌面端避坑注意事项
 
 - **`productName` 决定 `userData` 路径**：改动后旧版本的持久化数据与日志不会自动迁移，用户会表现为「设置全丢」。确需变更时在主进程显式 `app.setPath('userData', ...)`，详见 [配置项归属](/dx/configuration-map)。
+- **清理 `.env` 中的模板演示 Sentry DSN**：根 `.env` 仅包含非敏感默认值（方便直接运行体验），其中的 `EL_SENTRY_DSN` / `SENTRY_ORG` / `SENTRY_PROJECT` 指向模板演示项目；派生自有项目前务必清空或替换为自家 Sentry 配置，避免把你产品的崩溃事件上报到模板项目。
+- **按网络区域调整国内镜像预设**：根 `.npmrc` 预设了 `npmmirror.com` 镜像源，根 `package.json` 的 `postinstall` 同步注入了 `ELECTRON_MIRROR`；如果面向海外环境或使用私有制品库，直接删除 `.npmrc` 并将 `postinstall` 改回裸 `install-electron` 即可。
+- **按需移除 `usb` 演示原生依赖**：`packages/main/package.json` 中的 `usb` 仅服务于硬件监控演示页（日常业务开发无需 C++ 工具链，仅在重编译原生模块时需要）；如果你的产品不涉及 USB 硬件通信，可直接卸载 `usb` 并删掉对应的 `usb` Controller / Service / Feature 演示域。
 
 ## 延伸阅读
 
