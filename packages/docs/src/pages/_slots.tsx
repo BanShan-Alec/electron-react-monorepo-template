@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'vocs';
 import { FirebaseLoader } from '../components/FirebaseLoader';
+import { BASE_PATH } from '../navigation';
 
 // Mermaid 放大：模块与 Panzoom 都按需加载（Panzoom 在第一次打开图时才 import），
 // 不增加首屏体积；data 标记不再需要，setup 内部自带幂等保护。
@@ -49,7 +50,7 @@ export function SidebarHeader() {
       <MermaidZoomLoader />
       <CodeCopyPinLoader />
       <Link to="/" className="flex items-center gap-2 no-underline py-1">
-        <img src="/icon.png" alt="Electron React Template" className="h-6 w-6" />
+        <img src={`${BASE_PATH}icon.png`} alt="Electron React Template" className="h-6 w-6" />
         <span
           style={{ lineHeight: '1.1' }}
           className="text-[14px] font-bold text-heading tracking-tight"
