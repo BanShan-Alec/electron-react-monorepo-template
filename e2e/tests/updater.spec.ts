@@ -1,5 +1,5 @@
 import type { ElectronApplication, Page } from '@playwright/test';
-import { expect, test } from './helpers/fixture';
+import { expect, test } from '../helpers/fixture';
 
 const isDemo = Boolean(process.env.DEMO_MODE);
 const stepDelay = (ms = 1500) =>

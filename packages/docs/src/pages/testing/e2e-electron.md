@@ -103,18 +103,32 @@ const cleanup = async () => {
 };
 ```
 
-### 单 Worker 串行配置与运行命令
+### 目录约定与单 Worker 串行配置
 
-配置层强制关闭并发（`workers: 1`、`fullyParallel: false`），并在失败时保留 trace 与截图；日常通过 `pnpm test:e2e`（需先有构建产物）或 `pnpm test:e2e:build`（先 `pnpm run build` 再测）执行，异常退出时自动留存 `e2e/test-results/` 供排查。根 `package.json` 已声明 `"type": "module"`，Playwright 以 ESM 语义加载 `.ts` 配置与用例；配置内产物目录写成相对路径即可——`outputDir` 与 html `outputFolder` 都按**配置目录**解析，无需额外路径推导。
+`e2e/` 下按职责分目录：用例只放 `tests/`，夹具放 `helpers/`，所有生成物统一收在 `artifacts/`（整目录已 gitignore）：
+
+```text
+e2e/
+├── tests/              # 用例源码（*.spec.ts）
+├── helpers/            # launchElectronApp() 与 Worker 级夹具
+├── artifacts/          # 生成物：report/（HTML 报告）+ results/（trace / 失败截图）
+├── playwright.config.ts
+└── tsconfig.json
+```
+
+配置层强制关闭并发（`workers: 1`、`fullyParallel: false`），并在失败时保留 trace 与截图；日常通过 `pnpm test:e2e`（需先有构建产物）或 `pnpm test:e2e:build`（先 `pnpm run build` 再测）执行，异常退出时自动留存 `e2e/artifacts/results/`（HTML 报告在 `e2e/artifacts/report/`）供排查。根 `package.json` 已声明 `"type": "module"`，Playwright 以 ESM 语义加载 `.ts` 配置与用例；配置内产物目录写成相对路径即可——`testDir` / `outputDir` / html `outputFolder` 均相对**配置目录**解析（用例在 `e2e/tests/`，生成物统一收在 `e2e/artifacts/`），无需额外路径推导。
 
 → 源码：[e2e/playwright.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/playwright.config.ts)
 
 ```ts
-// 节选：强制单 Worker 串行执行，避免多窗口焦点与系统资源争抢
+// 节选：用例/生成物目录约定 + 强制单 Worker 串行执行，避免多窗口焦点与系统资源争抢
 export default defineConfig({
+  testDir: './tests',
   timeout: 45000,
   fullyParallel: false,
   workers: 1, // Electron E2E must run sequentially to avoid display/process lock conflicts
+  reporter: [['list'], ['html', { outputFolder: 'artifacts/report', open: 'never' }]],
+  outputDir: 'artifacts/results',
 });
 ```
 

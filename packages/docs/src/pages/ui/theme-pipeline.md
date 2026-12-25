@@ -130,7 +130,7 @@ export function useTheme() {
 
 ### 改动落点判据
 
-- **换品牌色**：只改 [design-tokens.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/styles/design-tokens.ts) 的 `BRAND_PRIMARY` 一处；改后同步更新 `e2e/settings.spec.ts` 主色断言（当前浅色 `#1677ff` / 深色 `#1668dc`）并跑通。
+- **换品牌色**：只改 [design-tokens.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/styles/design-tokens.ts) 的 `BRAND_PRIMARY` 一处；改后同步更新 `e2e/tests/settings.spec.ts` 主色断言（当前浅色 `#1677ff` / 深色 `#1668dc`）并跑通。
 - **新增语义 token**：按 `index.css` 的 `:root` 纯改名映射 → `@theme inline` 别名 → 组件 Tailwind 语义类三步落地，确认 `design-tokens.test.ts` 与 `pnpm verify:prebuild` 全绿。
 
 ## 3. 桌面端避坑注意事项

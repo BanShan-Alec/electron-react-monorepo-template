@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
-import { expect, test } from './helpers/fixture';
+import { expect, test } from '../helpers/fixture';
 
 async function readPrimaryButtonBg(page: Page) {
   return page.evaluate(() => {

@@ -1,4 +1,4 @@
-import { expect, test } from './helpers/fixture';
+import { expect, test } from '../helpers/fixture';
 
 /**
  * 回归：主进程已处于「发现新版本」状态时打开更新窗口，初始快照到达前只能渲染 loading 占位，
