@@ -9,10 +9,10 @@ const STAGE_CLASS = 'mermaid-zoom-stage';
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 4;
 const EDGE_PADDING = 48;
-// 混合策略 C：宽度 ≤ 900px 的图自适应完整展示；超宽图（如 1973px 时序图）按 10px 字宽缩放并框内滚动。
-const WIDE_THRESHOLD = 900;
-// ondine 编译期默认字号为 14px，内联超宽图按 10px 字缩放；弹窗默认按适应视口打开。
-const INLINE_SCALE = 10 / 14;
+// 内联缩放：窄图禁止放大超过自然 1:1（14px 字号），宽图按容器宽等比缩；
+// 低于最小可读缩放下限（0.65，约 9px 字号）时回退固定缩放并框内横向滚动。
+const MAX_INLINE_SCALE = 1;
+const MIN_INLINE_SCALE = 0.65;
 
 let started = false;
 let dialog: HTMLDialogElement | null = null;
@@ -173,6 +173,8 @@ async function open(wrap: Element): Promise<void> {
   currentSvg.style.width = `${width}px`;
   currentSvg.style.height = `${height}px`;
   currentSvg.style.maxWidth = 'none';
+  // 弹窗内布局左上角固定为 0：computeFitTransform 的位移已含居中补偿，不能再叠加 auto 外边距
+  currentSvg.style.margin = '0';
   stage.replaceChildren(currentSvg);
   if (!dialog.open) dialog.showModal();
   document.documentElement.classList.add('mermaid-zoom-open');
@@ -214,17 +216,31 @@ async function open(wrap: Element): Promise<void> {
   });
 }
 
-function updateScrollState(wrap: HTMLElement): void {
+function updateInlineLayout(wrap: HTMLElement): void {
+  const svg = wrap.querySelector('svg');
+  if (!(svg instanceof SVGSVGElement)) return;
+  // viewBox 自然宽度不随已设 CSS 宽度漂移，resize 反复重算也稳定
+  const { width } = naturalSize(svg);
+  if (!width) return;
+  const style = getComputedStyle(wrap);
+  const padX = Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.paddingRight);
+  const availableWidth = wrap.clientWidth - padX;
+  if (availableWidth <= 0) return;
+
+  const scale = Math.min(MAX_INLINE_SCALE, Math.max(MIN_INLINE_SCALE, availableWidth / width));
+  svg.style.width = `${Math.round(width * scale)}px`;
+  svg.style.maxWidth = 'none';
+  svg.style.height = 'auto';
+
   wrap.dataset.mermaidZoomable = 'true';
-  const verticallyScrollable =
-    wrap.dataset.diagramMode === 'wide' && wrap.scrollHeight > wrap.clientHeight + 2;
-  wrap.dataset.mermaidScrollable = verticallyScrollable ? 'true' : 'false';
+  // scrollHeight 在写宽后同步回流读取，确保滚动渐隐提示与真实溢出一致
+  wrap.dataset.mermaidScrollable = wrap.scrollHeight > wrap.clientHeight + 2 ? 'true' : 'false';
 }
 
-function updateAllScrollStates(): void {
+function updateAllInlineLayouts(): void {
   for (const wrap of document.querySelectorAll<HTMLElement>(WRAP_SELECTOR)) {
     if (wrap.closest(`.${DIALOG_CLASS}`)) continue;
-    updateScrollState(wrap);
+    updateInlineLayout(wrap);
   }
 }
 
@@ -235,21 +251,12 @@ function decorate(): void {
     if (wrap.dataset.mermaidZoomReady === 'true') continue;
     const svg = wrap.querySelector('svg');
     if (!(svg instanceof SVGSVGElement)) continue;
-    const { width } = naturalSize(svg);
-    if (width > WIDE_THRESHOLD) {
-      wrap.dataset.diagramMode = 'wide';
-      svg.style.width = `${Math.round(width * INLINE_SCALE)}px`;
-      svg.style.maxWidth = 'none';
-      svg.style.height = 'auto';
-    } else {
-      wrap.dataset.diagramMode = 'fit';
-    }
     wrap.dataset.mermaidZoomReady = 'true';
     wrap.tabIndex = 0;
     wrap.setAttribute('role', 'button');
     wrap.setAttribute('aria-label', '放大图表');
     wrap.title = '点击放大';
-    requestAnimationFrame(() => updateScrollState(wrap));
+    updateInlineLayout(wrap);
   }
 }
 
@@ -279,5 +286,5 @@ export function setupMermaidZoom(): void {
   new MutationObserver(decorate).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('click', onClick);
   document.addEventListener('keydown', onKeyDown);
-  window.addEventListener('resize', updateAllScrollStates);
+  window.addEventListener('resize', updateAllInlineLayouts);
 }
