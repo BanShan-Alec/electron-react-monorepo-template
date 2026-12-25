@@ -80,7 +80,7 @@ export default defineConfig({
   basePath: BASE_PATH,
   // Vocs sitemap/robots 直接以 baseUrl 拼路由、不额外拼 basePath，故子路径部署的 baseUrl 须自带完整前缀
   baseUrl: SITE_URL,
-  ogImageUrl: `${SITE_URL}/images/social-preview.png`,
+  ogImageUrl: `${SITE_URL}/images/social-preview.webp`,
   // 站点品牌 = 根 package.json 的 productName；改动时两处须同步
   title: 'Electron React Template',
   description:
