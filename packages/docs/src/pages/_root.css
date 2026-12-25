@@ -391,3 +391,8 @@ html.is-embedded [data-v-sidebar-footer-content] [role="radiogroup"] {
   display: none !important;
 }
 /* #endregion */
+
+/* 正文配图统一圆角：排除品牌小图标（icon.png），作用于截图与插图 */
+[data-v-content] img:not([src$="icon.png"]) {
+  border-radius: 12px;
+}

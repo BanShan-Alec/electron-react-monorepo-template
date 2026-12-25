@@ -83,11 +83,9 @@ self.addEventListener('fetch', (event) => {
 
 → 源码：[packages/docs/src/lib/firebase.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/docs/src/lib/firebase.ts)、[packages/docs/src/components/FirebaseLoader.tsx](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/docs/src/components/FirebaseLoader.tsx)
 
-线上后台可分别查看实时访问指标与 Web Vitals 趋势（下图为真实页面访问采集示例，仅截取指标区域）：
+线上实时统计面板可查看活跃用户、页面浏览与事件分布（下图为真实页面访问采集示例，仅截取指标区域）：
 
 ![实时访问统计面板：活跃用户、页面浏览与事件计数](/electron-react-monorepo-template/images/web-telemetry-realtime.webp)
-
-![性能监控面板：LCP、INP、FCP 指标趋势与页面加载轨迹](/electron-react-monorepo-template/images/web-vitals-performance.webp)
 
 ## 3. 桌面端避坑注意事项
 
