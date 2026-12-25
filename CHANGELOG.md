@@ -1,5 +1,39 @@
 # Changelog
 
+## v1.16.4
+
+[compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.16.3...v1.16.4)
+
+### 🩹 缺陷修复 (Bug Fixes)
+
+- **docs:** 优化图表中文字体、默认适应视口与缩放比例显示 ([#169](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/169))
+
+### 💅 代码重构 (Refactoring)
+
+- **pr-review,ci:** 对齐新版 implement-spec 工作流、精简合入护栏与分层 CI 门禁 ([#163](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/163))
+
+### 📖 文档更新 (Documentation)
+
+- **cicd:** 移除根目录 docs 并收敛 PR 流程、术语与门禁真源至 .github/CICD.md ([#164](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/164))
+- **docs:** 新增 IPC 通信治理与 IPC 调试面板文档 ([#165](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/165))
+- **agents:** 新增独立于文档站的国际化文案规则与路由指针 ([#166](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/166))
+- 迁移文档站至 Firebase Hosting 并升级 README 与模板引导 ([#167](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/167))
+- **docs:** 整合文档站缓存与遥测页并补充实采面板截图 ([#172](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/172))
+- 精简 README 定位并补充 AI 友好链接与 Mermaid、日志高亮修复 ([#173](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/173))
+
+### 🏡 工程维护 (Chores)
+
+- 将 Vocs 补丁文件归入 packages/docs 目录 ([#174](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/174))
+- **e2e:** 规范 E2E 目录结构与生成物命名 ([#175](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/175))
+
+### 🤖 持续集成 (CI/CD)
+
+- **docs:** 文档站回归 GitHub Pages 单站托管并保留 Firebase 埋点 ([#171](https://github.com/BanShan-Alec/electron-react-monorepo-template/pull/171))
+
+### ❤️ Contributors
+
+- 半山Alec ([@BanShan-Alec](https://github.com/BanShan-Alec))
+
 ## v1.16.3
 
 [compare changes](https://github.com/BanShan-Alec/electron-react-monorepo-template/compare/v1.16.2...v1.16.3)
