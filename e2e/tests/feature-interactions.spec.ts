@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { expect, test } from './helpers/fixture';
+import { expect, test } from '../helpers/fixture';
 
 const SYSTEM_INFO_LABELS = [
   '平台架构',

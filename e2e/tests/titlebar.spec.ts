@@ -1,4 +1,4 @@
-import { expect, test } from './helpers/fixture';
+import { expect, test } from '../helpers/fixture';
 
 type WindowControlsOverlayLike = {
   visible: boolean;

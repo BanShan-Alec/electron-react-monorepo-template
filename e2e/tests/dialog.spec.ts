@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { ElectronApplication } from '@playwright/test';
-import { expect, test } from './helpers/fixture';
+import { expect, test } from '../helpers/fixture';
 
 /**
  * 保存主进程 dialog / shell 的原始实现，供用例结束时恢复，

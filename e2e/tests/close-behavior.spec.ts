@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { launchElectronApp } from './helpers/electron';
-import { expect, test } from './helpers/fixture';
+import { launchElectronApp } from '../helpers/electron';
+import { expect, test } from '../helpers/fixture';
 
 declare global {
   interface Window {

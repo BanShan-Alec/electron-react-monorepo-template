@@ -1,4 +1,4 @@
-import { expect, test } from './helpers/fixture';
+import { expect, test } from '../helpers/fixture';
 
 /**
  * 回归：英文模式下打开更新窗口，首帧不得出现中文（Source-as-Key 源文案）。

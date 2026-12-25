@@ -34,7 +34,7 @@ flowchart LR
 
 全局 `shell` 安全桩已在 `launchElectronApp` 启动阶段统一注入（见 [端到端测试（Playwright）](/testing/e2e-electron) 与 [e2e/helpers/electron.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/helpers/electron.ts)），防止无头 Linux 误唤起 `xdg-open` 孤儿进程。当单个测试需要进一步拦截 `dialog` 或断言 `shell.showItemInFolder` 调用参数时，必须把原引用缓存在 `globalThis` 并在 `finally` 恢复：
 
-→ 源码：[e2e/dialog.spec.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/dialog.spec.ts)
+→ 源码：[e2e/tests/dialog.spec.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/tests/dialog.spec.ts)
 
 ```ts
 // 节选：保存并恢复 dialog / shell 原始实现，防止同 Worker 后续用例被污染
@@ -69,7 +69,7 @@ async function restoreDialogMocks(electronApp: ElectronApplication) {
 
 验证窗口初始尺寸与重启恢复时，先用 `expect.poll` 等待连续两次 `getNormalBounds()` 读数一致（取代固定 `sleep`），再按平台物理边框特性校验容差——工作区自适应与 `setBounds` 校验容差 `10px`，同 `userData` 跨进程恢复容差 `2px`：
 
-→ 源码：[e2e/window-state.spec.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/window-state.spec.ts)
+→ 源码：[e2e/tests/window-state.spec.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/tests/window-state.spec.ts)
 
 ```ts
 // 节选：冷启动尺寸容差 10px（含 Windows 无边框窗口不可见 resize 边框）
@@ -98,7 +98,7 @@ for (const key of ['x', 'y', 'width', 'height'] as const) {
 
 动画淡入淡出节奏留给人工目测，E2E 只锁状态机最终 DOM 态与源码常量导出的兜底限时；同样地，日志与遥测落盘校验（如 `main.log`、`traces.ndjson`）也通过 `expect.poll` 等待文件写入收敛。
 
-→ 源码：[e2e/first-screen.spec.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/first-screen.spec.ts)
+→ 源码：[e2e/tests/first-screen.spec.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/tests/first-screen.spec.ts)
 
 ```ts
 // 节选：时序断言只锁"最终态 + 兜底上界"
@@ -123,12 +123,12 @@ test('AC-2 壳物理退场：ready 后 ≤1000ms #loading 从 DOM 移除', async
 
 ## 3. 桌面端避坑注意事项
 
-| 避坑要点                 | 事故表现与原因                                                                                    | 本仓库对齐方案                                                                                                                                                                              |
-| :----------------------- | :------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Worker 级桩未恢复**    | `dialog.spec.ts` 替换 `dialog.showSaveDialog` 后忘记恢复，导致同 Worker 后续用例拿到伪造返回值。  | 在 `try/finally` 中调用 `restoreDialogMocks(electronApp)`，将 `globalThis.__dialogOriginals` 还原。                                                                                         |
-| **窗口几何绝对等值断言** | `expect(bounds.width).toBe(1024)` 在 Windows 无边框窗口下实测返回 `1032`（含 +8px resize 边框）。 | 统一使用 `Math.abs(actual - expected) <= tolerance`（工作区适配 `10px`，跨重启恢复 `2px`）。                                                                                                |
-| **过度断言动画中间帧**   | 断言 CSS 过渡第 160ms 时的 `opacity` 为 `0.45`，CI CPU 抢占抖动必挂。                             | 只断言最终稳定态（如 `#root` `opacity === '1'`、DOM 节点移除）与 `STARTUP_*` 常量上界。                                                                                                     |
-| **固定等待替代落盘轮询** | `setTimeout(500)` 等主进程写 `main.log` / `traces.ndjson`，I/O 慢时随机缺失日志行。               | 用 `expect.poll(() => readLog(...))` 轮询目标文本与 Span 名称（如 [telemetry.spec.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/telemetry.spec.ts)）。 |
+| 避坑要点                 | 事故表现与原因                                                                                    | 本仓库对齐方案                                                                                                                                                                                    |
+| :----------------------- | :------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Worker 级桩未恢复**    | `dialog.spec.ts` 替换 `dialog.showSaveDialog` 后忘记恢复，导致同 Worker 后续用例拿到伪造返回值。  | 在 `try/finally` 中调用 `restoreDialogMocks(electronApp)`，将 `globalThis.__dialogOriginals` 还原。                                                                                               |
+| **窗口几何绝对等值断言** | `expect(bounds.width).toBe(1024)` 在 Windows 无边框窗口下实测返回 `1032`（含 +8px resize 边框）。 | 统一使用 `Math.abs(actual - expected) <= tolerance`（工作区适配 `10px`，跨重启恢复 `2px`）。                                                                                                      |
+| **过度断言动画中间帧**   | 断言 CSS 过渡第 160ms 时的 `opacity` 为 `0.45`，CI CPU 抢占抖动必挂。                             | 只断言最终稳定态（如 `#root` `opacity === '1'`、DOM 节点移除）与 `STARTUP_*` 常量上界。                                                                                                           |
+| **固定等待替代落盘轮询** | `setTimeout(500)` 等主进程写 `main.log` / `traces.ndjson`，I/O 慢时随机缺失日志行。               | 用 `expect.poll(() => readLog(...))` 轮询目标文本与 Span 名称（如 [telemetry.spec.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/tests/telemetry.spec.ts)）。 |
 
 ## 延伸阅读
 
