@@ -34,4 +34,4 @@ allowBuilds:
   protobufjs: false
   vue-demi: true
 patchedDependencies:
-  vocs@2.14.1: patches/vocs@2.14.1.patch
+  vocs@2.14.1: packages/docs/patches/vocs@2.14.1.patch
