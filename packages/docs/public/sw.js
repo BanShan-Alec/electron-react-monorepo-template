@@ -1,8 +1,8 @@
 // 文档站 Service Worker：只做「访问过什么缓存什么」的运行时缓存，不做全量 precache。
-// 缓存名从 registration.scope 推导，清理时只删本前缀。
+// 缓存名从 registration.scope 推导，清理时只删本前缀，避免误删同 origin 下其他项目的 Cache Storage。
 
 const SCOPE = new URL(self.registration.scope);
-const SCOPE_PATH = SCOPE.pathname; // /
+const SCOPE_PATH = SCOPE.pathname; // /electron-react-monorepo-template/
 const CACHE_PREFIX = `docs${SCOPE_PATH.replace(/\/+$/, '').replace(/[^a-z0-9]+/gi, '-')}`;
 const VERSION = 'v1';
 const HTML_CACHE = `${CACHE_PREFIX}-html-${VERSION}`;
@@ -100,7 +100,7 @@ async function networkFirst(request) {
   const cache = await caches.open(HTML_CACHE);
 
   try {
-    // no-cache 绕过 GH Pages 的 max-age=600，在线时优先拿新 HTML
+    // no-cache 绕过 GitHub Pages 的 max-age=600，在线时优先拿新 HTML
     const response = await fetch(request, { cache: 'no-cache' });
     if (response.ok) await cache.put(request, response.clone());
     return response;

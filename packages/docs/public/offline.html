@@ -98,8 +98,8 @@
       <p>这个页面还没有缓存。请联网后重新打开一次；已经访问过的页面可以离线查看。</p>
       <div class="actions">
         <button type="button" onclick="location.reload()">重试</button>
-        <!-- 首页地址需与 packages/docs/src/navigation.ts 的 BASE_PATH 保持一致 -->
-        <a href="/">返回首页</a>
+        <!-- 相对路径 ./ 相对 offline.html 所在的 scope（BASE_PATH）解析 -->
+        <a href="./">返回首页</a>
       </div>
     </main>
   </body>
