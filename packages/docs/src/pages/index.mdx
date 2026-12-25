@@ -11,11 +11,12 @@ showBanner: false
 import { Link } from 'vocs';
 import { FirebaseLoader } from '../components/FirebaseLoader';
 import { PageDirectory } from '../components/PageDirectory';
+import { BASE_PATH } from '../navigation';
 
 <header className="mx-auto flex w-full max-w-[900px] items-center justify-between gap-6 px-8 pb-6 pt-8 max-[700px]:px-5 max-[700px]:pt-6">
   <div className="inline-flex items-center gap-3">
     <img
-      src="/electron-react-monorepo-template/icon.png"
+      src={`${BASE_PATH}icon.png`}
       alt="Electron React Template"
       className="h-8 w-8"
     />
