@@ -193,12 +193,16 @@ aside[data-v-sidebar-container] {
 /* #region Ondine 图表（原 Mermaid） */
 /* Vocs 2.14+ 在构建期用 ondine 输出 .ondine-diagram 内联 SVG，并自带语义色令牌。
    此处保留其原生配色，仅修复 sequenceDiagram 分组框硬编码浅色（LightBlue 等）
-   导致的深色模式可读性问题，并为混合策略 C（fit / wide）提供提示与点击放大。 */
+   导致的深色模式可读性问题，并提供统一限高内联框与点击放大。 */
 .ondine-diagram {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  /* 覆盖 Vocs 默认 vocs:justify-center：纵向 flex 超高居中会让顶部溢出到负 scroll 区无法滚回 */
+  justify-content: flex-start;
+  max-height: 420px;
+  overflow: auto;
   cursor: zoom-in;
 }
 
@@ -215,22 +219,13 @@ aside[data-v-sidebar-container] {
   fill: var(--ondine-surface-alt, var(--background-color-surfaceTint)) !important;
 }
 
-.ondine-diagram[data-diagram-mode="fit"] > svg {
-  width: 100%;
-  max-width: 100% !important;
-  height: auto;
-  margin: 0 auto;
-}
-
-.ondine-diagram[data-diagram-mode="wide"] {
-  max-height: 320px;
-  overflow: auto;
-}
-
-.ondine-diagram[data-diagram-mode="wide"] > svg {
+/* 宽度由 mermaid-zoom.ts 按自然宽与容器宽计算后写入内联样式；
+   块级 auto 外边距在窄图居中、超宽溢出时归零左对齐，避免 flex 居中横向拉不到头。 */
+.ondine-diagram > svg {
   flex: none;
   max-width: none !important;
   height: auto;
+  margin: 0 auto;
 }
 
 /* sticky 让提示胶囊在框内横/纵滚动时保持可见，且无需移动 React 管理的 SVG 节点。 */
@@ -381,6 +376,7 @@ html.mermaid-zoom-open body {
 .ondine-diagram.mermaid-zoom-stage > svg {
   max-width: none !important;
   height: auto;
+  margin: 0;
 }
 /* #endregion */
 
@@ -391,3 +387,8 @@ html.is-embedded [data-v-sidebar-footer-content] [role="radiogroup"] {
   display: none !important;
 }
 /* #endregion */
+
+/* 正文配图统一圆角：排除品牌小图标（icon.png），作用于截图与插图 */
+[data-v-content] img:not([src$="icon.png"]) {
+  border-radius: 12px;
+}

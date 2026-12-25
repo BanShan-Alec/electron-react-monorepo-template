@@ -91,4 +91,4 @@ const MainRoutes = () => (
 
 - 想看主窗口和更新窗口为什么拆成多个独立页面入口而不是全塞在一个单页里 → 见 [多窗口入口](/architecture/multi-window)
 - 想看每个路由对应的页面目录和业务代码是怎么拆分的 → 见 [功能域组织](/architecture/feature-domains)
-- 想看文档页签在离线时怎么继续阅读、切走后再切回来为什么不刷新 → 见 [文档站离线缓存](/ui/docs-tab-offline)
+- 想看文档页签在离线时怎么继续阅读、切走后再切回来为什么不刷新 → 见 [文档站缓存与遥测](/ui/docs-cache-telemetry)

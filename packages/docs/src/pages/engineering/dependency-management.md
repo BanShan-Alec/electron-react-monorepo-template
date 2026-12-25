@@ -41,7 +41,7 @@ rolldownOptions: {
 包间引用统一使用 `"workspace:*"`，严格维持单向无环层级（Biome `noImportCycles` 为 error）：
 
 ```mermaid
-flowchart LR
+flowchart TB
   TS["@app/tsconfig<br/>编译基座"] --> Shared["@app/shared<br/>Schema / 通道 / 类型"]
   Shared --> Preload["@app/preload<br/>安全桥接"]
   Shared --> Renderer["@app/renderer<br/>React 界面"]

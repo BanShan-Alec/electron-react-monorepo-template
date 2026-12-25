@@ -11,7 +11,7 @@ Vocs 2 纯静态站（`renderStrategy: 'full-static'`），部署于 **GitHub Pa
 | `src/navigation.ts`                       | 侧栏与首页目录、`BASE_PATH` **唯一真源** | 漏登记则页面线上不可达；有且只能有一条对应 `link`；`BASE_PATH` 为 `/electron-react-monorepo-template/`                                                                                 |
 | `vocs.config.ts`                          | 静态构建配置                             | `renderStrategy: 'full-static'`；`baseUrl` 须自带完整子路径前缀（Vocs sitemap 不拼 `basePath`）；md 内图片 `src` 不会自动补 `basePath`，须写全 `/electron-react-monorepo-template/...` |
 | `../../.github/workflows/docs-deploy.yml` | GitHub Pages 部署 workflow               | 推 `main` 命中 docs/patches/lockfile 路径或手动触发时自动发布；仓库 Pages 须保持 `build_type: workflow`（Actions 模式）                                                                |
-| `src/lib/firebase.ts`                     | Firebase Web 埋点配置                    | `FIREBASE_CONFIG` 与托管平台无关；派生项目需替换或移除（见 `use-this-template.md`）                                                                                                    |
+| `src/lib/firebase.ts`                     | Firebase Web 埋点配置                    | `FIREBASE_CONFIG` 与托管平台无关，仅生产构建（`import.meta.env.PROD`）上报；派生项目需替换或移除（见 `use-this-template.md`）                                                          |
 | `src/pages.gen.ts` / `dist/`              | 构建派生临时产物                         | 严禁手改、严禁提交入库（Git 门禁）                                                                                                                                                     |
 | `../../patches/vocs@2.14.1.patch`         | Vocs Windows 路径分隔符补丁              | 经根 `pnpm-workspace.yaml` `patchedDependencies` 生效；修复 `recmaMdxLayout`、虚拟模块路径与 `llms.txt` 反斜杠问题；升级 Vocs 前需重验并同步上游 #674                                  |
 
