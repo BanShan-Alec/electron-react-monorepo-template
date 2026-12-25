@@ -34,12 +34,13 @@ Electron 45 · React 19 · Vite 8 · TypeScript 7 · Antd 6 · TailwindCSS 4 · 
 > [!TIP]
 > **完整文档站**：[banshan-alec.github.io/electron-react-monorepo-template](https://banshan-alec.github.io/electron-react-monorepo-template/)
 >
-> 按前端工程化 9 个维度组织的解法页，解法与闭环页采用「痛点/瓶颈反推 → 核心机制 → 桌面端避坑」三段式（规范清单页按可执行清单组织），源码链接直达仓库真实文件。
+> 按前端工程化 9 个维度组织的解法页，源码链接直达仓库真实文件；同时对 AI 友好——内置 `llms.txt` 目录索引、`llms-full.txt` 全站正文与每页纯 Markdown 文件，首页可一键复制 AI 参考指令。
 
 ## ✨ 为什么是这份合集？
 
 - **发版级，而非片段** —— 每个解法都随本仓库的安装包发出去、被真实更新过若干版本；不是开发态能跑就贴出来的 workaround
-- **源码可直接抄** —— 解法与闭环页采用「痛点/瓶颈反推 → 核心机制 → 桌面端避坑」三段式，每段实现都链到仓库真实文件
+- **源码可直接抄** —— 讲清为什么这样选、核心机制怎么落地与桌面端避坑要点，每段关键实现都链到仓库真实文件
+- **对 AI 友好（Agent-ready）** —— 文档站提供 `llms.txt` 目录索引、`llms-full.txt` 全站正文与每页纯 Markdown 文件（`assets/md/*.md`），页头带标准 Markdown alternate 声明，首页可一键复制「先读索引再查源码」的 AI 参考指令
 - **成体系，不是清单堆叠** —— 9 个维度覆盖从工程基座到交付门禁，坑与坑之间的关联写在同一个体系里
 - **模板即载体** —— 整份合集就是一个可 clone 的 Electron Monorepo 模板，照着解法改造即可起步；不想本地装环境也可直接到 [GitHub Releases](https://github.com/BanShan-Alec/electron-react-monorepo-template/releases/latest) 下载三平台体验包
 
@@ -65,6 +66,10 @@ Electron 45 · React 19 · Vite 8 · TypeScript 7 · Antd 6 · TailwindCSS 4 · 
 **文档站**
 
 ![文档站](.github/assets/screenshots/docs-site.webp)
+
+**社交分享预览图（Social Preview）**
+
+![社交分享预览图](packages/docs/public/images/social-preview.webp)
 
 ## 🧭 解法地图
 
@@ -118,7 +123,7 @@ pnpm dev       # 开发模式：Vite DevServer + Electron 双进程热重载
 
 ## 📚 文档站
 
-完整内容在 **[banshan-alec.github.io/electron-react-monorepo-template](https://banshan-alec.github.io/electron-react-monorepo-template/)**。按前端工程化 9 个维度划分四类叙事结构（技术解法 / 效能闭环 / 规范契约 / 入口引导），源码链接直达仓库真实文件；站点同时输出 `llms.txt` / `llms-full.txt` 与每页纯 Markdown 路由，支持精准结构化检索。
+完整内容在 **[banshan-alec.github.io/electron-react-monorepo-template](https://banshan-alec.github.io/electron-react-monorepo-template/)**。按前端工程化 9 个维度划分四类叙事结构（技术解法 / 效能闭环 / 规范契约 / 入口引导），源码链接直达仓库真实文件。面向 AI 检索也做了原生适配：自动输出 `llms.txt` 目录索引（条目指向可直接抓取的 Markdown 文件）、`llms-full.txt` 全站正文与每页纯 Markdown 文件（`assets/md/<slug>.md`），页头声明标准 `<link rel="alternate" type="text/markdown">`，首页提供一键复制的 AI 参考指令。
 
 站点源码在 `packages/docs/`（Vocs 2 纯静态构建，GitHub Pages 部署），本地预览 `pnpm docs:dev`（访问 `http://localhost:5174/electron-react-monorepo-template/`）。
 

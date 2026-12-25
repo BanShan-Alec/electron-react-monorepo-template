@@ -196,7 +196,7 @@ catalogs:
       version: 4.6.7
 
 patchedDependencies:
-  vocs@2.14.1: eab18d722db6ea203ea937ee1d44bbfa5b44059815605712e09985c21a0d0bd3
+  vocs@2.14.1: d54464498bd25cf220a8a0f6b1a9cd0f4295b91e16d99b3dbf265c5bc124270d
 
 importers:
 
@@ -277,7 +277,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       vocs:
         specifier: ^2.14.1
-        version: 2.14.1(patch_hash=eab18d722db6ea203ea937ee1d44bbfa5b44059815605712e09985c21a0d0bd3)(4fd09d2cf51289d03bcc77f9eb93409a)
+        version: 2.14.1(patch_hash=d54464498bd25cf220a8a0f6b1a9cd0f4295b91e16d99b3dbf265c5bc124270d)(4fd09d2cf51289d03bcc77f9eb93409a)
       waku:
         specifier: 1.0.0-rc.4
         version: 1.0.0-rc.4(@rolldown/plugin-babel@0.2.4(@babel/core@7.29.7(supports-color@8.1.1))(@babel/runtime@8.0.5)(rolldown@1.5.1)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)))(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.112.2(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)))(react@19.3.1)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)
@@ -14460,7 +14460,7 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vocs@2.14.1(patch_hash=eab18d722db6ea203ea937ee1d44bbfa5b44059815605712e09985c21a0d0bd3)(4fd09d2cf51289d03bcc77f9eb93409a):
+  vocs@2.14.1(patch_hash=d54464498bd25cf220a8a0f6b1a9cd0f4295b91e16d99b3dbf265c5bc124270d)(4fd09d2cf51289d03bcc77f9eb93409a):
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@codesandbox/sandpack-react': 2.20.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

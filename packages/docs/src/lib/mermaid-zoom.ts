@@ -13,6 +13,7 @@ const EDGE_PADDING = 48;
 // 低于最小可读缩放下限（0.65，约 9px 字号）时回退固定缩放并框内横向滚动。
 const MAX_INLINE_SCALE = 1;
 const MIN_INLINE_SCALE = 0.65;
+const BADGE_OFFSET = 8;
 
 let started = false;
 let dialog: HTMLDialogElement | null = null;
@@ -22,6 +23,9 @@ let panzoom: PanzoomObject | null = null;
 let panzoomModule: Promise<PanzoomModule> | null = null;
 let wheelHandler: ((event: WheelEvent) => void) | null = null;
 let inlineLayoutObserver: ResizeObserver | null = null;
+const inlineBadges = new Map<HTMLElement, HTMLSpanElement>();
+let badgeSize: { width: number; height: number } | null = null;
+let badgeSyncRaf: number | null = null;
 
 function loadPanzoom(): Promise<PanzoomModule> {
   panzoomModule ??= import('@panzoom/panzoom');
@@ -218,8 +222,6 @@ async function open(wrap: Element): Promise<void> {
 }
 
 function updateInlineLayout(wrap: HTMLElement): void {
-  // 放大入口标记与尺寸解耦：隐藏态（<details> 折叠 / display:none）也保留「点击放大」提示
-  wrap.dataset.mermaidZoomable = 'true';
   const svg = wrap.querySelector('svg');
   if (!(svg instanceof SVGSVGElement)) return;
   // viewBox 自然宽度不随已设 CSS 宽度漂移，resize 反复重算也稳定
@@ -242,11 +244,6 @@ function updateInlineLayout(wrap: HTMLElement): void {
     svg.style.maxWidth = 'none';
     svg.style.height = 'auto';
   }
-  // scrollHeight 在写宽后同步回流读取，确保滚动渐隐提示与真实溢出一致
-  const scrollable = wrap.scrollHeight > wrap.clientHeight + 2 ? 'true' : 'false';
-  if (wrap.dataset.mermaidScrollable !== scrollable) {
-    wrap.dataset.mermaidScrollable = scrollable;
-  }
 }
 
 function updateAllInlineLayouts(): void {
@@ -254,12 +251,66 @@ function updateAllInlineLayouts(): void {
     if (wrap.closest(`.${DIALOG_CLASS}`)) continue;
     updateInlineLayout(wrap);
   }
+  scheduleBadgeSync();
+}
+
+function ensureBadge(wrap: HTMLElement): void {
+  if (inlineBadges.has(wrap) || !document.body) return;
+  const badge = document.createElement('span');
+  badge.className = 'mermaid-zoom-badge';
+  badge.textContent = '点击放大';
+  badge.setAttribute('aria-hidden', 'true');
+  document.body.append(badge);
+  inlineBadges.set(wrap, badge);
+  if (!badgeSize) {
+    badgeSize = {
+      width: badge.offsetWidth || 72,
+      height: badge.offsetHeight || 24,
+    };
+  }
+}
+
+function syncBadgePosition(wrap: HTMLElement): void {
+  const badge = inlineBadges.get(wrap);
+  if (!badge) return;
+  if (!wrap.isConnected || wrap.closest(`.${DIALOG_CLASS}`)) {
+    badge.remove();
+    inlineBadges.delete(wrap);
+    return;
+  }
+  const rect = wrap.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) {
+    badge.style.display = 'none';
+    return;
+  }
+  const top = rect.top + BADGE_OFFSET;
+  const size = badgeSize ?? { width: 72, height: 24 };
+  const headerHeight =
+    Number.parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue('--vocs-spacing-topNav'),
+    ) || 56;
+  if (top < headerHeight || top + size.height > window.innerHeight) {
+    badge.style.display = 'none';
+    return;
+  }
+  const left = rect.right - size.width - BADGE_OFFSET;
+  badge.style.display = 'block';
+  badge.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+}
+
+function scheduleBadgeSync(): void {
+  if (badgeSyncRaf !== null) return;
+  badgeSyncRaf = requestAnimationFrame(() => {
+    badgeSyncRaf = null;
+    for (const wrap of Array.from(inlineBadges.keys())) syncBadgePosition(wrap);
+  });
 }
 
 function decorate(): void {
   const wraps = document.querySelectorAll<HTMLElement>(WRAP_SELECTOR);
   for (const wrap of wraps) {
     if (wrap.closest(`.${DIALOG_CLASS}`)) continue;
+    ensureBadge(wrap);
     if (wrap.dataset.mermaidZoomReady === 'true') continue;
     const svg = wrap.querySelector('svg');
     if (!(svg instanceof SVGSVGElement)) continue;
@@ -268,9 +319,18 @@ function decorate(): void {
     wrap.setAttribute('role', 'button');
     wrap.setAttribute('aria-label', '放大图表');
     wrap.title = '点击放大';
+    wrap.addEventListener('pointerenter', () => {
+      const badge = inlineBadges.get(wrap);
+      if (badge) badge.style.opacity = '1';
+    });
+    wrap.addEventListener('pointerleave', () => {
+      const badge = inlineBadges.get(wrap);
+      if (badge) badge.style.opacity = '';
+    });
     updateInlineLayout(wrap);
     inlineLayoutObserver?.observe(wrap);
   }
+  scheduleBadgeSync();
 }
 
 function onClick(event: MouseEvent): void {
@@ -301,11 +361,15 @@ export function setupMermaidZoom(): void {
       for (const entry of entries) {
         if (entry.target instanceof HTMLElement) updateInlineLayout(entry.target);
       }
+      scheduleBadgeSync();
     });
   }
   decorate();
   new MutationObserver(decorate).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('click', onClick);
   document.addEventListener('keydown', onKeyDown);
+  // capture: true 以便同时捕获内层图表滚动与窗口滚动，统一节流重算胶囊位置
+  window.addEventListener('scroll', scheduleBadgeSync, { capture: true, passive: true });
+  document.addEventListener('toggle', scheduleBadgeSync, true);
   window.addEventListener('resize', updateAllInlineLayouts);
 }

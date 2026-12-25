@@ -56,3 +56,30 @@ index 317233f751661a053f8864c9359a0a8dbc4b0f67..028963bccdea699eae43feacd07e11d3
  export const Footer = Slots.Footer ?? undefined
  export const OutlineFooter = Slots.OutlineFooter ?? undefined
  export const SidebarHeader = Slots.SidebarHeader ?? undefined
+diff --git a/dist/react/Head.js b/dist/react/Head.js
+index 0000000000000..1111111111111 100644
+--- a/dist/react/Head.js
++++ b/dist/react/Head.js
+@@ -23,13 +23,17 @@ export function Head(props) {
+     // `og:description`); `false` only omits the tag itself.
+     const titleSource = typeof head.title === 'string' ? head.title : baseTitle;
+     const descriptionSource = typeof meta.description === 'string' ? meta.description : baseDescription;
+-    const fullPathname = basePath && basePath !== '/' ? `${basePath}${pathname}` : pathname;
+-    const canonicalDefault = baseUrl ? `${baseUrl}${fullPathname}` : undefined;
++    // Patched for GitHub Pages subpath static hosting:
++    // 1) router `pathname` is already relative to basePath (`/` or `/guide`) — concatenating basePath
++    //    again duplicated the subpath and produced `//`.
++    // 2) GitHub Pages has no `.md` server rewrite; Markdown twins live at `assets/md/<route>.md`.
++    const cleanBasePath = (basePath && basePath !== '/' ? basePath : '').replace(/\/+$/, '');
++    const origin = baseUrl ? new URL(baseUrl).origin : '';
++    const fullPathname = `${cleanBasePath}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
++    const canonicalDefault = baseUrl ? `${origin}${fullPathname}` : undefined;
+     const canonicalSource = typeof head.canonical === 'string' ? head.canonical : canonicalDefault;
+-    // MDX and OpenAPI pages (the ones with frontmatter) publish a Markdown twin.
+-    // Resolve the page's Markdown before the base path, so `/` maps to `/index.md` under it.
+     const markdown = frontmatter
+-        ? `${baseUrl ?? ''}${fullPathname.slice(0, fullPathname.length - pathname.length)}${Negotiation.path(pathname)}`
++        ? `${origin}${cleanBasePath}/assets/md${Negotiation.path(pathname)}`
+         : undefined;
+     const fullTitle = (() => {
+         if (head.title === false)

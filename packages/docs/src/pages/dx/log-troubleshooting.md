@@ -81,7 +81,7 @@ if (traceMarker) {
 
 → 源码：[packages/main/src/modules/log.module.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/modules/log.module.ts)
 
-```text
+```log
 # 1. renderer-home.log（渲染层等待 IPC 返回后落盘，附完整 Error 堆栈）
 [2026-10-20 17:03:55.865] [error] [trace_id:2611dd45ea5ca5a37b97c91eb46e504a] [Renderer] [home] [ipc] diagnostics:perform-action failed 2.7ms {
   name: 'Error',
