@@ -184,44 +184,57 @@ aside[data-v-sidebar-container] {
   background-color: light-dark(rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.45));
 }
 
-/* 隐藏 Ask AI 浮动气泡（用户指定 CSS 隐藏、不改页面 frontmatter）：底部
-   「Ask AI...」触发栏。注意 Ctrl+I 的菜单锚定在这个触发器上，display:none
-   会把 --anchor-width 清零、菜单跑到视口左上角且宽度塌成 0（样式错乱）；
-   改用 visibility + pointer-events：气泡不可见不可点，占位还在，菜单照常
-   从原位向上弹出（Menu.Portal 渲染在 body，不受本规则影响）。 */
+/* 隐藏 Ask AI 浮动气泡（使用 visibility + pointer-events 保留占位，避免 Ctrl+I 菜单锚点塌成 0）。 */
 [data-v-ask-ai-container] {
   visibility: hidden;
   pointer-events: none;
 }
 
-/* #region Mermaid */
-/* 1. 自然尺寸：Vocs 默认给 svg 设 max-w-full，1840px 宽的时序图会被压到 743px，
-   16px 字实际只剩 ~6px。改为保留 viewBox 自然宽度，宽图在容器内横向滚动；
-   同时给整张图加「点击放大」的可发现性。 */
-[data-v-mermaid-container] {
+/* #region Ondine 图表（原 Mermaid） */
+/* Vocs 2.14+ 在构建期用 ondine 输出 .ondine-diagram 内联 SVG，并自带语义色令牌。
+   此处保留其原生配色，仅修复 sequenceDiagram 分组框硬编码浅色（LightBlue 等）
+   导致的深色模式可读性问题，并为混合策略 C（fit / wide）提供提示与点击放大。 */
+.ondine-diagram {
   position: relative;
-}
-
-[data-v-mermaid] {
-  max-height: 320px;
-  overflow: auto;
-  align-items: flex-start;
-  justify-content: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   cursor: zoom-in;
 }
 
-[data-v-mermaid] svg {
+/* sequenceDiagram 的 box rect 在 ondine 输出中带行内 style="fill:LightBlue"，深色模式下撞色 */
+.ondine-diagram .ondine-box rect {
+  fill: var(--ondine-surface-alt, var(--background-color-surfaceTint)) !important;
+}
+
+.ondine-diagram[data-diagram-mode="fit"] > svg {
+  width: 100%;
+  max-width: 100% !important;
+  height: auto;
+  margin: 0 auto;
+}
+
+.ondine-diagram[data-diagram-mode="wide"] {
+  max-height: 320px;
+  overflow: auto;
+}
+
+.ondine-diagram[data-diagram-mode="wide"] > svg {
   flex: none;
   max-width: none !important;
   height: auto;
 }
 
-/* 放大提示与底部渐隐放在 container 上，框内滚动时两者保持固定。 */
-[data-v-mermaid-container][data-mermaid-zoomable]::before {
+/* sticky 让提示胶囊在框内横/纵滚动时保持可见，且无需移动 React 管理的 SVG 节点。 */
+.ondine-diagram[data-mermaid-zoomable="true"]::before {
   content: "点击放大";
-  display: block;
-  width: fit-content;
-  margin: 0 0 6px auto;
+  position: sticky;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  align-self: flex-end;
+  flex: none;
+  margin: 0 0 6px;
   padding: 2px 8px;
   border: 1px solid var(--border-color-primary);
   border-radius: 999px;
@@ -234,107 +247,31 @@ aside[data-v-sidebar-container] {
   transition: opacity 120ms ease;
 }
 
-[data-v-mermaid-container][data-mermaid-zoomable]:hover::before {
+.ondine-diagram[data-mermaid-zoomable="true"]:hover::before {
   opacity: 1;
 }
 
-[data-v-mermaid-container][data-mermaid-scrollable="true"]::after {
+.ondine-diagram[data-mermaid-scrollable="true"]::after {
   content: "";
-  position: absolute;
+  position: sticky;
   left: 0;
-  right: 0;
   bottom: 0;
   z-index: 1;
-  height: 56px;
-  background: linear-gradient(to bottom, transparent, var(--background-color-primary));
+  flex: none;
+  width: 100%;
+  height: 48px;
+  margin-top: -48px;
+  background: linear-gradient(to bottom, transparent, var(--background-color-surface));
   pointer-events: none;
 }
 
-[data-v-mermaid]:focus-visible {
+.ondine-diagram:focus-visible {
   outline: 2px solid var(--vocs-color-accent);
   outline-offset: 4px;
   border-radius: 8px;
 }
 
-/* 2. 主题：mermaid 默认淡紫 #ECECFF / 紫边 #9370DB / 淡黄 cluster 与 Vocs 的中性色
-   冲突；统一换成站点令牌，深浅色由 light-dark 自动跟随。 */
-[data-v-mermaid] .node rect,
-[data-v-mermaid] .node circle,
-[data-v-mermaid] .node ellipse,
-[data-v-mermaid] .node polygon,
-[data-v-mermaid] .node path,
-[data-v-mermaid] .actor,
-[data-v-mermaid] .labelBox,
-[data-v-mermaid] .statediagram-state .basic.label-container,
-[data-v-mermaid] .statediagram-note .basic.label-container {
-  fill: var(--background-color-surface) !important;
-  stroke: var(--vocs-color-gray9) !important;
-}
-
-/* sequenceDiagram 的 box 背景是 rect.rect + fill="LightBlue/LightYellow/..." */
-[data-v-mermaid] rect.rect {
-  fill: var(--background-color-surfaceTint) !important;
-  stroke: var(--vocs-color-gray9) !important;
-}
-
-[data-v-mermaid] text {
-  fill: var(--text-color-primary) !important;
-  text-rendering: geometricPrecision;
-}
-
-[data-v-mermaid] .cluster rect {
-  fill: var(--background-color-surfaceTint) !important;
-  stroke: var(--vocs-color-gray9) !important;
-}
-
-[data-v-mermaid] .nodeLabel,
-[data-v-mermaid] .label,
-[data-v-mermaid] .labelText,
-[data-v-mermaid] .messageText,
-[data-v-mermaid] .loopText,
-[data-v-mermaid] .noteText,
-[data-v-mermaid] .cluster-label .nodeLabel,
-[data-v-mermaid] text.actor > tspan,
-[data-v-mermaid] .edgeLabel,
-[data-v-mermaid] .edgeLabel .label {
-  color: var(--text-color-primary) !important;
-  fill: var(--text-color-primary) !important;
-}
-
-[data-v-mermaid] .edgePath .path,
-[data-v-mermaid] .flowchart-link,
-[data-v-mermaid] .transition,
-[data-v-mermaid] .messageLine0,
-[data-v-mermaid] .messageLine1,
-[data-v-mermaid] .actor-line,
-[data-v-mermaid] .loopLine {
-  stroke: var(--vocs-color-gray9) !important;
-}
-
-[data-v-mermaid] .marker,
-[data-v-mermaid] .marker path {
-  fill: var(--vocs-color-gray9) !important;
-  stroke: var(--vocs-color-gray9) !important;
-}
-
-[data-v-mermaid] .edgeLabel rect,
-[data-v-mermaid] .labelBkg {
-  fill: var(--background-color-primary) !important;
-}
-
-[data-v-mermaid] .note,
-[data-v-mermaid] .note rect {
-  fill: var(--background-color-surfaceMuted) !important;
-  stroke: var(--vocs-color-gray9) !important;
-}
-
-[data-v-mermaid] .state-start,
-[data-v-mermaid] .state-end {
-  fill: var(--vocs-color-accent) !important;
-  stroke: var(--vocs-color-accent) !important;
-}
-
-/* 3. 点击放大：<dialog> 全屏预览，工具栏支持适应宽度 / 100% / 放大 / 缩小。 */
+/* 点击放大：<dialog> 全屏预览，工具栏支持适应宽度 / 100% / 放大 / 缩小。 */
 /* 根滚动条在 ::backdrop 的绘制区域之外，遮罩盖不到；打开时锁住页面滚动，
    滚动条不再渲染，关闭后移除 class 恢复。 */
 html.mermaid-zoom-open,
@@ -412,7 +349,7 @@ html.mermaid-zoom-open body {
   content: none !important;
 }
 
-.mermaid-zoom-stage svg {
+.ondine-diagram.mermaid-zoom-stage > svg {
   max-width: none !important;
   height: auto;
 }

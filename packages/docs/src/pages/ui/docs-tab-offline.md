@@ -10,11 +10,11 @@ description: HTTP 缓存只能 best-effort，Service Worker 用显式 Cache Stor
 
 ## 1. 为什么需要离线缓存与 Tab 保活
 
-文档站同时部署在公开 GitHub Pages 与应用内嵌 iframe 中，目标是「访问过一次，之后离线仍可读」，且应用内切换页签时不丢失浏览位置。单纯依赖浏览器 HTTP 缓存无法达标：
+文档站同时部署在公开 Firebase Hosting 与应用内嵌 iframe 中，目标是「访问过一次，之后离线仍可读」，且应用内切换页签时不丢失浏览位置。单纯依赖浏览器 HTTP 缓存无法达标：
 
-1. **HTTP 缓存只是 best-effort**：GitHub Pages 仅下发 `Cache-Control: max-age=600`，过期或被淘汰后离线就会落入 Chromium 错误页。
+1. **HTTP 缓存只是 best-effort**：HTML 页面配置了 `Cache-Control: no-cache`（优先取新），离线或网络中断后仍可能落入 Chromium 错误页。
 2. **不做全量 precache**：对整站静态产物做预缓存会带来高昂首访成本与每次部署全量重算，因此只在运行时按访问动态缓存。
-3. **必须由文档站同源注册**：应用顶层为 `file://` 或 `localhost`，与 GitHub Pages 跨 origin，只能由文档站自身注册 Service Worker。
+3. **必须由文档站同源注册**：应用顶层为 `file://` 或 `localhost`，与文档站域名跨 origin，只能由文档站自身注册 Service Worker。
 
 官方参考：[MDN Service Worker API](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)（读它能厘清 `install`/`activate`/`fetch` 生命周期、`registration.scope` 同源范围限制以及 `CacheStorage` 与 HTTP 缓存的层级关系）。
 

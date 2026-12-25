@@ -9,12 +9,13 @@ showBanner: false
 ---
 
 import { Link } from 'vocs';
+import { FirebaseLoader } from '../components/FirebaseLoader';
 import { PageDirectory } from '../components/PageDirectory';
 
 <header className="mx-auto flex w-full max-w-[900px] items-center justify-between gap-6 px-8 pb-6 pt-8 max-[700px]:px-5 max-[700px]:pt-6">
   <div className="inline-flex items-center gap-3">
     <img
-      src="/electron-react-monorepo-template/icon.png"
+      src="/icon.png"
       alt="Electron React Template"
       className="h-8 w-8"
     />
@@ -59,7 +60,7 @@ import { PageDirectory } from '../components/PageDirectory';
       <div className="border-t border-solid border-primary px-5 py-4">
 
 ```text
-请先读取 https://banshan-alec.github.io/electron-react-monorepo-template/llms.txt 目录索引，
+请先读取 https://electron-react-template.web.app/llms.txt 目录索引，
 针对我的需求定位对应解法页，并拉取页面内指向 GitHub 的真实源码后再给方案。
 禁止凭记忆编造 Electron API；先对比我当前项目与参考实现的差异，再给出最小改动步骤。
 
@@ -87,5 +88,7 @@ import { PageDirectory } from '../components/PageDirectory';
   </div>
 
 </section>
+
+<FirebaseLoader />
 
 <PageDirectory />

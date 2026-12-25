@@ -1,0 +1,58 @@
+diff --git a/dist/internal/llms.js b/dist/internal/llms.js
+index 5438508252ffc0f28b7d3d3ad3411981a1d60478..953f9e1bf6570ce60c1809ee373f95296c36cd21 100644
+--- a/dist/internal/llms.js
++++ b/dist/internal/llms.js
+@@ -263,7 +263,8 @@ export async function getPagesFromDir(pagesDir) {
+         .sort()
+         .map((file) => ({
+         path: file
+-            .replace(pagesDir, '')
++            .replaceAll('\\', '/')
++            .replace(pagesDir.replaceAll('\\', '/'), '')
+             .replace(/\.mdx?$/, '')
+             .replace(/\/$/, '')
+             .replace(/(^|\/)index$/, '$1')
+diff --git a/dist/internal/mdx.js b/dist/internal/mdx.js
+index ed144befcc4da7dd2ed5898535b6911db14a43f0..9e31088ea494bfa2919f1e749bec1c747993f314 100644
+--- a/dist/internal/mdx.js
++++ b/dist/internal/mdx.js
+@@ -399,7 +399,7 @@ export function recmaMdxLayout(config) {
+         const wrapperAst = EstreeUtil.fromJs(`export function Page(props = {}) {
+         const _frontmatter = { 
+           ...frontmatter, 
+-          filePath: "${filePath}",
++          filePath: ${JSON.stringify(filePath.replace(/\\/g, '/'))},
+           lastModified: ${lastModified ? `"${lastModified}"` : 'undefined'},
+         };
+         return _createElement(
+diff --git a/dist/internal/vite-plugins.js b/dist/internal/vite-plugins.js
+index 317233f751661a053f8864c9359a0a8dbc4b0f67..028963bccdea699eae43feacd07e11d3d8c0ae5c 100644
+--- a/dist/internal/vite-plugins.js
++++ b/dist/internal/vite-plugins.js
+@@ -589,7 +589,7 @@ export function userStyles(config) {
+             if (id === resolvedVirtualModuleId) {
+                 try {
+                     await fs.access(stylesPath);
+-                    return `import styles from '${stylesPath}?url'; export default styles;`;
++                    return `import styles from ${JSON.stringify(stylesPath.replace(/\\/g, '/') + '?url')}; export default styles;`;
+                 }
+                 catch {
+                     return 'export default undefined;';
+@@ -598,7 +598,7 @@ export function userStyles(config) {
+             if (id === resolvedVirtualModuleIdInline) {
+                 try {
+                     await fs.access(stylesPath);
+-                    return `import styles from '${stylesPath}?inline'; export default styles;`;
++                    return `import styles from ${JSON.stringify(stylesPath.replace(/\\/g, '/') + '?inline')}; export default styles;`;
+                 }
+                 catch {
+                     return 'export default undefined;';
+@@ -631,7 +631,7 @@ export function slots(config) {
+                 try {
+                     await fs.access(slotsPath);
+                     return `
+-import * as Slots from '${slotsPath}'
++import * as Slots from ${JSON.stringify(slotsPath.replace(/\\/g, '/'))}
+ export const Footer = Slots.Footer ?? undefined
+ export const OutlineFooter = Slots.OutlineFooter ?? undefined
+ export const SidebarHeader = Slots.SidebarHeader ?? undefined

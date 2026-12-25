@@ -1,10 +1,8 @@
 // 文档站 Service Worker：只做「访问过什么缓存什么」的运行时缓存，不做全量 precache。
-//
-// 缓存名从 registration.scope 推导，清理时只删本前缀，避免误删同 origin 下
-// 其他 GitHub Pages 项目（banshan-alec.github.io）的 Cache Storage。
+// 缓存名从 registration.scope 推导，清理时只删本前缀。
 
 const SCOPE = new URL(self.registration.scope);
-const SCOPE_PATH = SCOPE.pathname; // /electron-react-monorepo-template/
+const SCOPE_PATH = SCOPE.pathname; // /
 const CACHE_PREFIX = `docs${SCOPE_PATH.replace(/\/+$/, '').replace(/[^a-z0-9]+/gi, '-')}`;
 const VERSION = 'v1';
 const HTML_CACHE = `${CACHE_PREFIX}-html-${VERSION}`;

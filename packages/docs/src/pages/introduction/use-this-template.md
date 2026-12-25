@@ -85,7 +85,8 @@ description: 把模板转为自己项目的八组原子任务，提供引导 Age
 - `CONTRIBUTING.md`：涉及文档站或 `docs:build` 的说明条目；
 - `.github/CICD.md`：`docs` check 条目与门禁计数（基础门禁改为三项，主干门禁改为四项）；
 - `packages/pr-review/src/core/workflow-engine.ts`：从 `BASELINE_CHECKS` 与 `DEFAULT_MAIN_REQUIRED_CHECKS` 移除 `'docs'`（否则 Ticket PR 或降级路径执行 `pnpm pr-review merge` 会永久等待不存在的 `docs` 检查），并同步更新 `packages/pr-review/tests/unit/workflow-engine.test.ts`；
-- `.github/workflows/docs-deploy.yml`：整文件删除（不再向 GitHub Pages 发布模板文档站）；
+- `packages/docs/firebase.json` 与 `packages/docs/.firebaserc`：随整包一并删除（不再向 Firebase Hosting 发布模板文档站）；
+- 根 `patches/vocs@2.14.1.patch` 与 `pnpm-workspace.yaml` 的 `patchedDependencies` 条目：Vocs Windows 路径补丁随文档站一并删除；
 - 代码注释与常量中的 `@app/docs` 或 `PROJECT_DOCS_URL`（如 `scripts/dev.ts`、`packages/shared/src/constants/docs.ts`）。
 
 删完在 GitHub 分支保护里移除 `docs` required check——否则之后每个 PR 都会停在 Pending。
@@ -132,6 +133,9 @@ grep -rin "banshan-alec\|electron-react-monorepo-template\|packages/docs\|@app/d
 ## 3. 桌面端避坑注意事项
 
 - **`productName` 决定 `userData` 路径**：改动后旧版本的持久化数据与日志不会自动迁移，用户会表现为「设置全丢」。确需变更时在主进程显式 `app.setPath('userData', ...)`，详见 [配置项归属](/dx/configuration-map)。
+- **清理 `.env` 中的模板演示 Sentry DSN**：根 `.env` 仅包含非敏感默认值（方便直接运行体验），其中的 `EL_SENTRY_DSN` / `SENTRY_ORG` / `SENTRY_PROJECT` 指向模板演示项目；派生自有项目前务必清空或替换为自家 Sentry 配置，避免把你产品的崩溃事件上报到模板项目。
+- **按网络区域调整国内镜像预设**：根 `.npmrc` 预设了 `npmmirror.com` 镜像源，根 `package.json` 的 `postinstall` 同步注入了 `ELECTRON_MIRROR`；如果面向海外环境或使用私有制品库，直接删除 `.npmrc` 并将 `postinstall` 改回裸 `install-electron` 即可。
+- **按需移除 `usb` 演示原生依赖**：`packages/main/package.json` 中的 `usb` 仅服务于硬件监控演示页（日常业务开发无需 C++ 工具链，仅在重编译原生模块时需要）；如果你的产品不涉及 USB 硬件通信，可直接卸载 `usb` 并删掉对应的 `usb` Controller / Service / Feature 演示域。
 
 ## 延伸阅读
 
