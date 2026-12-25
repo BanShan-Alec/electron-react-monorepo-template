@@ -86,6 +86,8 @@ description: 把模板转为自己项目的八组原子任务，提供引导 Age
 - `.github/CICD.md`：`docs` check 条目与门禁计数（基础门禁改为三项，主干门禁改为四项）；
 - `packages/pr-review/src/core/workflow-engine.ts`：从 `BASELINE_CHECKS` 与 `DEFAULT_MAIN_REQUIRED_CHECKS` 移除 `'docs'`（否则 Ticket PR 或降级路径执行 `pnpm pr-review merge` 会永久等待不存在的 `docs` 检查），并同步更新 `packages/pr-review/tests/unit/workflow-engine.test.ts`；
 - `packages/docs/firebase.json` 与 `packages/docs/.firebaserc`：随整包一并删除（不再向 Firebase Hosting 发布模板文档站）；
+- `.github/workflows/docs-deploy.yml` 与仓库 Settings → Pages 设置：不使用 GitHub Pages 镜像时删除 workflow 并关闭 Pages；
+- 根 `AGENTS.md` 的「Firebase 主站 + GitHub Pages 镜像」表述与 README 的镜像入口说明；
 - 根 `patches/vocs@2.14.1.patch` 与 `pnpm-workspace.yaml` 的 `patchedDependencies` 条目：Vocs Windows 路径补丁随文档站一并删除；
 - 代码注释与常量中的 `@app/docs` 或 `PROJECT_DOCS_URL`（如 `scripts/dev.ts`、`packages/shared/src/constants/docs.ts`）。
 

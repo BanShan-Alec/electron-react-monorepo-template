@@ -44,12 +44,19 @@ const SW_REGISTER_SCRIPT = `
 })();
 `;
 
+// 双部署目标：默认 Firebase 主站（根路径 /）；VITE_DOCS_BASE_PATH 非 / 时为 GitHub Pages 子路径镜像。
+// Vocs 的 sitemap/robots 以 baseUrl 为前缀直接拼路由，因此子路径部署的 baseUrl 需自带完整 basePath。
+const siteBaseUrl =
+  BASE_PATH === '/'
+    ? 'https://electron-react-template.web.app'
+    : `https://banshan-alec.github.io${BASE_PATH.replace(/\/$/, '')}`;
+
 export default defineConfig({
   // 注意：必须从 vocs/config 子路径导入。主入口会拉起 React 组件链，
   // 其中的 ~icons 虚拟包在配置加载阶段无法解析（见 packages/docs 迁移记录）。
   basePath: BASE_PATH,
-  baseUrl: 'https://electron-react-template.web.app',
-  ogImageUrl: 'https://electron-react-template.web.app/images/social-preview.png',
+  baseUrl: siteBaseUrl,
+  ogImageUrl: `${siteBaseUrl}/images/social-preview.png`,
   // 站点品牌 = 根 package.json 的 productName；改动时两处须同步
   title: 'Electron React Template',
   description:
@@ -59,7 +66,7 @@ export default defineConfig({
   // 不配 logoUrl：Logo 组件配了它就只渲染图不渲染文字，导航栏会剩一颗孤立小图标、
   // 与侧栏 _slots.tsx SidebarHeader 的「图+品牌名」行重叠；品牌展示统一交给 SidebarHeader。
   iconUrl: `${BASE_PATH}icon.png`,
-  // 纯静态 SSG 模式（部署于 Firebase Hosting 静态托管，免费额度内零账单、零冷启动）
+  // 纯静态 SSG 模式（同时用于 Firebase Hosting 与 GitHub Pages 静态托管）
   renderStrategy: 'full-static',
   head: {
     script: [
@@ -73,6 +80,7 @@ export default defineConfig({
       link: 'https://github.com/BanShan-Alec/electron-react-monorepo-template',
     },
   ],
-  // 路由重定向由 packages/docs/firebase.json 的 hosting.redirects 在 CDN 边缘处理
+  // 路由重定向由 packages/docs/firebase.json 的 hosting.redirects 在 Firebase CDN 处理；
+  // GitHub Pages 镜像不支持边缘跳转，因此正文/README 链接一律直指具体页面。
   sidebar: SIDEBAR,
 });

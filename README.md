@@ -120,7 +120,7 @@ pnpm dev       # 开发模式：Vite DevServer + Electron 双进程热重载
 
 完整内容在 **[electron-react-template.web.app](https://electron-react-template.web.app/)**。按前端工程化 9 个维度划分四类叙事结构（技术解法 / 效能闭环 / 规范契约 / 入口引导），源码链接直达仓库真实文件；站点同时输出 `llms.txt` / `llms-full.txt` 与每页纯 Markdown 路由，支持精准结构化检索。
 
-站点源码在 `packages/docs/`（Vocs 2 纯静态构建，Firebase Hosting 部署），本地预览 `pnpm docs:dev`。
+站点源码在 `packages/docs/`（Vocs 2 纯静态构建，主站部署于 Firebase Hosting），本地预览 `pnpm docs:dev`（`http://localhost:5174/`）。备用镜像同步发布在 GitHub Pages：[banshan-alec.github.io/electron-react-monorepo-template](https://banshan-alec.github.io/electron-react-monorepo-template/)。
 
 ## 🤝 贡献
 

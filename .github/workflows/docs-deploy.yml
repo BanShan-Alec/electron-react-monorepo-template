@@ -1,0 +1,50 @@
+# 文档站 GitHub Pages 镜像部署：main 分支文档相关变更构建并发布到 GitHub Pages（子路径 /electron-react-monorepo-template/）。
+# 主站仍为 Firebase Hosting（根路径 /，通过本机已登录 firebase CLI 手动部署，不走本 workflow）。
+# 依赖仓库 Pages 源为 GitHub Actions 模式（build_type: workflow，已启用）。
+# 子路径经 VITE_DOCS_BASE_PATH 注入，src/navigation.ts 的 BASE_PATH 在构建期同步到配置与客户端组件。
+name: Docs Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/docs/**"
+      - "patches/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/docs-deploy.yml"
+  workflow_dispatch:
+
+# Pages 发布不能中途取消（取消已开始的发布会留下半更新站点），排队执行
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    name: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-env
+      - name: Build docs for GitHub Pages subpath
+        env:
+          # 不带前导斜杠亦可（navigation.ts 会归一化首尾斜杠），且避免 Windows Git Bash MSYS 路径转换
+          VITE_DOCS_BASE_PATH: electron-react-monorepo-template
+        run: pnpm --filter @app/docs run build
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: packages/docs/dist/public
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
