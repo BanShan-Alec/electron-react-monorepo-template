@@ -14,10 +14,10 @@ let initialized = false;
 
 /**
  * 懒加载初始化 Firebase Analytics 与 Performance Monitoring（Web Vitals）。
- * 仅在浏览器环境执行，并用 isSupported() / try-catch 兜底隐私模式与受限浏览器。
+ * 仅在浏览器生产构建中执行，并用 isSupported() / try-catch 兜底隐私模式与受限浏览器。
  */
 export async function initFirebaseTelemetry(): Promise<void> {
-  if (initialized || typeof window === 'undefined') return;
+  if (!import.meta.env.PROD || initialized || typeof window === 'undefined') return;
   initialized = true;
 
   const { initializeApp } = await import('firebase/app');
