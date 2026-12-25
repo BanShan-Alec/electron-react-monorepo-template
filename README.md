@@ -60,7 +60,7 @@ Electron 45 · React 19 · Vite 8 · TypeScript 7 · Antd 6 · TailwindCSS 4 · 
 
 **IPC 调试面板（DevTools → IPC）**
 
-![IPC 调试面板](.github/assets/screenshots/ipc-devtools.webp)
+![IPC 调试面板](packages/docs/public/images/ipc-devtools-panel.webp)
 
 **文档站**
 
@@ -87,7 +87,7 @@ electron-react-monorepo-template/
 │   ├── pr-review/     # OCR 覆盖裁决、五态状态查询与安全合入护栏 CLI
 │   ├── docs/          # 解法文档站（Vocs 2 纯静态，Firebase Hosting 部署）
 │   └── tsconfig/      # base / node / react 编译配置继承包
-├── .github/           # CI / CodeQL / OpenCodeReview / Docs / Release
+├── .github/           # CI / CodeQL / OpenCodeReview / Release
 ├── build/             # electron-builder 动态打包 + Sentry 构建配置
 ├── scripts/           # dev / build / port-guard / verify-prebuild / verify-postbuild
 └── e2e/               # Playwright 桌面端 E2E
