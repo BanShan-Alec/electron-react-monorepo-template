@@ -11,7 +11,7 @@ const MAX_SCALE = 4;
 const EDGE_PADDING = 48;
 // 混合策略 C：宽度 ≤ 900px 的图自适应完整展示；超宽图（如 1973px 时序图）按 10px 字宽缩放并框内滚动。
 const WIDE_THRESHOLD = 900;
-// ondine 编译期默认字号为 14px，内联超宽图按 10px 字缩放；弹窗里仍按 100% / 14px 打开。
+// ondine 编译期默认字号为 14px，内联超宽图按 10px 字缩放；弹窗默认按适应视口打开。
 const INLINE_SCALE = 10 / 14;
 
 let started = false;
@@ -39,7 +39,6 @@ function onDialogClick(event: MouseEvent): void {
   const action = button.dataset.zoom;
   if (action === 'close') dialog?.close();
   else if (action === 'fit') fitView();
-  else if (action === 'reset') zoomTo100();
   else if (action === 'in') zoomBy(1.25);
   else if (action === 'out') zoomBy(0.8);
 }
@@ -76,7 +75,7 @@ function ensureDialog(): void {
     '<div class="mermaid-zoom-toolbar">',
     '<button type="button" data-zoom="fit">适应宽度</button>',
     '<button type="button" data-zoom="out" aria-label="缩小">−</button>',
-    '<button type="button" data-zoom="reset" data-zoom-level title="恢复 100%">100%</button>',
+    '<span class="mermaid-zoom-level" data-zoom-level>100%</span>',
     '<button type="button" data-zoom="in" aria-label="放大">+</button>',
     '<button type="button" data-zoom="close" aria-label="关闭">×</button>',
     '</div>',
@@ -112,11 +111,14 @@ function syncZoomLabel(): void {
   if (level) level.textContent = `${Math.round(panzoom.getScale() * 100)}%`;
 }
 
-function fitView(): void {
-  if (!panzoom || !currentSvg) return;
+type ViewTransform = { scale: number; x: number; y: number };
+
+/** 适应窗口：整张图完整可见且不放大超过 100%，水平垂直居中。 */
+function computeFitTransform(): ViewTransform | null {
+  if (!currentSvg) return null;
   const { width, height } = naturalSize(currentSvg);
   const stageSize = stageContentSize();
-  if (!width || !height || !stageSize) return;
+  if (!width || !height || !stageSize) return null;
   const scale = Math.min(
     (stageSize.width - EDGE_PADDING) / width,
     (stageSize.height - EDGE_PADDING) / height,
@@ -125,24 +127,21 @@ function fitView(): void {
   // Panzoom 的 SVG transform-origin 实测是 50% 50%（不是文档说的 0 0）：
   // 缩放本身会把内容向右下挪 (1-s)*width/2，所以居中的本地位移要用完整宽高算，
   // 再除以 scale；用「已缩放宽高」会少算这一截，fit 后整体偏向右下。
-  panzoom.setOptions({
-    startScale: scale,
-    startX: (stageSize.width - width) / (2 * scale),
-    startY: (stageSize.height - height) / (2 * scale),
-  });
-  panzoom.reset({ animate: true });
-  syncZoomLabel();
+  return {
+    scale,
+    x: (stageSize.width - width) / (2 * scale),
+    y: (stageSize.height - height) / (2 * scale),
+  };
 }
 
-function zoomTo100(): void {
-  if (!panzoom || !currentSvg) return;
-  const { width, height } = naturalSize(currentSvg);
-  const stageSize = stageContentSize();
-  if (!stageSize) return;
+function fitView(): void {
+  if (!panzoom) return;
+  const fit = computeFitTransform();
+  if (!fit) return;
   panzoom.setOptions({
-    startScale: 1,
-    startX: (stageSize.width - width) / 2,
-    startY: (stageSize.height - height) / 2,
+    startScale: fit.scale,
+    startX: fit.x,
+    startY: fit.y,
   });
   panzoom.reset({ animate: true });
   syncZoomLabel();
@@ -190,12 +189,17 @@ async function open(wrap: Element): Promise<void> {
   if (!stageSize) return;
 
   panzoom?.destroy();
+  const initial = computeFitTransform() ?? {
+    scale: 1,
+    x: (stageSize.width - width) / 2,
+    y: (stageSize.height - height) / 2,
+  };
   panzoom = Panzoom(currentSvg, {
     canvas: true,
     cursor: 'grab',
-    startScale: 1,
-    startX: (stageSize.width - width) / 2,
-    startY: (stageSize.height - height) / 2,
+    startScale: initial.scale,
+    startX: initial.x,
+    startY: initial.y,
     minScale: MIN_SCALE,
     maxScale: MAX_SCALE,
     touchAction: 'none',

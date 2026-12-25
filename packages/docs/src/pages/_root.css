@@ -202,6 +202,14 @@ aside[data-v-sidebar-container] {
   cursor: zoom-in;
 }
 
+/* Vocs 在 .ondine-diagram svg 上把 --ondine-font 设为等宽字体栈（中文会掉回宋体等默认字形）；
+   此处以更高优先级覆盖 svg 变量为系统无衬线栈，内联图与放大弹窗同时生效。 */
+.ondine-diagram svg.ondine {
+  --ondine-font:
+    Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
+}
+
 /* sequenceDiagram 的 box rect 在 ondine 输出中带行内 style="fill:LightBlue"，深色模式下撞色 */
 .ondine-diagram .ondine-box rect {
   fill: var(--ondine-surface-alt, var(--background-color-surfaceTint)) !important;
@@ -271,7 +279,7 @@ aside[data-v-sidebar-container] {
   border-radius: 8px;
 }
 
-/* 点击放大：<dialog> 全屏预览，工具栏支持适应宽度 / 100% / 放大 / 缩小。 */
+/* 点击放大：<dialog> 全屏预览，默认适应视口；工具栏支持适应宽度 / 比例只读显示 / 放大 / 缩小。 */
 /* 根滚动条在 ::backdrop 的绘制区域之外，遮罩盖不到；打开时锁住页面滚动，
    滚动条不再渲染，关闭后移除 class 恢复。 */
 html.mermaid-zoom-open,
@@ -328,6 +336,27 @@ html.mermaid-zoom-open body {
 
 .mermaid-zoom-toolbar button:hover {
   background: var(--background-color-surfaceTint);
+}
+
+/* 缩放比例只读标签：固定宽度 + 等宽数字，动画逐帧刷新数值时不挤压相邻按钮 */
+.mermaid-zoom-level {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 56px;
+  padding: 4px 0;
+  border: 1px solid var(--border-color-primary);
+  border-radius: 6px;
+  background: var(--background-color-surface);
+  color: var(--text-color-primary);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  user-select: none;
+  cursor: default;
 }
 
 .mermaid-zoom-stage {
