@@ -21,6 +21,7 @@ let currentSvg: SVGSVGElement | null = null;
 let panzoom: PanzoomObject | null = null;
 let panzoomModule: Promise<PanzoomModule> | null = null;
 let wheelHandler: ((event: WheelEvent) => void) | null = null;
+let inlineLayoutObserver: ResizeObserver | null = null;
 
 function loadPanzoom(): Promise<PanzoomModule> {
   panzoomModule ??= import('@panzoom/panzoom');
@@ -217,6 +218,8 @@ async function open(wrap: Element): Promise<void> {
 }
 
 function updateInlineLayout(wrap: HTMLElement): void {
+  // 放大入口标记与尺寸解耦：隐藏态（<details> 折叠 / display:none）也保留「点击放大」提示
+  wrap.dataset.mermaidZoomable = 'true';
   const svg = wrap.querySelector('svg');
   if (!(svg instanceof SVGSVGElement)) return;
   // viewBox 自然宽度不随已设 CSS 宽度漂移，resize 反复重算也稳定
@@ -228,13 +231,22 @@ function updateInlineLayout(wrap: HTMLElement): void {
   if (availableWidth <= 0) return;
 
   const scale = Math.min(MAX_INLINE_SCALE, Math.max(MIN_INLINE_SCALE, availableWidth / width));
-  svg.style.width = `${Math.round(width * scale)}px`;
-  svg.style.maxWidth = 'none';
-  svg.style.height = 'auto';
-
-  wrap.dataset.mermaidZoomable = 'true';
+  const nextWidth = `${Math.round(width * scale)}px`;
+  // 幂等写入：避免 ResizeObserver 回调中无意义的 DOM 写入触发尺寸抖动
+  if (
+    svg.style.width !== nextWidth ||
+    svg.style.maxWidth !== 'none' ||
+    svg.style.height !== 'auto'
+  ) {
+    svg.style.width = nextWidth;
+    svg.style.maxWidth = 'none';
+    svg.style.height = 'auto';
+  }
   // scrollHeight 在写宽后同步回流读取，确保滚动渐隐提示与真实溢出一致
-  wrap.dataset.mermaidScrollable = wrap.scrollHeight > wrap.clientHeight + 2 ? 'true' : 'false';
+  const scrollable = wrap.scrollHeight > wrap.clientHeight + 2 ? 'true' : 'false';
+  if (wrap.dataset.mermaidScrollable !== scrollable) {
+    wrap.dataset.mermaidScrollable = scrollable;
+  }
 }
 
 function updateAllInlineLayouts(): void {
@@ -257,6 +269,7 @@ function decorate(): void {
     wrap.setAttribute('aria-label', '放大图表');
     wrap.title = '点击放大';
     updateInlineLayout(wrap);
+    inlineLayoutObserver?.observe(wrap);
   }
 }
 
@@ -282,6 +295,14 @@ function onKeyDown(event: KeyboardEvent): void {
 export function setupMermaidZoom(): void {
   if (started || !document.body) return;
   started = true;
+  // ResizeObserver 覆盖 display:none 恢复可见与 <details> open 切换（不冒泡 childList 的场景）
+  if (typeof ResizeObserver !== 'undefined') {
+    inlineLayoutObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target instanceof HTMLElement) updateInlineLayout(entry.target);
+      }
+    });
+  }
   decorate();
   new MutationObserver(decorate).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('click', onClick);
