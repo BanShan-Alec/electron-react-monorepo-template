@@ -188,10 +188,7 @@ test.describe('Feature interactions', () => {
 
       const iframe = page.locator('iframe[title="项目文档站"]');
       await expect(iframe).toHaveCount(1);
-      await expect(iframe).toHaveAttribute(
-        'src',
-        'https://banshan-alec.github.io/electron-react-monorepo-template/',
-      );
+      await expect(iframe).toHaveAttribute('src', 'https://electron-react-template.web.app/');
       await expect(iframe).toHaveAttribute('sandbox', /allow-scripts/);
 
       // 切回看板后 iframe 仍挂载（keep-alive），只是被隐藏

@@ -4,14 +4,15 @@
 
 ## 1. 站点架构与非显式约定
 
-Vocs 2 纯静态站（`full-static`），部署于 GitHub Pages（前缀 `/electron-react-monorepo-template/`）。常规目录结构见文件树，此处仅记录**环境查不到的隐形陷阱与单一真源**：
+Vocs 2 纯静态站（`renderStrategy: 'full-static'`），部署于 **Firebase Hosting**（`https://electron-react-template.web.app/`）并接入 Analytics 与 Performance 监控。常规目录结构见文件树，此处仅记录**环境查不到的隐形陷阱与单一真源**：
 
-| 文件 / 路径                  | 角色与规则                 | 隐形陷阱 / 机器门禁                                                                       |
-| :--------------------------- | :------------------------- | :---------------------------------------------------------------------------------------- |
-| `src/navigation.ts`          | 侧栏与首页目录**唯一真源** | 漏登记则页面线上不可达；有且只能有一条对应 `link`                                         |
-| `vocs.config.ts`             | 静态构建配置               | `iconUrl` 必须手动自带 `/electron-react-monorepo-template/` 前缀                          |
-| `scripts/vocs-windows-fix.*` | Win32 路径转义补丁         | Windows 本地 `dev`/`build` 必须经 `node --import` 预加载（上游 wevm/vocs#674 修复前勿删） |
-| `src/pages.gen.ts` / `dist/` | 构建派生临时产物           | 严禁手改、严禁提交入库（Git 门禁）                                                        |
+| 文件 / 路径                       | 角色与规则                  | 隐形陷阱 / 机器门禁                                                                                                                                   |
+| :-------------------------------- | :-------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/navigation.ts`               | 侧栏与首页目录**唯一真源**  | 漏登记则页面线上不可达；有且只能有一条对应 `link`                                                                                                     |
+| `vocs.config.ts`                  | 静态构建配置                | `renderStrategy: 'full-static'`；`ogImageUrl` 为字符串时需自带完整 `baseUrl`                                                                          |
+| `firebase.json` / `.firebaserc`   | Firebase Hosting 托管配置   | `public` 指向 `dist/public`；重定向在 `hosting.redirects` 中声明                                                                                      |
+| `src/pages.gen.ts` / `dist/`      | 构建派生临时产物            | 严禁手改、严禁提交入库（Git 门禁）                                                                                                                    |
+| `../../patches/vocs@2.14.1.patch` | Vocs Windows 路径分隔符补丁 | 经根 `pnpm-workspace.yaml` `patchedDependencies` 生效；修复 `recmaMdxLayout`、虚拟模块路径与 `llms.txt` 反斜杠问题；升级 Vocs 前需重验并同步上游 #674 |
 
 - **验证与预览**：命令见根 [AGENTS.md](../../AGENTS.md) §5 的文档站行；Markdown 同样受 Biome 格式化与 `pnpm lint` / `lint-staged` 门禁覆盖，死链与 MDX 语法由 `pnpm docs:build` 门禁把关。本地预览端口为 5174。
 

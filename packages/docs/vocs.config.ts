@@ -48,17 +48,18 @@ export default defineConfig({
   // 注意：必须从 vocs/config 子路径导入。主入口会拉起 React 组件链，
   // 其中的 ~icons 虚拟包在配置加载阶段无法解析（见 packages/docs 迁移记录）。
   basePath: BASE_PATH,
+  baseUrl: 'https://electron-react-template.web.app',
+  ogImageUrl: 'https://electron-react-template.web.app/images/social-preview.png',
   // 站点品牌 = 根 package.json 的 productName；改动时两处须同步
   title: 'Electron React Template',
   description:
     '写 Electron 最耗人的不是业务页面，而是沙箱、IPC 契约、原生标题栏、多平台打包和 E2E 这些工程硬骨头——按前端工程化脉络组织的发版级解法合集。',
-  // favicon 共用应用图标。注意：iconUrl 是原样引用、不会自动补 basePath，子路径部署必须带前缀。
-  // public/icon.png 是 build/resources/icon.png 的手工副本（docs 独立部署，必须自带 public 资源）；
-  // 换品牌图标时两处一起复制，主源与导出步骤见 build/electron-builder.ts。
+  // favicon 共用应用图标。public/icon.png 是 build/resources/icon.png 的手工副本
+  // （docs 独立部署，必须自带 public 资源）；换品牌图标时两处一起复制，主源与导出步骤见 build/electron-builder.ts。
   // 不配 logoUrl：Logo 组件配了它就只渲染图不渲染文字，导航栏会剩一颗孤立小图标、
   // 与侧栏 _slots.tsx SidebarHeader 的「图+品牌名」行重叠；品牌展示统一交给 SidebarHeader。
-  iconUrl: '/electron-react-monorepo-template/icon.png',
-  // 默认 dynamic 是 Node 服务形态；GitHub Pages 纯静态托管必须显式 full-static
+  iconUrl: `${BASE_PATH}icon.png`,
+  // 纯静态 SSG 模式（部署于 Firebase Hosting 静态托管，免费额度内零账单、零冷启动）
   renderStrategy: 'full-static',
   head: {
     script: [
@@ -72,10 +73,6 @@ export default defineConfig({
       link: 'https://github.com/BanShan-Alec/electron-react-monorepo-template',
     },
   ],
-  // 注意：不配 redirects——它是 waku 运行时中间件，full-static 部署（GitHub Pages）执行不到。
-  // redirects: [
-  //   { source: '/introduction/', destination: '/introduction/what-is-this' },
-  // ],
-  // 所以站点不做旧 URL 跳转：README、侧栏、首页目录的入口一律直指具体页面。
+  // 路由重定向由 packages/docs/firebase.json 的 hosting.redirects 在 CDN 边缘处理
   sidebar: SIDEBAR,
 });

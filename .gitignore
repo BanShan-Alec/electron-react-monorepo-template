@@ -11,6 +11,7 @@ out/
 
 # Caches & Tooling Output
 .vite/
+.firebase/
 packages/docs/dist/
 packages/docs/src/pages.gen.ts
 .cache/

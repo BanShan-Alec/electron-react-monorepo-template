@@ -5,7 +5,7 @@
 # Electron React Template
 
 Electron 桌面端工程化解法合集：按前端工程化 9 大维度组织，每个解法都对应本仓库经过发版验证的真实实现<br />
-仓库同时是一套可 clone 的模板——**类型安全 · 契约先行的 Electron 单仓模板**：[使用此模板](https://banshan-alec.github.io/electron-react-monorepo-template/introduction/use-this-template)，解法就是你的起步代码
+仓库同时是一套可 clone 的模板——**类型安全 · 契约先行的 Electron 单仓模板**：[使用此模板](https://electron-react-template.web.app/introduction/use-this-template)，解法就是你的起步代码
 
 <p>
 <a href="https://github.com/BanShan-Alec/electron-react-monorepo-template/releases/latest"><img src="https://img.shields.io/github/v/release/BanShan-Alec/electron-react-monorepo-template?label=Release&color=1677ff" alt="Release" /></a>
@@ -15,7 +15,7 @@ Electron 桌面端工程化解法合集：按前端工程化 9 大维度组织�
 </p>
 
 <p>
-<a href="https://banshan-alec.github.io/electron-react-monorepo-template/">文档站</a> ·
+<a href="https://electron-react-template.web.app/">文档站</a> ·
 <a href="https://github.com/BanShan-Alec/electron-react-monorepo-template/releases/latest">下载体验包</a> ·
 <a href="#-解法地图">解法地图</a> ·
 <a href="#-仓库架构">仓库架构</a> ·
@@ -32,7 +32,7 @@ Electron 45 · React 19 · Vite 8 · TypeScript 7 · Antd 6 · TailwindCSS 4 · 
 ---
 
 > [!TIP]
-> **完整文档站**：[banshan-alec.github.io/electron-react-monorepo-template](https://banshan-alec.github.io/electron-react-monorepo-template/)
+> **完整文档站**：[electron-react-template.web.app](https://electron-react-template.web.app/)
 >
 > 按前端工程化 9 个维度组织的解法页，解法与闭环页采用「痛点/瓶颈反推 → 核心机制 → 桌面端避坑」三段式（规范清单页按可执行清单组织），源码链接直达仓库真实文件。
 
@@ -43,14 +43,14 @@ Electron 45 · React 19 · Vite 8 · TypeScript 7 · Antd 6 · TailwindCSS 4 · 
 - **成体系，不是清单堆叠** —— 9 个维度覆盖从工程基座到交付门禁，坑与坑之间的关联写在同一个体系里
 - **模板即载体** —— 整份合集就是一个可 clone 的 Electron Monorepo 模板，照着解法改造即可起步；不想本地装环境也可直接到 [GitHub Releases](https://github.com/BanShan-Alec/electron-react-monorepo-template/releases/latest) 下载三平台体验包
 
-| 工程痛点           | 默认 Electron 脚手架                  | 本仓库发版级解法                                                                                                                                                                                                                                                           |
-| :----------------- | :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **跨进程 IPC**     | 手拼字符串通道、无校验、裸传 Error    | Channel-as-Key 契约 + Zod 边界校验 + `Result<T>` 互斥返回（[IPC 治理](https://banshan-alec.github.io/electron-react-monorepo-template/architecture/ipc-architecture) · [安全契约](https://banshan-alec.github.io/electron-react-monorepo-template/security/ipc-contract)） |
-| **IPC 流量排查**   | Network 面板看不到，只能两头翻日志    | 内置零侵入 **DevTools → IPC** 抓包面板，查看入参、出参、耗时瀑布与 `traceId`（[IPC 调试面板](https://banshan-alec.github.io/electron-react-monorepo-template/dx/ipc-devtools)）                                                                                            |
-| **首屏与多窗口**   | 挂载后再异步拉配置，闪白、丢状态竞态  | 按消费时机拆 4 层（URL Query / 启动参数 / 粘性重放 / `useIpc`）消除闪屏（[渲染进程状态初始化](https://banshan-alec.github.io/electron-react-monorepo-template/architecture/renderer-hydration)）                                                                           |
-| **线上排障与日志** | 主/渲染进程日志孤立，打包后难定位现场 | W3C `trace_id` 跨进程透传 + 分文件轮转日志 + `traces.ndjson`（[全链路追踪](https://banshan-alec.github.io/electron-react-monorepo-template/main/tracing) · [日志排查](https://banshan-alec.github.io/electron-react-monorepo-template/dx/log-troubleshooting)）            |
-| **测试与发布门禁** | 只测纯网页或无头模拟，打包后路径翻车  | Playwright 真实 Electron 窗口 E2E + ASAR 体积与解包冒烟门禁（[E2E 测试](https://banshan-alec.github.io/electron-react-monorepo-template/testing/e2e-electron) · [产物冒烟](https://banshan-alec.github.io/electron-react-monorepo-template/testing/artifact-smoke)）       |
-| **AI 协同研发**    | AI 容易破坏分层边界、漏跑多端门禁     | 分层 `AGENTS.md` + 全栈四步 SOP + 两层 PR 规格交付与分级 CI（[与 AI 协作](https://banshan-alec.github.io/electron-react-monorepo-template/introduction/ai-collaboration) · [规格交付](https://banshan-alec.github.io/electron-react-monorepo-template/ai/implement-spec)） |
+| 工程痛点           | 默认 Electron 脚手架                  | 本仓库发版级解法                                                                                                                                                                                                           |
+| :----------------- | :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **跨进程 IPC**     | 手拼字符串通道、无校验、裸传 Error    | Channel-as-Key 契约 + Zod 边界校验 + `Result<T>` 互斥返回（[IPC 治理](https://electron-react-template.web.app/architecture/ipc-architecture) · [安全契约](https://electron-react-template.web.app/security/ipc-contract)） |
+| **IPC 流量排查**   | Network 面板看不到，只能两头翻日志    | 内置零侵入 **DevTools → IPC** 抓包面板，查看入参、出参、耗时瀑布与 `traceId`（[IPC 调试面板](https://electron-react-template.web.app/dx/ipc-devtools)）                                                                    |
+| **首屏与多窗口**   | 挂载后再异步拉配置，闪白、丢状态竞态  | 按消费时机拆 4 层（URL Query / 启动参数 / 粘性重放 / `useIpc`）消除闪屏（[渲染进程状态初始化](https://electron-react-template.web.app/architecture/renderer-hydration)）                                                   |
+| **线上排障与日志** | 主/渲染进程日志孤立，打包后难定位现场 | W3C `trace_id` 跨进程透传 + 分文件轮转日志 + `traces.ndjson`（[全链路追踪](https://electron-react-template.web.app/main/tracing) · [日志排查](https://electron-react-template.web.app/dx/log-troubleshooting)）            |
+| **测试与发布门禁** | 只测纯网页或无头模拟，打包后路径翻车  | Playwright 真实 Electron 窗口 E2E + ASAR 体积与解包冒烟门禁（[E2E 测试](https://electron-react-template.web.app/testing/e2e-electron) · [产物冒烟](https://electron-react-template.web.app/testing/artifact-smoke)）       |
+| **AI 协同研发**    | AI 容易破坏分层边界、漏跑多端门禁     | 分层 `AGENTS.md` + 全栈四步 SOP + 两层 PR 规格交付与分级 CI（[与 AI 协作](https://electron-react-template.web.app/introduction/ai-collaboration) · [规格交付](https://electron-react-template.web.app/ai/implement-spec)） |
 
 ## 📸 截图
 
@@ -70,9 +70,9 @@ Electron 45 · React 19 · Vite 8 · TypeScript 7 · Antd 6 · TailwindCSS 4 · 
 
 完整目录以文档站为准（9 个维度，这里只挂每维第一篇入口）：
 
-**[查看完整解法目录 →](https://banshan-alec.github.io/electron-react-monorepo-template/)**
+**[查看完整解法目录 →](https://electron-react-template.web.app/)**
 
-[工程化基座](https://banshan-alec.github.io/electron-react-monorepo-template/engineering/dependency-management/) · [AI 协同](https://banshan-alec.github.io/electron-react-monorepo-template/ai/fullstack-sop/) · [开发体验](https://banshan-alec.github.io/electron-react-monorepo-template/dx/dev-orchestration/) · [架构组织](https://banshan-alec.github.io/electron-react-monorepo-template/architecture/multi-window/) · [界面与交互](https://banshan-alec.github.io/electron-react-monorepo-template/ui/antd/) · [主进程运行时](https://banshan-alec.github.io/electron-react-monorepo-template/main/tracing/) · [安全与性能](https://banshan-alec.github.io/electron-react-monorepo-template/security/sandbox/) · [测试矩阵](https://banshan-alec.github.io/electron-react-monorepo-template/testing/unit-tests/) · [交付门禁](https://banshan-alec.github.io/electron-react-monorepo-template/delivery/packaging/)
+[工程化基座](https://electron-react-template.web.app/engineering/dependency-management/) · [AI 协同](https://electron-react-template.web.app/ai/fullstack-sop/) · [开发体验](https://electron-react-template.web.app/dx/dev-orchestration/) · [架构组织](https://electron-react-template.web.app/architecture/multi-window/) · [界面与交互](https://electron-react-template.web.app/ui/antd/) · [主进程运行时](https://electron-react-template.web.app/main/tracing/) · [安全与性能](https://electron-react-template.web.app/security/sandbox/) · [测试矩阵](https://electron-react-template.web.app/testing/unit-tests/) · [交付门禁](https://electron-react-template.web.app/delivery/packaging/)
 
 ## 🏗️ 仓库架构
 
@@ -85,7 +85,7 @@ electron-react-monorepo-template/
 │   ├── shared/        # 跨进程契约层：IPC_CHANNELS / Result<T> / zod schemas
 │   ├── ipc-devtools/  # DevTools 扩展：内置 IPC 请求与推送抓包面板（类 Network）
 │   ├── pr-review/     # OCR 覆盖裁决、五态状态查询与安全合入护栏 CLI
-│   ├── docs/          # 解法文档站（Vocs，GitHub Pages 部署）
+│   ├── docs/          # 解法文档站（Vocs 2 纯静态，Firebase Hosting 部署）
 │   └── tsconfig/      # base / node / react 编译配置继承包
 ├── .github/           # CI / CodeQL / OpenCodeReview / Docs / Release
 ├── build/             # electron-builder 动态打包 + Sentry 构建配置
@@ -93,7 +93,7 @@ electron-react-monorepo-template/
 └── e2e/               # Playwright 桌面端 E2E
 ```
 
-各业务包的职责与架构规则都在 `packages/<name>/` 下，全仓任务路由与红线指引见根 [AGENTS.md](AGENTS.md)。日常 AI 研发推荐搭配基于 Matt Pocock 工程方法论的中文增强技能集 [BanShan-Alec/skills](https://github.com/BanShan-Alec/skills)（与本仓两层 PR 规格交付及分级 CI 原生对齐，详见 [与 AI 协作](https://banshan-alec.github.io/electron-react-monorepo-template/introduction/ai-collaboration) 与 [多 PR 规格交付](https://banshan-alec.github.io/electron-react-monorepo-template/ai/implement-spec)）。
+各业务包的职责与架构规则都在 `packages/<name>/` 下，全仓任务路由与红线指引见根 [AGENTS.md](AGENTS.md)。日常 AI 研发推荐搭配基于 Matt Pocock 工程方法论的中文增强技能集 [BanShan-Alec/skills](https://github.com/BanShan-Alec/skills)（与本仓两层 PR 规格交付及分级 CI 原生对齐，详见 [与 AI 协作](https://electron-react-template.web.app/introduction/ai-collaboration) 与 [多 PR 规格交付](https://electron-react-template.web.app/ai/implement-spec)）。
 
 ## 🚀 快速开始
 
@@ -118,9 +118,9 @@ pnpm dev       # 开发模式：Vite DevServer + Electron 双进程热重载
 
 ## 📚 文档站
 
-完整内容在 **[banshan-alec.github.io/electron-react-monorepo-template](https://banshan-alec.github.io/electron-react-monorepo-template/)**。按前端工程化 9 个维度划分四类叙事结构（技术解法 / 效能闭环 / 规范契约 / 入口引导），源码链接直达仓库真实文件；站点同时输出 `llms.txt` / `llms-full.txt` 与每页纯 Markdown 路由，支持精准结构化检索。
+完整内容在 **[electron-react-template.web.app](https://electron-react-template.web.app/)**。按前端工程化 9 个维度划分四类叙事结构（技术解法 / 效能闭环 / 规范契约 / 入口引导），源码链接直达仓库真实文件；站点同时输出 `llms.txt` / `llms-full.txt` 与每页纯 Markdown 路由，支持精准结构化检索。
 
-站点源码在 `packages/docs/`（Vocs 构建，GitHub Pages 部署），本地预览 `pnpm docs:dev`。
+站点源码在 `packages/docs/`（Vocs 2 纯静态构建，Firebase Hosting 部署），本地预览 `pnpm docs:dev`。
 
 ## 🤝 贡献
 

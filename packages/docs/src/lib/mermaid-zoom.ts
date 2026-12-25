@@ -2,14 +2,17 @@ import type { PanzoomObject } from '@panzoom/panzoom';
 
 type PanzoomModule = typeof import('@panzoom/panzoom');
 
-const WRAP_SELECTOR = '[data-v-mermaid]';
+// Vocs 2.14+ 已将运行期 mermaid 切换为构建期 ondine 内联 SVG（.ondine-diagram）。
+const WRAP_SELECTOR = '.ondine-diagram';
 const DIALOG_CLASS = 'mermaid-zoom-dialog';
 const STAGE_CLASS = 'mermaid-zoom-stage';
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 4;
 const EDGE_PADDING = 48;
-// 内联预览按 10px 字缩放（mermaid 原始字号 16px）；对话框里仍按 100% / 16px 打开。
-const INLINE_SCALE = 10 / 16;
+// 混合策略 C：宽度 ≤ 900px 的图自适应完整展示；超宽图（如 1973px 时序图）按 10px 字宽缩放并框内滚动。
+const WIDE_THRESHOLD = 900;
+// ondine 编译期默认字号为 14px，内联超宽图按 10px 字缩放；弹窗里仍按 100% / 14px 打开。
+const INLINE_SCALE = 10 / 14;
 
 let started = false;
 let dialog: HTMLDialogElement | null = null;
@@ -77,7 +80,7 @@ function ensureDialog(): void {
     '<button type="button" data-zoom="in" aria-label="放大">+</button>',
     '<button type="button" data-zoom="close" aria-label="关闭">×</button>',
     '</div>',
-    `<div class="${STAGE_CLASS}" data-v-mermaid></div>`,
+    `<div class="${STAGE_CLASS} ondine-diagram"></div>`,
   ].join('');
   document.body.append(dialog);
   stage = dialog.querySelector<HTMLElement>(`.${STAGE_CLASS}`);
@@ -208,12 +211,10 @@ async function open(wrap: Element): Promise<void> {
 }
 
 function updateScrollState(wrap: HTMLElement): void {
-  const container = wrap.parentElement;
-  if (!container?.hasAttribute('data-v-mermaid-container')) return;
-  container.dataset.mermaidZoomable = 'true';
-  const scrollable =
-    wrap.scrollHeight > wrap.clientHeight + 2 || wrap.scrollWidth > wrap.clientWidth + 2;
-  container.dataset.mermaidScrollable = scrollable ? 'true' : 'false';
+  wrap.dataset.mermaidZoomable = 'true';
+  const verticallyScrollable =
+    wrap.dataset.diagramMode === 'wide' && wrap.scrollHeight > wrap.clientHeight + 2;
+  wrap.dataset.mermaidScrollable = verticallyScrollable ? 'true' : 'false';
 }
 
 function updateAllScrollStates(): void {
@@ -231,11 +232,13 @@ function decorate(): void {
     const svg = wrap.querySelector('svg');
     if (!(svg instanceof SVGSVGElement)) continue;
     const { width } = naturalSize(svg);
-    if (width) {
-      // Vocs 给 svg 设 width=100%，只解 max-width 仍会被容器压扁；按 10px 字显式设宽。
-      svg.style.width = `${width * INLINE_SCALE}px`;
+    if (width > WIDE_THRESHOLD) {
+      wrap.dataset.diagramMode = 'wide';
+      svg.style.width = `${Math.round(width * INLINE_SCALE)}px`;
       svg.style.maxWidth = 'none';
       svg.style.height = 'auto';
+    } else {
+      wrap.dataset.diagramMode = 'fit';
     }
     wrap.dataset.mermaidZoomReady = 'true';
     wrap.tabIndex = 0;

@@ -5,15 +5,15 @@
   "type": "module",
   "description": "Electron React Template 解法文档站（Vocs）",
   "scripts": {
-    "dev": "node --import ./scripts/vocs-windows-fix.mjs ./node_modules/vocs/dist/cli.js dev --port 5174 --host",
-    "build": "node --import ./scripts/vocs-windows-fix.mjs ./node_modules/vocs/dist/cli.js build"
+    "dev": "vocs dev --port 5174 --host",
+    "build": "vocs build"
   },
   "dependencies": {
     "@panzoom/panzoom": "^4.6.2",
-    "mermaid": "^11.0.0",
+    "firebase": "^13.5.1",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "vocs": "^2.12.0",
+    "vocs": "^2.14.1",
     "waku": "1.0.0-rc.4"
   },
   "devDependencies": {
