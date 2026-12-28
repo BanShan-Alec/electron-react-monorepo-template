@@ -5,7 +5,7 @@ declare global {
   interface Window {
     __tabViewTransitions?: Array<{
       types: string[];
-      animationNames: string[];
+      panelAnimations: Array<{ name: string; duration: number }>;
     }>;
   }
 }
@@ -24,14 +24,16 @@ test.describe('Tab 切换与托盘恢复', () => {
           const transition = original(options);
           const types = Array.isArray(options) ? [] : (options.types ?? []);
           void transition.ready.then(() => {
-            const forwardName = getComputedStyle(
-              document.documentElement,
-              '::view-transition-new(app-tab-panel)',
-            ).animationName;
-            window.__tabViewTransitions?.push({
-              types: [...types],
-              animationNames: [forwardName],
+            const panelAnimations = document.getAnimations().flatMap((anim) => {
+              const cssAnim = anim as CSSAnimation;
+              const effect = anim.effect as (KeyframeEffect & { pseudoElement?: string }) | null;
+              const pseudo = effect?.pseudoElement ?? '';
+              const name = cssAnim.animationName ?? '';
+              return pseudo.startsWith('::view-transition-') && name.startsWith('tab-panel-')
+                ? [{ name, duration: Number(effect?.getTiming().duration ?? 0) }]
+                : [];
             });
+            window.__tabViewTransitions?.push({ types: [...types], panelAnimations });
           });
           return transition;
         }) as Document['startViewTransition'];
@@ -42,12 +44,17 @@ test.describe('Tab 切换与托盘恢复', () => {
       await expect
         .poll(() =>
           ctx.page.evaluate(() =>
-            (window.__tabViewTransitions ?? []).filter((item) =>
-              item.types.includes('tab-forward'),
-            ),
+            (window.__tabViewTransitions ?? [])
+              .filter((item) => item.types.includes('tab-forward'))
+              .map((item) => item.panelAnimations),
           ),
         )
-        .toEqual([{ types: ['tab-forward'], animationNames: ['tab-panel-enter-right'] }]);
+        .toEqual([
+          expect.arrayContaining([
+            { name: 'tab-panel-exit-left', duration: 200 },
+            { name: 'tab-panel-enter-right', duration: 200 },
+          ]),
+        ]);
 
       await ctx.page.getByRole('tab', { name: '总览看板' }).click();
       await expect

@@ -89,18 +89,18 @@ self.addEventListener('fetch', (event) => {
 
 ## 3. 桌面端避坑注意事项
 
-| 避坑要点                       | 事故表现与原因                                                             | 本仓库对齐方案                                                                                                    |
-| :----------------------------- | :------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
-| **首次访问 SW 未控制页面**     | 首屏 HTML/JS/CSS 不会被 `fetch` 事件截到，断网后首屏缺资源                 | SW ready 后页面通过 `CACHE_URLS` 回传当前页 HTML 与已加载资源，由 SW 主动缓存                                     |
-| **GH Pages `max-age=600`**     | 在线时 10 分钟内可能不拿新 HTML；`sw.js` 也可能被 HTTP 缓存                | 注册配置 `updateViaCache: 'none'`；导航请求显式带 `cache: 'no-cache'`                                             |
-| **Cache Storage 是 origin 级** | `caches.keys()` 会列出同 origin 其他 GH Pages 项目缓存，全删会误伤         | 缓存名前缀从 `registration.scope` 推导（`CACHE_PREFIX`），`activate` 只清理本前缀旧版本                           |
-| **dev 注册会缓存 Vocs HMR**    | 本地开发时热更新请求被 SW 缓存挡住                                         | `vocs.config.ts` 按 `isDev` 判断，仅生产构建注入 SW 注册脚本                                                      |
-| **keep-alive 不自动更新**      | 应用内切 tab 只用 `invisible` 隐藏 iframe，SW/新 HTML 不会自动刷新         | SW 只保证重载与离线路径；获取最新内容需点击重试重载 iframe 或重启应用                                             |
-| **坏 SW 的恢复**               | SW 持久化在 Electron session 中，线上修好后客户端仍可能跑旧 SW             | 升级 `VERSION` 配合 `skipWaiting()` + `clients.claim()` 覆盖；必要时清理站点数据                                  |
-| **iframe 嵌入宿主解耦**        | 依赖宿主向 URL 拼接 `?embed=true` 易产生跨进程参数与时序耦合               | `vocs.config.ts` 通过 `window.self !== window.top` 自感知嵌入并加 `.is-embedded` 类隐藏冗余顶栏                   |
-| **埋点域被拦截时静默丢数据**   | 统计脚本与上报接口被代理拦截规则、广告插件或受限网络重置连接，面板长期为 0 | `isSupported()` 与 `try-catch` 保证阅读不受影响；看报表先确认上报域可达，并优先看实时报表而非有汇总延迟的标准卡片 |
-| **前端路由切页不计新 PV**      | 初始化只记首屏浏览，侧栏 SPA 切页不触发新 `page_view`，阅读量偏低          | 本仓当前仅统计完整页面加载 PV；如需精确 SPA 浏览量，应监听路由变化手动补发事件                                    |
-| **派生项目沿用他人配置**       | 埋点配置写死了模板项目的 ID，fork 后访客数据会报进原作者后台               | 仅生产构建上报；fork 保留文档站时先替换为自有项目 ID（或按派生指南移除埋点）                                      |
+| 避坑要点                       | 事故表现与原因                                                                                               | 本仓库对齐方案                                                                                                    |
+| :----------------------------- | :----------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| **首次访问 SW 未控制页面**     | 首屏 HTML/JS/CSS 不会被 `fetch` 事件截到，断网后首屏缺资源                                                   | SW ready 后页面通过 `CACHE_URLS` 回传当前页 HTML 与已加载资源，由 SW 主动缓存                                     |
+| **GH Pages `max-age=600`**     | 在线时 10 分钟内可能不拿新 HTML；`sw.js` 也可能被 HTTP 缓存                                                  | 注册配置 `updateViaCache: 'none'`；导航请求显式带 `cache: 'no-cache'`                                             |
+| **Cache Storage 是 origin 级** | `caches.keys()` 会列出同 origin 其他 GH Pages 项目缓存，全删会误伤                                           | 缓存名前缀从 `registration.scope` 推导（`CACHE_PREFIX`），`activate` 只清理本前缀旧版本                           |
+| **dev 注册会缓存 Vocs HMR**    | 本地开发时热更新请求被 SW 缓存挡住                                                                           | `vocs.config.ts` 按 `isDev` 判断，仅生产构建注入 SW 注册脚本                                                      |
+| **keep-alive 不自动更新**      | 应用内切 tab 用 `<Activity mode="hidden">`（`display: none`）隐藏 iframe，DOM 保留故 SW/新 HTML 不会自动刷新 | SW 只保证重载与离线路径；获取最新内容需点击重试重载 iframe 或重启应用                                             |
+| **坏 SW 的恢复**               | SW 持久化在 Electron session 中，线上修好后客户端仍可能跑旧 SW                                               | 升级 `VERSION` 配合 `skipWaiting()` + `clients.claim()` 覆盖；必要时清理站点数据                                  |
+| **iframe 嵌入宿主解耦**        | 依赖宿主向 URL 拼接 `?embed=true` 易产生跨进程参数与时序耦合                                                 | `vocs.config.ts` 通过 `window.self !== window.top` 自感知嵌入并加 `.is-embedded` 类隐藏冗余顶栏                   |
+| **埋点域被拦截时静默丢数据**   | 统计脚本与上报接口被代理拦截规则、广告插件或受限网络重置连接，面板长期为 0                                   | `isSupported()` 与 `try-catch` 保证阅读不受影响；看报表先确认上报域可达，并优先看实时报表而非有汇总延迟的标准卡片 |
+| **前端路由切页不计新 PV**      | 初始化只记首屏浏览，侧栏 SPA 切页不触发新 `page_view`，阅读量偏低                                            | 本仓当前仅统计完整页面加载 PV；如需精确 SPA 浏览量，应监听路由变化手动补发事件                                    |
+| **派生项目沿用他人配置**       | 埋点配置写死了模板项目的 ID，fork 后访客数据会报进原作者后台                                                 | 仅生产构建上报；fork 保留文档站时先替换为自有项目 ID（或按派生指南移除埋点）                                      |
 
 - **跨源 iframe 的安全与沙箱前提**：文档站能在 Electron 内嵌 iframe 正常注册 SW，依赖宿主侧保留 `allow-same-origin` 以及主进程只向 `mainFrame` 注入 CSP 并放行文档站 `frame-src`，策略配置见 [内容安全策略（CSP）](/security/csp)。
 

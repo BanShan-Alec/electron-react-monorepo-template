@@ -107,37 +107,67 @@
     scrollbar-gutter: stable;
   }
 
-  /* Tab 内容切换（React <ViewTransition> update + transition type） */
-  ::view-transition-old(.app-tab-panel-forward),
-  ::view-transition-old(.app-tab-panel-backward),
-  ::view-transition-new(.app-tab-panel-forward),
-  ::view-transition-new(.app-tab-panel-backward) {
-    animation-duration: 180ms;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    animation-fill-mode: both;
+  /* 只让面板边界参与过渡：关掉浏览器默认全屏 root 交叉淡化（避免盖住 Tab 滑动并拖慢收尾），快照层不拦截点击 */
+  :root {
+    view-transition-name: none;
   }
 
-  ::view-transition-old(.app-tab-panel-forward) {
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-group(root) {
+    animation: none;
+  }
+
+  /* Tab 面板进出（React <Activity> 显隐 + <ViewTransition> enter/exit），统一 200ms 无默认 group 拖尾 */
+  ::view-transition-group(.tab-panel-enter-right),
+  ::view-transition-group(.tab-panel-enter-left),
+  ::view-transition-group(.tab-panel-exit-left),
+  ::view-transition-group(.tab-panel-exit-right) {
+    animation: none;
+  }
+
+  ::view-transition-image-pair(.tab-panel-enter-right),
+  ::view-transition-image-pair(.tab-panel-enter-left),
+  ::view-transition-image-pair(.tab-panel-exit-left),
+  ::view-transition-image-pair(.tab-panel-exit-right) {
+    animation-duration: 200ms;
+  }
+
+  ::view-transition-old(.tab-panel-exit-left),
+  ::view-transition-old(.tab-panel-exit-right),
+  ::view-transition-new(.tab-panel-enter-right),
+  ::view-transition-new(.tab-panel-enter-left) {
+    animation-duration: 200ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(.tab-panel-exit-left) {
     animation-name: tab-panel-exit-left;
   }
 
-  ::view-transition-new(.app-tab-panel-forward) {
+  ::view-transition-new(.tab-panel-enter-right) {
     animation-name: tab-panel-enter-right;
   }
 
-  ::view-transition-old(.app-tab-panel-backward) {
+  ::view-transition-old(.tab-panel-exit-right) {
     animation-name: tab-panel-exit-right;
   }
 
-  ::view-transition-new(.app-tab-panel-backward) {
+  ::view-transition-new(.tab-panel-enter-left) {
     animation-name: tab-panel-enter-left;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    ::view-transition-old(.app-tab-panel-forward),
-    ::view-transition-old(.app-tab-panel-backward),
-    ::view-transition-new(.app-tab-panel-forward),
-    ::view-transition-new(.app-tab-panel-backward) {
+    ::view-transition-old(.tab-panel-exit-left),
+    ::view-transition-old(.tab-panel-exit-right),
+    ::view-transition-new(.tab-panel-enter-right),
+    ::view-transition-new(.tab-panel-enter-left) {
       animation: none;
     }
   }
@@ -146,27 +176,27 @@
 @keyframes tab-panel-exit-left {
   to {
     opacity: 0;
-    transform: translateX(-16px);
+    transform: translateX(-36px);
   }
 }
 
 @keyframes tab-panel-enter-right {
   from {
     opacity: 0;
-    transform: translateX(16px);
+    transform: translateX(36px);
   }
 }
 
 @keyframes tab-panel-exit-right {
   to {
     opacity: 0;
-    transform: translateX(16px);
+    transform: translateX(36px);
   }
 }
 
 @keyframes tab-panel-enter-left {
   from {
     opacity: 0;
-    transform: translateX(-16px);
+    transform: translateX(-36px);
   }
 }
