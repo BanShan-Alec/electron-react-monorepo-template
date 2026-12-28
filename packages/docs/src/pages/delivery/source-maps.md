@@ -65,7 +65,7 @@ sentryVitePlugin({
 
 ### 第三道防线：打包阶段绝对排除兜底
 
-即使本地构建因无 Token 保留了 `.map`，`build/electron-builder.ts` 的 `files`（以及 `getListOfFilesFromEachWorkspace` 内部拼接的 `filter`）也会硬性排除 `**/*.map` 与各类 `.d.ts` 声明文件，确保不会进入 `app.asar`（完整打包配置见 [应用打包（Electron Builder）](/delivery/packaging)）。
+即使本地构建因无 Token 保留了 `.map`，`build/electron-builder.ts` 的 `files`（以及 `getListOfFilesFromEachWorkspace` 内部拼接的 `filter`）也会硬性排除 `**/*.map` 与各类 `.d.ts` 声明文件，确保不会进入 `app.asar`（完整打包配置见 [应用打包（Electron Builder）](/delivery/electron-builder)）。
 
 → 源码：[build/electron-builder.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/build/electron-builder.ts)
 
@@ -97,5 +97,5 @@ sentryVitePlugin({
 
 ## 延伸阅读
 
-- 想看完整的三平台打包配置、安装包命名规则与二进制安全熔丝设置 → 见 [应用打包（Electron Builder）](/delivery/packaging)
-- 想看上线后主进程与渲染进程如何捕获并上报崩溃异常 → 见 [崩溃上报（Sentry）](/main/crash-reporting)
+- 想看完整的三平台打包配置、安装包命名规则与二进制安全熔丝设置 → 见 [应用打包（Electron Builder）](/delivery/electron-builder)
+- 想看上线后主进程与渲染进程如何捕获并上报崩溃异常 → 见 [崩溃上报（Sentry）](/main/sentry)

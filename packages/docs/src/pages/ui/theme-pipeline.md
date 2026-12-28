@@ -52,7 +52,7 @@ flowchart LR
 
 → 源码：[packages/renderer/src/stores/useAppStore.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/stores/useAppStore.ts)
 
-zustand 只持有运行态并拆成两层：`themeMode` 是用户偏好三态（`'system' | 'light' | 'dark'`），`resolvedTheme` 是即时解析后的具体明暗（`'light' | 'dark'`）。持久化唯一归属主进程 ConfigStore（见 [配置持久化](/main/config-persistence)），渲染层刷新后靠 `config:get` 重建。
+zustand 只持有运行态并拆成两层：`themeMode` 是用户偏好三态（`'system' | 'light' | 'dark'`），`resolvedTheme` 是即时解析后的具体明暗（`'light' | 'dark'`）。持久化唯一归属主进程 ConfigStore（见 [配置持久化](/main/electron-store)），渲染层刷新后靠 `config:get` 重建。
 
 ### 传播：先落盘，再广播，双通道收敛
 
@@ -144,7 +144,7 @@ export function useTheme() {
 ## 延伸阅读
 
 - 想看静态色阶派生与三层 CSS Token 映射 → 见 [设计规范与令牌](/ui/design-tokens)
-- 想看 Ant Design 全局组件库配置与嵌套顺序 → 见 [组件库（Ant Design）](/ui/antd)
+- 想看 Ant Design 全局组件库配置与嵌套顺序 → 见 [组件库（Ant Design）](/ui/ant-design)
 - 想看渲染层全局状态订阅约束与业务分层 → 见 [全局状态（Zustand）](/ui/zustand)
-- 想看用户偏好配置文件落盘与损坏自愈 → 见 [配置持久化](/main/config-persistence)
+- 想看用户偏好配置文件落盘与损坏自愈 → 见 [配置持久化](/main/electron-store)
 - 想看自定义标题栏控制按钮配色与拖拽区避让 → 见 [原生窗口体验（WCO）](/ui/wco)

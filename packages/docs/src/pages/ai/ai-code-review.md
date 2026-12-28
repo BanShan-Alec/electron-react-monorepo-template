@@ -83,6 +83,6 @@ jobs:
 ## 延伸阅读
 
 - 想看大需求如何按 `spec/<slug>` 与 `closing/<slug>` 拆分成多 PR 推进、收口与验收 → 见 [多 PR 规格交付](/ai/implement-spec)
-- 想看 PR 分层门禁与五项并发检查详情 → 见 [CI 并行门禁](/delivery/ci-gates)
-- 想看提交信息中文校验与自动生成更新日志的格式规范 → 见 [提交信息规范](/engineering/commit-convention)
+- 想看 PR 分层门禁与五项并发检查详情 → 见 [CI 并行门禁](/delivery/github-actions)
+- 想看提交信息中文校验与自动生成更新日志的格式规范 → 见 [提交信息规范](/engineering/commitlint)
 - 想看本地 PR 命令配方与二次核验纪律 → 见 [pr-review SKILL.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.agents/skills/pr-review/SKILL.md)

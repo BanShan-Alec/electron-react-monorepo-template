@@ -133,6 +133,6 @@ public async cancel(): Promise<UpdaterSnapshot> {
 
 ## 延伸阅读
 
-- 想看打包阶段如何补写 `app-update.yml` 以及安装包命名约定 → 见 [应用打包（Electron Builder）](/delivery/packaging)
+- 想看打包阶段如何补写 `app-update.yml` 以及安装包命名约定 → 见 [应用打包（Electron Builder）](/delivery/electron-builder)
 - 想看新版本安装包和差量更新索引文件如何自动上传到 GitHub Release → 见 [发版流水线（Release Pipeline）](/delivery/release-pipeline)
 - 想看打包完成后如何校验 `app-update.yml` 存在并做真实启动冒烟 → 见 [产物冒烟测试（Artifact Smoke）](/testing/artifact-smoke)

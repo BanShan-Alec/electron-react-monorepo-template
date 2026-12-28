@@ -68,7 +68,7 @@ describe('Performance Benchmark (Spec §6)', () => {
 
 ### 独立执行与日常门禁隔离
 
-`vitest.config.ts` 通过 `process.env.BENCHMARK === 'true'` 切换测试匹配范围：日常 `pnpm test` 显式排除 `packages/main/tests/benchmark/**`，仅在执行以下命令时独立跑通性能基线（Vitest 通用配置结构见 [单元测试（Vitest）](/testing/unit-tests)）。
+`vitest.config.ts` 通过 `process.env.BENCHMARK === 'true'` 切换测试匹配范围：日常 `pnpm test` 显式排除 `packages/main/tests/benchmark/**`，仅在执行以下命令时独立跑通性能基线（Vitest 通用配置结构见 [单元测试（Vitest）](/testing/vitest)）。
 
 推荐在本地空闲 CPU 环境下执行以下命令以获取稳定基准数据：
 
@@ -95,5 +95,5 @@ pnpm test:bench   # 等价于 cross-env BENCHMARK=true vitest run
 
 ## 延伸阅读
 
-- 想看全仓单元测试通用配置及各包日常门禁运行方式 → 见 [单元测试（Vitest）](/testing/unit-tests)
-- 想看跨进程链路追踪的上下文传播、采样与日志落盘机制 → 见 [全链路追踪（W3C Trace）](/main/tracing)
+- 想看全仓单元测试通用配置及各包日常门禁运行方式 → 见 [单元测试（Vitest）](/testing/vitest)
+- 想看跨进程链路追踪的上下文传播、采样与日志落盘机制 → 见 [全链路追踪（W3C Trace）](/main/w3c-trace)

@@ -8,7 +8,7 @@ description: 通过诊断卡片唤起日志目录，利用 W3C trace_id 串联 r
 
 > **TL;DR**：通过应用内「打开日志目录」一键定位平台日志文件夹，先从 `renderer-<window>.log` 提取报错行的 `trace_id`，再到 `main.log` 与 `traces.ndjson` 检索同 ID，即可拼出完整跨端调用证据链。
 
-想看日志分文件轮转、脱敏与限流的底层实现？直接看 [本地日志（Electron Log）](/main/logging)。
+想看日志分文件轮转、脱敏与限流的底层实现？直接看 [本地日志（Electron Log）](/main/electron-log)。
 
 ## 1. 为什么这样排查桌面端日志
 
@@ -101,11 +101,11 @@ if (traceMarker) {
 ## 3. 桌面端避坑注意事项
 
 - **严禁裸写 `console.log` 替代 `window.logger`**：只有通过 Preload 暴露的 `logger.info` / `logger.error` 才会经 `DIAGNOSTICS_LOG` 通道落盘；开发态调试日志若未走 `logger`，生产排障时将完全丢失。
-- **警惕 `Dropped N renderer log line(s)` 限流告警**：如果在 `main.log` 发现该 `warn`（来自 `DiagnosticsService` 滑窗节流器，详见 [本地日志](/main/logging)），说明渲染端存在每秒超过限流阈值的高频刷屏（常见于 `useEffect` 依赖死循环）。
+- **警惕 `Dropped N renderer log line(s)` 限流告警**：如果在 `main.log` 发现该 `warn`（来自 `DiagnosticsService` 滑窗节流器，详见 [本地日志](/main/electron-log)），说明渲染端存在每秒超过限流阈值的高频刷屏（常见于 `useEffect` 依赖死循环）。
 - **勿在代码中写死日志路径**：不同系统日志目录位置各异，统一依赖 `LogManager.getLogDirectory()` 与 `shell.openPath(dir)` 定位与打开，并按 `trace_id` 而非毫秒时间戳对齐跨端日志。
 
 ## 延伸阅读
 
 - 想在 DevTools 里实时查看每条 IPC 的入参、出参、耗时瀑布与 `traceId` → 见 [IPC 调试面板（IPC DevTools）](/dx/ipc-devtools)
-- 想看日志如何按文件大小自动轮转、过滤敏感字段并限流保护 → 见 [本地日志](/main/logging)
-- 想看跨进程调用上下文如何注入、续接并记录耗时跨度 → 见 [全链路追踪](/main/tracing)
+- 想看日志如何按文件大小自动轮转、过滤敏感字段并限流保护 → 见 [本地日志](/main/electron-log)
+- 想看跨进程调用上下文如何注入、续接并记录耗时跨度 → 见 [全链路追踪](/main/w3c-trace)

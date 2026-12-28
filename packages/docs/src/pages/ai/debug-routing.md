@@ -87,6 +87,6 @@ const electronApp = await electron.launch({
 
 ## 延伸阅读
 
-- 想看 `9222` 渲染调试端口与 `9229` 主进程断点端口的 `.env` 开关机制 → 见 [远程调试端口（CDP）](/dx/debug-port)
-- 想看 Playwright Worker 复用夹具与 5 秒进程树强杀设计 → 见 [端到端测试（Playwright）](/testing/e2e-electron)
+- 想看 `9222` 渲染调试端口与 `9229` 主进程断点端口的 `.env` 开关机制 → 见 [远程调试端口（CDP）](/dx/cdp)
+- 想看 Playwright Worker 复用夹具与 5 秒进程树强杀设计 → 见 [端到端测试（Playwright）](/testing/playwright)
 - 想看本仓库的三层 AI 规则路由与机器门禁协作体系 → 见 [与 AI 协作（AI Collaboration）](/introduction/ai-collaboration)

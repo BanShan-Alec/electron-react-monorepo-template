@@ -70,7 +70,7 @@ function CounterFeature() {
 export { CounterFeature };
 ```
 
-壳层 `App.tsx` 按 Tab 缓存策略组合编排页面入口（看板 `<Activity>` 常驻、调用链路条件挂载、文档站 `visibility` 常驻），具体路由协议、兜底重定向与多窗口路由隔离见 [路由（Router）](/ui/wouter)。
+壳层 `App.tsx` 按 Tab 缓存策略组合编排页面入口（看板 `<Activity>` 常驻、调用链路条件挂载、文档站 `visibility` 常驻），具体路由协议、兜底重定向与多窗口路由隔离见 [路由（Router）](/ui/router)。
 
 ## 3. 桌面端避坑注意事项
 
@@ -81,6 +81,6 @@ export { CounterFeature };
 
 ## 延伸阅读
 
-- 想看应用主界面如何通过路由装配各功能页面、处理子窗口路径隔离 → 见 [路由（Router）](/ui/wouter)
+- 想看应用主界面如何通过路由装配各功能页面、处理子窗口路径隔离 → 见 [路由（Router）](/ui/router)
 - 想看单个组件文件夹内部的七段式代码分区、异步请求约束与监听清理 → 见 [React 组件编写规范（React Conventions）](/architecture/react-conventions)
 - 想看多个页面间如何共享全局界面状态及持久化规则 → 见 [全局状态（Zustand）](/ui/zustand)

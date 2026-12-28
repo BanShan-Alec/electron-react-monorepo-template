@@ -167,4 +167,4 @@ this.contextMenu = Menu.buildFromTemplate([
 
 - 想看用户首次点击关闭按钮时，页面弹窗如何询问并记住用户的选择 → 见 [首次关闭确认](/ui/close-confirmation)
 - 想看本地开发启动时如何检查端口占用并避免重复拉起开发实例 → 见 [启动预检](/dx/startup-preflight)
-- 想看托盘常驻、开机自启等用户偏好如何做校验与磁盘持久化 → 见 [配置持久化](/main/config-persistence)
+- 想看托盘常驻、开机自启等用户偏好如何做校验与磁盘持久化 → 见 [配置持久化](/main/electron-store)

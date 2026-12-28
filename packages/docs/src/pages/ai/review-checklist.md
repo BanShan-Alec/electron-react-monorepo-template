@@ -47,7 +47,7 @@ export type CloseBehaviorChoice = z.infer<typeof closeBehaviorChoiceSchema>;
 - **Feature 边界与请求纪律**：外部只能从 `features/<domain>/index.tsx` 导入入口组件；异步请求必须通过 `useIpc(IPC_CHANNELS.<KEY>)` 或 `useManualRequest`（强制 `manual: true`），推送事件必须通过 `subscribeIpc(IPC_CHANNELS.<KEY>, cb)` 订阅，严禁在组件或 Hook 内裸写 `window.api[...]`；仅 `useManualRequest.ts` 本身在 Biome 配置中获得 `noRestrictedImports` 豁免。
 - **组件结构与七段式顺序**：组件采用一组件一文件夹 `Xxx/index.tsx`、具名 `export interface XxxProps` 与 `export const Xxx = memo(_Xxx)`；函数体严格保持「解构 ➔ State ➔ IO ➔ 派生 ➔ Handlers ➔ Effect ➔ JSX」单向顺序，不倒置；常量与纯函数提取至组件外部。
 - **React Compiler 与 Ant Design 优先**：禁止 AI 机械套用样板式 `useMemo` / `useCallback`，严禁在 render 期读写 `ref.current`；优先复用 Ant Design 与仓库封装组件（状态点用 `<Badge>`、标签用 `<StatusTag>`、按钮加载用 `<Button loading>`），无边框拖拽区上方浮层根节点须挂 `.no-drag`。
-- **提交信息含简体中文**：Commit subject 必须含简体中文且匹配 Conventional Commits 类型枚举（见 [提交信息规范](/engineering/commit-convention)）。
+- **提交信息含简体中文**：Commit subject 必须含简体中文且匹配 Conventional Commits 类型枚举（见 [提交信息规范](/engineering/commitlint)）。
 
 → 源码：[commitlint.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/commitlint.config.ts)（节选）
 
@@ -88,4 +88,4 @@ const Configuration: UserConfig = {
 
 - 想看人机协作的三层规则路由与初始化提示词写法 → 见 [与 AI 协作](/introduction/ai-collaboration)
 - 想看新增跨端功能从契约到界面的四步标准开发顺序 → 见 [全栈端到端功能开发](/ai/fullstack-sop)
-- 想看 OpenCodeReview 覆盖裁决、分支分层与本地安全合入护栏 → 见 [AI 评审闭环](/ai/review-loop)
+- 想看 OpenCodeReview 覆盖裁决、分支分层与本地安全合入护栏 → 见 [AI 评审闭环](/ai/ai-code-review)

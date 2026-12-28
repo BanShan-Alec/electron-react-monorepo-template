@@ -80,5 +80,5 @@ function resolveTheme(mode: ThemeMode): ResolvedTheme {
 
 - 想看主题模式怎么跨进程同步、系统浅深色切换怎么实时生效 → 见 [主题链路](/ui/theme-pipeline)
 - 想看语言偏好怎么映射到对应语种并按需加载翻译词条 → 见 [国际化](/ui/i18n)
-- 想看主题与语言偏好怎么持久化到本地配置文件并在多窗口间同步 → 见 [配置持久化](/main/config-persistence)
+- 想看主题与语言偏好怎么持久化到本地配置文件并在多窗口间同步 → 见 [配置持久化](/main/electron-store)
 - 想看各业务模块自己的局部状态怎么管理，避免塞进全局状态库 → 见 [功能域组织](/architecture/feature-domains) 与 [React 组件编写规范](/architecture/react-conventions)

@@ -144,5 +144,5 @@ export async function invokeTraced<R = unknown, T = unknown>(
 
 ## 延伸阅读
 
-- 想看主进程、渲染窗口和追踪日志如何分文件落盘、轮转以及限流防刷爆 → 见 [本地日志](/main/logging)
+- 想看主进程、渲染窗口和追踪日志如何分文件落盘、轮转以及限流防刷爆 → 见 [本地日志](/main/electron-log)
 - 想看拿到报错返回的 `traceId` 后如何联查日志文件来定位问题 → 见 [日志与链路排查](/dx/log-troubleshooting)

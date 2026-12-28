@@ -8,7 +8,7 @@ description: 单一所有者速查表：明确应用身份、构建脚手架、�
 
 > **TL;DR**：每个配置项只允许一个所有者（Single Owner）——应用身份在根 `package.json`、构建入口在 `scripts/build.ts` 与 `build/`、环境差异与开发端口在根 `.env`（由 `scripts/dev.ts` 编排）、共享常量在 `packages/shared`、用户偏好在 `userData/config.json`。
 
-想看用户偏好落盘、损坏自愈与新增配置项的完整代码链路？直接看 [配置持久化（Electron Store）](/main/config-persistence)。
+想看用户偏好落盘、损坏自愈与新增配置项的完整代码链路？直接看 [配置持久化（Electron Store）](/main/electron-store)。
 
 ## 1. 为什么先查配置归属（六层所有权法则）
 
@@ -16,7 +16,7 @@ description: 单一所有者速查表：明确应用身份、构建脚手架、�
 
 - **随代码仓库走的产品身份与安全阈值**（如 `productName`、外链域名白名单、窗口几何常数）写入根 `package.json` 或 `packages/shared`，禁止下放 `.env` 造成环境漂移。
 - **随部署或构建环境变化的开关与地址**（如 `EL_API_BASE_URL`、`MAX_ASAR_SIZE_MB`、`EL_SENTRY_DSN`）写入根 `.env`，其中 `EL_*` 经 [环境变量管理](/engineering/env-vars) 入口回填 `process.env` 并白名单透传。
-- **用户在桌面端运行时可自由修改的偏好**（如主题、语言、托盘驻留）统一归入 `userData/config.json`，并经过 Zod 契约校验（见 [类型安全的 IPC 契约](/security/ipc-contract) 与 [托盘常驻、单实例与开机自启](/main/tray-single-instance)）。
+- **用户在桌面端运行时可自由修改的偏好**（如主题、语言、托盘驻留）统一归入 `userData/config.json`，并经过 Zod 契约校验（见 [类型安全的 IPC 契约](/security/ipc-contract) 与 [托盘常驻、单实例与开机自启](/main/tray-lifecycle)）。
 
 | 配置层级                | 存储载体                       | 包含范围                                                              | 生效机制与时机                  |
 | :---------------------- | :----------------------------- | :-------------------------------------------------------------------- | :------------------------------ |
@@ -40,12 +40,12 @@ description: 单一所有者速查表：明确应用身份、构建脚手架、�
 | **应用元信息单一真源** | 根 `package.json` ➔ `productName` / `author.name` / `author.url` / `license` / `repository.url` | 重新构建打包     | 由 `build/lib/app-identity.ts` 注入主进程 `__APP_DISPLAY__`，随 `AppRuntimeEnv.appInfo` 快照经 preload 透传 `window.__APP_ENV__`（渲染层单一读取来源，派生逻辑见 `renderer/src/lib/app-info.ts`）；缺字段构建立即报错                             |
 | **API 请求基础地址**   | 根 `.env` ➔ `EL_API_BASE_URL`                                                                   | 重启开发或重构建 | 运行期可通过同名 `EL_API_BASE_URL` 环境变量免打包覆盖（详见 [环境变量管理](/engineering/env-vars)）                                                                                                                                               |
 | **开发态渲染端口**     | 根 `.env` ➔ `DEV_RENDERER_PORT`                                                                 | 重启 `pnpm dev`  | 默认 `5173`；端口被占时预检交互式提示释放，并通过 `VITE_DEV_SERVER_URL` 告知主进程                                                                                                                                                                |
-| **主进程源码级断点**   | 根 `.env` ➔ `DEV_MAIN_INSPECT_PORT`                                                             | 取消注释并重启   | 启用后传入 `--inspect-brk=9229`，阻塞等待 IDE 调试器附加（见 [远程调试端口](/dx/debug-port)）                                                                                                                                                     |
+| **主进程源码级断点**   | 根 `.env` ➔ `DEV_MAIN_INSPECT_PORT`                                                             | 取消注释并重启   | 启用后传入 `--inspect-brk=9229`，阻塞等待 IDE 调试器附加（见 [远程调试端口](/dx/cdp)）                                                                                                                                                            |
 | **渲染层 CDP 端口**    | 根 `.env` ➔ `DEV_RENDERER_CDP_PORT`                                                             | 注释或留空即关闭 | 注释或留空后停止注入 `--remote-debugging-port` 与启动日志，[启动预检](/dx/startup-preflight) 不再探测该端口                                                                                                                                       |
-| **打包体积限制阈值**   | 根 `.env` ➔ `MAX_ASAR_SIZE_MB`                                                                  | 下次执行打包校验 | 由 `scripts/verify-postbuild.ts` 校验 `app.asar` 体积（默认 10MB，见 [分包与体积门禁](/security/bundle-budget)）                                                                                                                                  |
-| **Sentry 异常上报源**  | 根 `.env` ➔ `EL_SENTRY_DSN`                                                                     | 打包构建时生效   | 生产环境上传 SourceMap 需在 CI Secrets 配置 `SENTRY_AUTH_TOKEN`（见 [崩溃上报](/main/crash-reporting)）                                                                                                                                           |
+| **打包体积限制阈值**   | 根 `.env` ➔ `MAX_ASAR_SIZE_MB`                                                                  | 下次执行打包校验 | 由 `scripts/verify-postbuild.ts` 校验 `app.asar` 体积（默认 10MB，见 [分包与体积门禁](/security/chunk-asar)）                                                                                                                                     |
+| **Sentry 异常上报源**  | 根 `.env` ➔ `EL_SENTRY_DSN`                                                                     | 打包构建时生效   | 生产环境上传 SourceMap 需在 CI Secrets 配置 `SENTRY_AUTH_TOKEN`（见 [崩溃上报](/main/sentry)）                                                                                                                                                    |
 | **外链打开域名白名单** | `packages/shared/src/constants/security.ts`                                                     | 重新构建主进程   | 拦截非白名单外链通过系统浏览器打开，防范桌面端开放重定向风险                                                                                                                                                                                      |
-| **应用安装包图标**     | `build/resources/icon.{ico,icns,png}`                                                           | 重新打包生效     | 打包图标与运行期托盘资源的统一来源（打包细节见 [应用打包](/delivery/packaging)）                                                                                                                                                                  |
+| **应用安装包图标**     | `build/resources/icon.{ico,icns,png}`                                                           | 重新打包生效     | 打包图标与运行期托盘资源的统一来源（打包细节见 [应用打包](/delivery/electron-builder)）                                                                                                                                                           |
 | **默认窗口几何尺寸**   | `packages/shared/src/constants/window-geometry.ts`                                              | 重新构建主进程   | `MAX_WORK_AREA_WIDTH_RATIO`（95% 宽）与 `MAX_WORK_AREA_RATIO`（85% 高）同时约束主窗口（`DEFAULT_WINDOW_*` 1024×700）与更新窗口（`UPDATER_WINDOW_*` 700×460）；续启位置尺寸由 Chromium `Local State` 恢复（见 [窗口位置与尺寸](/ui/window-state)） |
 | **系统托盘图标与行为** | `packages/main/src/modules/tray.module.ts`                                                      | 重启主进程生效   | Windows 直传多 DPI `.ico`；macOS 刻意保留全彩品牌图标而非 Template 图，防止透明通道压成实心方块                                                                                                                                                   |
 
@@ -65,6 +65,6 @@ description: 单一所有者速查表：明确应用身份、构建脚手架、�
 
 - 想看环境变量如何分级加载、过滤并安全透传到渲染层 → 见 [环境变量管理](/engineering/env-vars)
 - 想看本地开发三路构建联动与生产预览退出清理机制 → 见 [开发编排](/dx/dev-orchestration)
-- 想看渲染层远程调试与主进程源码断点端口的开关方式 → 见 [远程调试端口](/dx/debug-port)
-- 想看用户偏好文件的校验重置与六处联动修改步骤 → 见 [配置持久化](/main/config-persistence)
+- 想看渲染层远程调试与主进程源码断点端口的开关方式 → 见 [远程调试端口](/dx/cdp)
+- 想看用户偏好文件的校验重置与六处联动修改步骤 → 见 [配置持久化](/main/electron-store)
 - 想看应用重启后如何自动恢复窗口位置与屏幕尺寸 → 见 [窗口位置与尺寸](/ui/window-state)

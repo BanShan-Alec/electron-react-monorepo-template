@@ -76,4 +76,4 @@ flowchart LR
 
 - 想看隔离桥如何通过白名单和入参校验把渲染层请求安全转发给主进程 → 见 [类型安全的 IPC 契约](/security/ipc-contract)
 - 想看如何通过内容安全策略限制外部脚本加载与外链跳转 → 见 [内容安全策略](/security/csp)
-- 想看主窗口与更新弹窗是如何分别拆分构建入口与独立页面的 → 见 [多窗口入口](/architecture/multi-window)
+- 想看主窗口与更新弹窗是如何分别拆分构建入口与独立页面的 → 见 [多窗口入口](/architecture/mpa)

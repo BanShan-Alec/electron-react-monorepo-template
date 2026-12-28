@@ -122,8 +122,8 @@ export function createStickyChannel<T>(channel: string): StickyEventSubscriber<T
 
 ## 延伸阅读
 
-- 想看主窗口与更新弹窗如何拆分成独立的物理页面入口 → 见 [多窗口入口（MPA）](/architecture/multi-window)
-- 想看用户偏好设置如何在本地持久化存储并在结构变更时安全重置 → 见 [配置持久化（Electron Store）](/main/config-persistence)
-- 想看跨进程 IPC 的 Channel-as-Key 架构、`invoke / sticky / event` 三类通道治理与消费原语 → 见 [IPC 通信与通道治理（IPC Channels）](/architecture/ipc-architecture)
+- 想看主窗口与更新弹窗如何拆分成独立的物理页面入口 → 见 [多窗口入口（MPA）](/architecture/mpa)
+- 想看用户偏好设置如何在本地持久化存储并在结构变更时安全重置 → 见 [配置持久化（Electron Store）](/main/electron-store)
+- 想看跨进程 IPC 的 Channel-as-Key 架构、`invoke / sticky / event` 三类通道治理与消费原语 → 见 [IPC 通信与通道治理（IPC Channels）](/architecture/ipc-channels)
 - 想看跨进程调用如何用参数校验与安全桥接暴露给渲染层 → 见 [类型安全的 IPC 契约（IPC Contract）](/security/ipc-contract)
-- 想看应用启动时如何衔接开屏动画与界面首帧消除白屏 → 见 [首屏体验（Startup Experience）](/ui/first-screen)
+- 想看应用启动时如何衔接开屏动画与界面首帧消除白屏 → 见 [首屏体验（Startup Experience）](/ui/startup-experience)

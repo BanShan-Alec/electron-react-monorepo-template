@@ -109,5 +109,5 @@ export function useIpc<P extends IpcInvokeChannel>(
 
 - 想看跨进程边界如何用 Zod 校验、沙箱隔离与 `Result<T>` 兜底防越权 → 见 [类型安全的 IPC 契约（IPC Contract）](/security/ipc-contract)
 - 想在开发态与打包态像 Network 面板一样实时查看每条 IPC 入参、出参与耗时 → 见 [IPC 调试面板（IPC DevTools）](/dx/ipc-devtools)
-- 想看主进程侧 Controller 校验、Service 解耦与集中注册细节 → 见 [分层架构（Controller / Service）](/architecture/layering)
-- 想看渲染进程如何按首帧、环境、激活与挂载时机分层接收初始状态 → 见 [渲染进程状态初始化（Renderer Initialization）](/architecture/renderer-hydration)
+- 想看主进程侧 Controller 校验、Service 解耦与集中注册细节 → 见 [分层架构（Controller / Service）](/architecture/controller-service)
+- 想看渲染进程如何按首帧、环境、激活与挂载时机分层接收初始状态 → 见 [渲染进程状态初始化（Renderer Initialization）](/architecture/renderer-initialization)

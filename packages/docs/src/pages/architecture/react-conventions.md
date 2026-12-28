@@ -49,7 +49,7 @@ src/components/ui/CodeHighlight/
     └── codeHighlight.ts     # 组件专属纯逻辑辅助模块
 ```
 
-`Xxx/index.tsx` 本身包含组件实现逻辑，并非只做 `export *` 重导出的桶文件；Biome `noBarrelFile` 规则说明与禁止双导出（Dual Export）约束见 [代码规范与风格（Biome）](/engineering/code-style)。
+`Xxx/index.tsx` 本身包含组件实现逻辑，并非只做 `export *` 重导出的桶文件；Biome `noBarrelFile` 规则说明与禁止双导出（Dual Export）约束见 [代码规范与风格（Biome）](/engineering/biome)。
 
 ### 七段式固定分区骨架
 
@@ -120,6 +120,6 @@ useEffect(() => {
 
 ## 延伸阅读
 
-- 想看全仓代码格式化、导入限制与禁止桶文件的检查规则 → 见 [代码规范与风格（Biome）](/engineering/code-style)
+- 想看全仓代码格式化、导入限制与禁止桶文件的检查规则 → 见 [代码规范与风格（Biome）](/engineering/biome)
 - 想看渲染层如何按业务功能域划分目录并隔离域间依赖 → 见 [功能域组织（Feature Domains）](/architecture/feature-domains)
-- 想看渲染进程如何按消费时机接收主进程的初始状态与事件重放 → 见 [渲染进程状态初始化（Renderer Initialization）](/architecture/renderer-hydration)
+- 想看渲染进程如何按消费时机接收主进程的初始状态与事件重放 → 见 [渲染进程状态初始化（Renderer Initialization）](/architecture/renderer-initialization)

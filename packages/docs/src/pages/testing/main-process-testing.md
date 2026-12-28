@@ -8,7 +8,7 @@ description: 将业务逻辑与系统依赖解耦，纯逻辑通过构造器依�
 
 > **TL;DR**：主进程单测无需拉起真实 Electron 运行时。Service 层通过 `UpdaterServiceDeps` 等构造器依赖注入实现脱壳测试；强依赖 `app` 事件的生命周期模块则用 Node 原生 `EventEmitter` 替代 `Electron.App`，配合 `vi.spyOn` 在模块边界打桩并及时复位，实现毫秒级稳定执行。
 
-想看全仓 Vitest 工程配置、各包测试命令与渲染层单测约定？直接看 [单元测试（Vitest）](/testing/unit-tests)。
+想看全仓 Vitest 工程配置、各包测试命令与渲染层单测约定？直接看 [单元测试（Vitest）](/testing/vitest)。
 
 ## 1. 怎么做到不拉起 Electron 窗口跑主进程单测
 
@@ -125,6 +125,6 @@ pnpm exec vitest run packages/main/tests/unit/updater-service.test.ts  # 单跑�
 
 ## 延伸阅读
 
-- 想看全仓单元测试配置文件、各子包测试范围与常用执行命令 → 见 [单元测试（Vitest）](/testing/unit-tests)
-- 想看主进程遥测链路追踪的性能预热采样与耗时基线门禁 → 见 [性能基线（Benchmark）](/testing/performance-baseline)
-- 想看需要真实窗口、托盘和系统级通信交互时的端到端测试方案 → 见 [端到端测试（Playwright）](/testing/e2e-electron)
+- 想看全仓单元测试配置文件、各子包测试范围与常用执行命令 → 见 [单元测试（Vitest）](/testing/vitest)
+- 想看主进程遥测链路追踪的性能预热采样与耗时基线门禁 → 见 [性能基线（Benchmark）](/testing/benchmark)
+- 想看需要真实窗口、托盘和系统级通信交互时的端到端测试方案 → 见 [端到端测试（Playwright）](/testing/playwright)

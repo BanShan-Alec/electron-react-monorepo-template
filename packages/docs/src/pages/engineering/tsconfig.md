@@ -107,5 +107,5 @@ description: "@app/tsconfig 提供 base/node/react 三档模板，根 tsconfig �
 
 ## 延伸阅读
 
-- 想看代码格式化、导入排序与禁止桶文件等静态检查规则 → 见 [代码规范与风格](/engineering/code-style)
+- 想看代码格式化、导入排序与禁止桶文件等静态检查规则 → 见 [代码规范与风格](/engineering/biome)
 - 想看渲染进程在运行期如何隔离系统原生权限与访问边界 → 见 [渲染进程沙箱](/security/sandbox)

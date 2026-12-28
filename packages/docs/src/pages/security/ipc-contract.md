@@ -8,7 +8,7 @@ description: 通道、入参与返回值在 @app/shared 统一定义，Zod 边�
 
 > **TL;DR**：通信通道、入参校验与统一响应结构全部收敛在 `@app/shared`；Zod Schema 在主进程 Controller 边界执行 `safeParse`，Preload 只通过 `contextBridge` 暴露白名单 `apiBridge` 与只写日志的 `loggerBridge`，绝不向渲染端泄露原生 `ipcRenderer`。
 
-想知道通道如何按 `invoke` / `sticky` / `event` 分类命名，以及渲染层如何用 `useIpc` / `callIpc` / `subscribeIpc` 写业务？直接看 [IPC 通信与通道治理（IPC Channels）](/architecture/ipc-architecture)。
+想知道通道如何按 `invoke` / `sticky` / `event` 分类命名，以及渲染层如何用 `useIpc` / `callIpc` / `subscribeIpc` 写业务？直接看 [IPC 通信与通道治理（IPC Channels）](/architecture/ipc-channels)。
 
 ## 1. 为什么默认 IPC 需要强契约与边界校验
 
@@ -103,13 +103,13 @@ contextBridge.exposeInMainWorld('logger', loggerBridge);
 - **入参类型由 `z.infer` 自动推导**：
   - TypeScript 类型直接从 Zod Schema 派生（如 `StepInput`），不在 `types/` 中手工抄写第二份接口，防止编译类型与运行时校验漂移。
 - **校验必须发生在 Controller 边界**：
-  - Service 只接收通过校验的数据，保持无 Electron/IPC 耦合，便于 Node 环境下直接做纯单元测试（详见 [分层架构](/architecture/layering)）。
+  - Service 只接收通过校验的数据，保持无 Electron/IPC 耦合，便于 Node 环境下直接做纯单元测试（详见 [分层架构](/architecture/controller-service)）。
 - **严禁暴露原始 `ipcRenderer` / `invokeTraced` 或绕过 `Result<T>`**：
-  - 禁止 `exposeInMainWorld('ipcRenderer', ipcRenderer)`，也不向 `window.api` 暴露裸 `invokeTraced`；所有请求-响应通道统一经 `invokeTraced` 与 `handleTraced` 返回 `Promise<Result<T>>`（`DIAGNOSTICS_LOG` 通过 `handleTraced(..., { schema: logInputSchema, trace: false })` 豁免 span 追踪但同样统一解包校验并返回 `Result<T>`，详见 [本地日志](/main/logging) 与 [全链路追踪](/main/tracing)）。
+  - 禁止 `exposeInMainWorld('ipcRenderer', ipcRenderer)`，也不向 `window.api` 暴露裸 `invokeTraced`；所有请求-响应通道统一经 `invokeTraced` 与 `handleTraced` 返回 `Promise<Result<T>>`（`DIAGNOSTICS_LOG` 通过 `handleTraced(..., { schema: logInputSchema, trace: false })` 豁免 span 追踪但同样统一解包校验并返回 `Result<T>`，详见 [本地日志](/main/electron-log) 与 [全链路追踪](/main/w3c-trace)）。
 
 ## 延伸阅读
 
-- 想看通道即键、三类通道选型与渲染层 `useIpc` / `callIpc` / `subscribeIpc` 治理规范 → 见 [IPC 通信与通道治理（IPC Channels）](/architecture/ipc-architecture)
-- 想看一次跨进程调用如何传递链路上下文并串联起日志记录 → 见 [全链路追踪](/main/tracing)
+- 想看通道即键、三类通道选型与渲染层 `useIpc` / `callIpc` / `subscribeIpc` 治理规范 → 见 [IPC 通信与通道治理（IPC Channels）](/architecture/ipc-channels)
+- 想看一次跨进程调用如何传递链路上下文并串联起日志记录 → 见 [全链路追踪](/main/w3c-trace)
 - 想看窗口的沙箱四件套隔离策略以及 Preload 脚本的权限边界 → 见 [渲染进程沙箱](/security/sandbox)
 - 想看新增一个跨端业务功能时四层代码该按什么顺序一步步落地 → 见 [全栈端到端功能开发](/ai/fullstack-sop)

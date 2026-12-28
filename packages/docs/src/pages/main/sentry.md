@@ -120,7 +120,7 @@ app.on('render-process-gone', (_event, webContents, details) => {
 ## 3. 桌面端避坑注意事项
 
 - **SourceMap 隔离不由运行时负责**：
-  - `hidden` SourceMap 生成、Vite 构建期上传与上传后物理删除由构建打包链保障，见 [源码映射隔离](/delivery/sourcemap)。
+  - `hidden` SourceMap 生成、Vite 构建期上传与上传后物理删除由构建打包链保障，见 [源码映射隔离](/delivery/source-maps)。
 - **开发态与未配 DSN 时全链路静默**：
   - 本地 `pnpm dev` 或未配置 `EL_SENTRY_DSN` 时双端均跳过初始化。排查“为何没收到报错”前先核实是否已打包且注入有效 DSN。
 - **前端忽略无害噪声（`ignoreErrors`）**：
@@ -130,6 +130,6 @@ app.on('render-process-gone', (_event, webContents, details) => {
 
 ## 延伸阅读
 
-- 想看打包期如何生成、上传并销毁 `.map` 文件以还原线上报错堆栈 → 见 [源码映射隔离](/delivery/sourcemap)
-- 想看本地日志文件如何分文件落盘、轮转归档与限流保护 → 见 [本地日志](/main/logging)
-- 想看单次跨进程调用如何用 `traceId` 串联日志和耗时记录 → 见 [全链路追踪](/main/tracing)
+- 想看打包期如何生成、上传并销毁 `.map` 文件以还原线上报错堆栈 → 见 [源码映射隔离](/delivery/source-maps)
+- 想看本地日志文件如何分文件落盘、轮转归档与限流保护 → 见 [本地日志](/main/electron-log)
+- 想看单次跨进程调用如何用 `traceId` 串联日志和耗时记录 → 见 [全链路追踪](/main/w3c-trace)

@@ -98,11 +98,11 @@ createRoot(document.getElementById('root')!).render(
 
 - **生产打包严禁切回 Browser History API**：切勿在主窗口或多窗口中使用 HTML5 History 路由；一旦在 `file://` 本地路径下触发刷新或路径跳转，Chromium 会报 `ERR_FILE_NOT_FOUND` 导致白屏。
 - **未知路径必须带 `replace` 属性**：兜底路由必须写 `<Redirect to="/dashboard" replace />`，防止把非法路径压入 Hash 历史栈导致用户后退时陷入重定向死循环。
-- **MPA 辅助窗口不引入主路由树**：更新窗口（Updater）等独立物理窗口拥有各自独立的 HTML 入口（见 [多窗口入口](/architecture/multi-window)），不要把主应用的 Wouter 路由树引到辅助窗口中。
+- **MPA 辅助窗口不引入主路由树**：更新窗口（Updater）等独立物理窗口拥有各自独立的 HTML 入口（见 [多窗口入口](/architecture/mpa)），不要把主应用的 Wouter 路由树引到辅助窗口中。
 - **显隐方式决定 CSS 动画能否重播**：`visibility` 切换不改布局盒，不会重播 CSS keyframe（文档站因此用 `element.animate`）；`display: none` 会重建布局盒，可重播 `.tab-panel-enter`（看板 `<Activity>` 因此能直接复用 CSS 类）。
 
 ## 延伸阅读
 
-- 想看主窗口和更新窗口为什么拆成多个独立页面入口而不是全塞在一个单页里 → 见 [多窗口入口](/architecture/multi-window)
+- 想看主窗口和更新窗口为什么拆成多个独立页面入口而不是全塞在一个单页里 → 见 [多窗口入口](/architecture/mpa)
 - 想看每个路由对应的页面目录和业务代码是怎么拆分的 → 见 [功能域组织](/architecture/feature-domains)
-- 想看文档页签在离线时怎么继续阅读、切走后再切回来为什么不刷新 → 见 [文档站缓存与遥测](/ui/docs-cache-telemetry)
+- 想看文档页签在离线时怎么继续阅读、切走后再切回来为什么不刷新 → 见 [文档站缓存与遥测](/ui/cache-and-telemetry)

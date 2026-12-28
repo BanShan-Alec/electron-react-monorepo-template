@@ -8,7 +8,7 @@ description: 用户偏好落在 userData/config.json，Zod schema 唯一真源�
 
 > **TL;DR**：用户偏好存于 `userData/config.json`，由 `@app/shared` 的 schema 单一真源驱动——写坏即回默认、字段漂移不崩；新增一个配置项要同时改契约、副作用、消费、测试与词条，漏一层就是「能写进去但不生效」。
 
-不确定某个配置项该写进环境变量、构建配置还是 userData？直接看 [配置项归属（Config Ownership）](/dx/configuration-map)。
+不确定某个配置项该写进环境变量、构建配置还是 userData？直接看 [配置项归属（Config Ownership）](/dx/config-ownership)。
 
 ## 1. 为什么选 electron-store + Zod
 
@@ -141,6 +141,6 @@ export const DEFAULT_CONFIG: AppConfig = configSchema.parse({});
 
 ## 延伸阅读
 
-- 想看某个配置项该写进环境变量、构建配置还是用户数据目录 → 见 [配置项归属](/dx/configuration-map)
+- 想看某个配置项该写进环境变量、构建配置还是用户数据目录 → 见 [配置项归属](/dx/config-ownership)
 - 想看窗口大小、位置和最大化状态如何单独持久化和恢复 → 见 [窗口位置与尺寸](/ui/window-state)
-- 想看开机自启的启动顺序以及免安装副本的写入限制 → 见 [托盘常驻、单实例与开机自启](/main/tray-single-instance)
+- 想看开机自启的启动顺序以及免安装副本的写入限制 → 见 [托盘常驻、单实例与开机自启](/main/tray-lifecycle)

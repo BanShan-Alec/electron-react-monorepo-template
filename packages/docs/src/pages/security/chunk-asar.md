@@ -52,7 +52,7 @@ flowchart LR
 
 ### 前置根依赖白名单门禁（指针）
 
-`scripts/verify-prebuild.ts` 在打包前静态校验根目录 `package.json` 的 `dependencies` 仅限 `@app/main`（防止多余运行时库被扫描进 `app.asar`）。该门禁的依赖归属规则与校验判据见 [依赖管理（Monorepo）](/engineering/dependency-management)。
+`scripts/verify-prebuild.ts` 在打包前静态校验根目录 `package.json` 的 `dependencies` 仅限 `@app/main`（防止多余运行时库被扫描进 `app.asar`）。该门禁的依赖归属规则与校验判据见 [依赖管理（Monorepo）](/engineering/monorepo)。
 
 ### 后置 ASAR 物理体积门禁（`verify-postbuild`）
 
@@ -92,6 +92,6 @@ if (asarSizeMb > maxAsarSizeMb) {
 
 ## 延伸阅读
 
-- 想看根目录与各子包的依赖归属规则以及前置白名单校验判据 → 见 [依赖管理（Monorepo）](/engineering/dependency-management)
-- 想看打包配置如何排除无用文件和源码映射来控制产物构成 → 见 [应用打包](/delivery/packaging)
+- 想看根目录与各子包的依赖归属规则以及前置白名单校验判据 → 见 [依赖管理（Monorepo）](/engineering/monorepo)
+- 想看打包配置如何排除无用文件和源码映射来控制产物构成 → 见 [应用打包](/delivery/electron-builder)
 - 想看打包产物如何通过真实启动与界面就绪冒烟测试 → 见 [产物冒烟测试](/testing/artifact-smoke)

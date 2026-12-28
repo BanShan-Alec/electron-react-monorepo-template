@@ -34,17 +34,17 @@ flowchart LR
   S1 --> S2 --> S3 --> S4
 ```
 
-| 本仓维度     | 经典工程化映射 / 扩展 | 解决的核心工程问题                                              | 代表入口                                             |
-| :----------- | :-------------------- | :-------------------------------------------------------------- | :--------------------------------------------------- |
-| 工程化基座   | 经典·规范化           | Monorepo 依赖边界、TS 继承、Biome 红线、提交与环境变量规范      | [依赖管理](/engineering/dependency-management)       |
-| AI 协同      | **AI 时代新增**       | 分层 `AGENTS.md` 路由、全栈四步 SOP、自动化 Review 闭环         | [全栈端到端功能开发](/ai/fullstack-sop)              |
-| 开发体验     | 经典·自动化（开发态） | 三路热重载编排、端口与单实例预检、CDP 与 IPC 调试面板、配置速查 | [IPC 调试面板](/dx/ipc-devtools)                     |
-| 架构组织     | 经典·模块化           | MPA 多窗口入口、垂直功能域、分层架构、模块生命周期与 IPC 治理   | [IPC 通信与通道治理](/architecture/ipc-architecture) |
-| 界面与交互   | 经典·组件化           | 设计令牌、跨进程主题链路、i18n、WCO 原生窗口与首屏体验          | [主题链路](/ui/theme-pipeline)                       |
-| 主进程运行时 | **桌面端特有扩展**    | W3C 全链路追踪、分文件日志、崩溃上报、托盘常驻与配置自愈        | [配置持久化](/main/config-persistence)               |
-| 安全与性能   | **桌面端特有扩展**    | 沙箱四件套、CSP、路径稳健性、ASAR 体积门禁与 Zod IPC 契约       | [类型安全的 IPC 契约](/security/ipc-contract)        |
-| 测试矩阵     | 经典·自动化（质量）   | Vitest 单测、主进程无窗口单测、Playwright 真实窗口 E2E 与冒烟   | [端到端测试](/testing/e2e-electron)                  |
-| 交付门禁     | 经典·自动化（交付）   | TS 打包配置与熔丝、SourceMap 隔离、CI 并行门禁、自动更新与发版  | [应用打包](/delivery/packaging)                      |
+| 本仓维度     | 经典工程化映射 / 扩展 | 解决的核心工程问题                                              | 代表入口                                         |
+| :----------- | :-------------------- | :-------------------------------------------------------------- | :----------------------------------------------- |
+| 工程化基座   | 经典·规范化           | Monorepo 依赖边界、TS 继承、Biome 红线、提交与环境变量规范      | [依赖管理](/engineering/monorepo)                |
+| AI 协同      | **AI 时代新增**       | 分层 `AGENTS.md` 路由、全栈四步 SOP、自动化 Review 闭环         | [全栈端到端功能开发](/ai/fullstack-sop)          |
+| 开发体验     | 经典·自动化（开发态） | 三路热重载编排、端口与单实例预检、CDP 与 IPC 调试面板、配置速查 | [IPC 调试面板](/dx/ipc-devtools)                 |
+| 架构组织     | 经典·模块化           | MPA 多窗口入口、垂直功能域、分层架构、模块生命周期与 IPC 治理   | [IPC 通信与通道治理](/architecture/ipc-channels) |
+| 界面与交互   | 经典·组件化           | 设计令牌、跨进程主题链路、i18n、WCO 原生窗口与首屏体验          | [主题链路](/ui/theme-pipeline)                   |
+| 主进程运行时 | **桌面端特有扩展**    | W3C 全链路追踪、分文件日志、崩溃上报、托盘常驻与配置自愈        | [配置持久化](/main/electron-store)               |
+| 安全与性能   | **桌面端特有扩展**    | 沙箱四件套、CSP、路径稳健性、ASAR 体积门禁与 Zod IPC 契约       | [类型安全的 IPC 契约](/security/ipc-contract)    |
+| 测试矩阵     | 经典·自动化（质量）   | Vitest 单测、主进程无窗口单测、Playwright 真实窗口 E2E 与冒烟   | [端到端测试](/testing/playwright)                |
+| 交付门禁     | 经典·自动化（交付）   | TS 打包配置与熔丝、SourceMap 隔离、CI 并行门禁、自动更新与发版  | [应用打包](/delivery/electron-builder)           |
 
 ## 2. 工程化的硬判据：四道可复现机器门禁
 
@@ -66,6 +66,6 @@ flowchart LR
 按你的当前目标选择下一步入口：
 
 - 本地把仓库跑起来 → [快速上手（Getting Started）](/introduction/getting-started)
-- 基于模板初始化自有项目 → [使用此模板（Template Setup）](/introduction/use-this-template)
-- 查某个配置项该改哪一层 → [配置项归属（Config Ownership）](/dx/configuration-map)
+- 基于模板初始化自有项目 → [使用此模板（Template Setup）](/introduction/template-setup)
+- 查某个配置项该改哪一层 → [配置项归属（Config Ownership）](/dx/config-ownership)
 - 让 AI 按仓库规则协作开发 → [与 AI 协作（AI Collaboration）](/introduction/ai-collaboration)

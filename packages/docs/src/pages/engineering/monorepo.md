@@ -63,7 +63,7 @@ flowchart TB
 1. **装入主进程 `dependencies`**：执行 `pnpm --filter @app/main add <pkg>`，使 Vite 自动将其标为 `external` 并在打包期保留至 `node_modules`。
 2. **放行 `publicHoistPattern`**：仓库采用 `nodeLinker: isolated` 严格隔离，必须在 [pnpm-workspace.yaml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/pnpm-workspace.yaml) 的 `publicHoistPattern` 添加匹配模式（如 `@node-usb/*`、`*usb*`），否则 `electron-builder` 无法解包拷贝。
 3. **审批构建脚本**：若命中 `ERR_PNPM_IGNORED_BUILDS`，先运行 `pnpm ignored-builds` 审查，再执行 `pnpm approve-builds <pkg>` 写入 `allowBuilds`。
-4. **ASAR 自动解包**：[build/electron-builder.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/build/electron-builder.ts) 已全局配置 `asarUnpack: ['**/*.node']`；若原生包附带 `.dll` / `.dylib` / `.so` 等动态库，需在该数组补充对应后缀（打包细节见 [应用打包](/delivery/packaging)）。
+4. **ASAR 自动解包**：[build/electron-builder.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/build/electron-builder.ts) 已全局配置 `asarUnpack: ['**/*.node']`；若原生包附带 `.dll` / `.dylib` / `.so` 等动态库，需在该数组补充对应后缀（打包细节见 [应用打包](/delivery/electron-builder)）。
 
 ### 自建 `.node` 原生模块（扩展约定：新增独立 workspace package）
 
@@ -93,6 +93,6 @@ files: [
 ## 延伸阅读
 
 - 想看环境变量如何分级加载、过滤并安全透传到客户端 → 见 [环境变量管理](/engineering/env-vars)
-- 想看桌面端安装包体积上限检查与分包产物扫描规则 → 见 [分包与体积门禁](/security/bundle-budget)
-- 想看安装包构建参数、安全熔丝开关与各平台产物输出 → 见 [应用打包](/delivery/packaging)
-- 想看云端分层并行检查与主干门禁的自动化调度流程 → 见 [CI 并行门禁](/delivery/ci-gates)
+- 想看桌面端安装包体积上限检查与分包产物扫描规则 → 见 [分包与体积门禁](/security/chunk-asar)
+- 想看安装包构建参数、安全熔丝开关与各平台产物输出 → 见 [应用打包](/delivery/electron-builder)
+- 想看云端分层并行检查与主干门禁的自动化调度流程 → 见 [CI 并行门禁](/delivery/github-actions)

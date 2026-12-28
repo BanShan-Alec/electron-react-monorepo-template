@@ -111,13 +111,13 @@ const handleReload = (): void => {
 
 ## 3. 桌面端避坑注意事项
 
-- **进程级故障由主进程 `SentryModule` 独立监听**：`SentryModule.enable` 仅在 `isSentryEnabled()`（已打包且存在 DSN）时注册 `render-process-gone`（`fatal`）与 `unresponsive`（`error`），dev 环境不挂载；`render-process-gone` 会先写 `logger.error`，遇到 `appLifecycle.isQuitting` 或 `clean-exit` 再跳过上报（见 [崩溃上报](/main/crash-reporting)）。
-- **Sentry 未激活时依赖本地日志排障**：dev 或无 DSN 环境下组件异常只留在 `renderer-<window>.log`，主进程未捕获异常由 `LogManager` 的 `errorHandler.startCatching({ showDialog: false })` 静默落盘（见 [本地日志](/main/logging)）。
+- **进程级故障由主进程 `SentryModule` 独立监听**：`SentryModule.enable` 仅在 `isSentryEnabled()`（已打包且存在 DSN）时注册 `render-process-gone`（`fatal`）与 `unresponsive`（`error`），dev 环境不挂载；`render-process-gone` 会先写 `logger.error`，遇到 `appLifecycle.isQuitting` 或 `clean-exit` 再跳过上报（见 [崩溃上报](/main/sentry)）。
+- **Sentry 未激活时依赖本地日志排障**：dev 或无 DSN 环境下组件异常只留在 `renderer-<window>.log`，主进程未捕获异常由 `LogManager` 的 `errorHandler.startCatching({ showDialog: false })` 静默落盘（见 [本地日志](/main/electron-log)）。
 - **必须挂在 `AntdApp` 与 `I18nProvider` 之内**：否则 `FallbackView` 内的 `Empty`、`Button` 与 `t` 宏拿不到主题与语言上下文；全局边界已由 `AppProviders` 统一挂载，局部页面隔离可直接套用 `<ErrorBoundary onError={...}>`（修改兜底文案后需执行 `pnpm i18n:extract`）。
 
 ## 延伸阅读
 
-- 想看崩溃上报服务怎么初始化、何时启用采样以及哪些错误会被过滤 → 见 [崩溃上报（Sentry）](/main/crash-reporting)
-- 想看客户端本地日志存在哪个目录、如何按大小自动轮转清理 → 见 [本地日志](/main/logging)
-- 想看重试重载时 URL 上的跳过动画参数是怎么在首屏阶段生效的 → 见 [首屏体验](/ui/first-screen)
-- 想看错误边界为什么必须包在主题与多语言上下文里面 → 见 [组件库（Ant Design）](/ui/antd)
+- 想看崩溃上报服务怎么初始化、何时启用采样以及哪些错误会被过滤 → 见 [崩溃上报（Sentry）](/main/sentry)
+- 想看客户端本地日志存在哪个目录、如何按大小自动轮转清理 → 见 [本地日志](/main/electron-log)
+- 想看重试重载时 URL 上的跳过动画参数是怎么在首屏阶段生效的 → 见 [首屏体验](/ui/startup-experience)
+- 想看错误边界为什么必须包在主题与多语言上下文里面 → 见 [组件库（Ant Design）](/ui/ant-design)

@@ -126,5 +126,5 @@ void ipcRenderer.invoke(IPC_CHANNELS.DIAGNOSTICS_LOG, payload).catch(() => {
 
 ## 延伸阅读
 
-- 想看跨进程调用如何传递链路上下文并在日志里自动带上 `traceId` → 见 [全链路追踪](/main/tracing)
+- 想看跨进程调用如何传递链路上下文并在日志里自动带上 `traceId` → 见 [全链路追踪](/main/w3c-trace)
 - 想看线上或本地报错后如何定位日志目录并用 `traceId` 联查排障 → 见 [日志与链路排查](/dx/log-troubleshooting)

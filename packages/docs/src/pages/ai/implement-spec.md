@@ -8,7 +8,7 @@ description: 以规格分支承接多工单逐行评审、本地收口与非阻�
 
 > **TL;DR**：大需求按 `spec/<slug>` 规格分支拆成多张工单 PR 逐行评审，再经单一 Draft 规格 PR 汇总交付；仓库靠分支命名机械联动 CI 分层、OCR 分流与 `@app/pr-review` 护栏，不强绑任何外部技能也能直接跑通。
 
-如果你想了解 OpenCodeReview 的增量检查点、防死锁调参与覆盖裁决机制，直接看 [AI 评审闭环](/ai/review-loop)。
+如果你想了解 OpenCodeReview 的增量检查点、防死锁调参与覆盖裁决机制，直接看 [AI 评审闭环](/ai/ai-code-review)。
 
 ## 1. 为什么从原版「本地直合大 PR」演进为两层规格交付
 
@@ -77,6 +77,6 @@ flowchart LR
 ## 延伸阅读
 
 - 想获取这套支持两层 PR 交付、中文自适应与自适应并行 `/code-review` 的增强版技能集及安装指南 → 见 [BanShan-Alec/skills](https://github.com/BanShan-Alec/skills)
-- 想看 OpenCodeReview 的增量检查点、防死锁调优、`verify-run` 覆盖裁决与二次核验纪律 → 见 [AI 评审闭环](/ai/review-loop)
-- 想看 Draft 跳过、四项基础门禁与面向 `main` 补跑 E2E 的完整工作流设计 → 见 [CI 并行门禁](/delivery/ci-gates)
+- 想看 OpenCodeReview 的增量检查点、防死锁调优、`verify-run` 覆盖裁决与二次核验纪律 → 见 [AI 评审闭环](/ai/ai-code-review)
+- 想看 Draft 跳过、四项基础门禁与面向 `main` 补跑 E2E 的完整工作流设计 → 见 [CI 并行门禁](/delivery/github-actions)
 - 想看完整的 PR 契约、权限矩阵、核实汇总规范与发版 SOP → 见 [CICD.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/CICD.md)

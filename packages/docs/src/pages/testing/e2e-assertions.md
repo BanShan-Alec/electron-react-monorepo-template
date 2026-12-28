@@ -8,7 +8,7 @@ description: 用例内隔离打桩原生对话框与 shell 接口并及时恢复
 
 > **TL;DR**：E2E 断言严禁穿透操作系统原生 UI 或依赖脆弱的像素/毫秒级瞬时值。系统级 `shell` 启动打桩由公共启动器兜底，单个 spec 覆盖 `dialog`/`shell` 时须保存并在结束后恢复原实现；窗口几何断言保留物理舍入容差（10px / 2px）；异步状态与落盘日志使用 Web-First 断言与 `expect.poll` 收敛到最终态。
 
-想看怎么用 Playwright 拉起 Electron、复用单个 Worker 实例并防止僵尸进程卡死？直接看 [端到端测试（Playwright）](/testing/e2e-electron)。
+想看怎么用 Playwright 拉起 Electron、复用单个 Worker 实例并防止僵尸进程卡死？直接看 [端到端测试（Playwright）](/testing/playwright)。
 
 ## 1. 为什么桌面端 E2E 不能写死绝对值
 
@@ -32,7 +32,7 @@ flowchart LR
 
 ### 原生边界局部打桩与恢复
 
-全局 `shell` 安全桩已在 `launchElectronApp` 启动阶段统一注入（见 [端到端测试（Playwright）](/testing/e2e-electron) 与 [e2e/helpers/electron.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/helpers/electron.ts)），防止无头 Linux 误唤起 `xdg-open` 孤儿进程。当单个测试需要进一步拦截 `dialog` 或断言 `shell.showItemInFolder` 调用参数时，必须把原引用缓存在 `globalThis` 并在 `finally` 恢复：
+全局 `shell` 安全桩已在 `launchElectronApp` 启动阶段统一注入（见 [端到端测试（Playwright）](/testing/playwright) 与 [e2e/helpers/electron.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/helpers/electron.ts)），防止无头 Linux 误唤起 `xdg-open` 孤儿进程。当单个测试需要进一步拦截 `dialog` 或断言 `shell.showItemInFolder` 调用参数时，必须把原引用缓存在 `globalThis` 并在 `finally` 恢复：
 
 → 源码：[e2e/tests/dialog.spec.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/e2e/tests/dialog.spec.ts)
 
@@ -132,5 +132,5 @@ test('AC-2 壳物理退场：ready 后 ≤1000ms #loading 从 DOM 移除', async
 
 ## 延伸阅读
 
-- 想看如何在测试夹具中拉起 Electron、复用进程实例并清理后台残留进程 → 见 [端到端测试（Playwright）](/testing/e2e-electron)
+- 想看如何在测试夹具中拉起 Electron、复用进程实例并清理后台残留进程 → 见 [端到端测试（Playwright）](/testing/playwright)
 - 想看应用打包完成后如何拉起真实安装包二进制做启动冒烟 → 见 [产物冒烟测试（Artifact Smoke）](/testing/artifact-smoke)

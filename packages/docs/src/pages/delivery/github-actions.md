@@ -67,7 +67,7 @@ jobs:
 
 ### 打包前静态门禁（verify:prebuild）
 
-`verifyPrebuild()` 负责三项静态校验：① 根 `package.json` `name` 正则校验（防发布文件名含空格或大写导致 OTA 寻址 404）；② 根 `dependencies` 白名单校验（规则详情与原理见 [依赖管理（Monorepo）](/engineering/dependency-management)）；③ 调用 `verifyDesignSystem(rootDir)` 扫描 `packages/renderer/src` 下离阶字号 `text-[Npx]`、`var(--ant-*)` 越界与种子外硬编码 hex 颜色（令牌定义见 [设计规范与令牌（Design Tokens）](/ui/design-tokens)）。
+`verifyPrebuild()` 负责三项静态校验：① 根 `package.json` `name` 正则校验（防发布文件名含空格或大写导致 OTA 寻址 404）；② 根 `dependencies` 白名单校验（规则详情与原理见 [依赖管理（Monorepo）](/engineering/monorepo)）；③ 调用 `verifyDesignSystem(rootDir)` 扫描 `packages/renderer/src` 下离阶字号 `text-[Npx]`、`var(--ant-*)` 越界与种子外硬编码 hex 颜色（令牌定义见 [设计规范与令牌（Design Tokens）](/ui/design-tokens)）。
 
 此外，本地开发可通过 `pnpm typecheck && pnpm lint && pnpm test && pnpm verify:prebuild` 在提交前完整复现核心静态门禁，避免 push 后在 CI 阶段反复排错。
 
@@ -104,6 +104,6 @@ if (designProblems.length > 0) {
 
 ## 延伸阅读
 
-- 想看根目录 `dependencies` 白名单的完整判定规则与包级依赖划分 → 见 [依赖管理（Monorepo）](/engineering/dependency-management)
-- 想看本地如何构建并打包各平台安装包及安全配置 → 见 [应用打包（Electron Builder）](/delivery/packaging)
+- 想看根目录 `dependencies` 白名单的完整判定规则与包级依赖划分 → 见 [依赖管理（Monorepo）](/engineering/monorepo)
+- 想看本地如何构建并打包各平台安装包及安全配置 → 见 [应用打包（Electron Builder）](/delivery/electron-builder)
 - 想看打 `v*` 标签后如何自动触发三平台构建并聚合成正式 Release → 见 [发版流水线（Release Pipeline）](/delivery/release-pipeline)

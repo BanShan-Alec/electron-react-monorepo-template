@@ -145,7 +145,7 @@ startupSpan.end('OK');
 
 ## 延伸阅读
 
-- 想看业务功能如何按控制器与服务层拆分，避免混进系统模块 → 见 [分层架构（Controller / Service）](/architecture/layering)
-- 想看系统托盘常驻后台、单实例锁与开机自启动的具体实现 → 见 [托盘常驻、单实例与开机自启（Tray Lifecycle）](/main/tray-single-instance)
+- 想看业务功能如何按控制器与服务层拆分，避免混进系统模块 → 见 [分层架构（Controller / Service）](/architecture/controller-service)
+- 想看系统托盘常驻后台、单实例锁与开机自启动的具体实现 → 见 [托盘常驻、单实例与开机自启（Tray Lifecycle）](/main/tray-lifecycle)
 - 想看主进程如何配置网页内容安全策略与限制外部链接跳转 → 见 [内容安全策略（CSP）](/security/csp)
-- 想看窗口冷启动时如何协调加载动画与界面首帧显示 → 见 [首屏体验（Startup Experience）](/ui/first-screen)
+- 想看窗口冷启动时如何协调加载动画与界面首帧显示 → 见 [首屏体验（Startup Experience）](/ui/startup-experience)

@@ -64,7 +64,7 @@ flowchart LR
 
 ## 延伸阅读
 
-- 想看 IPC 通道的 Channel-as-Key 架构、三类通道选型与渲染层调用原语 → 见 [IPC 通信与通道治理（IPC Channels）](/architecture/ipc-architecture)
+- 想看 IPC 通道的 Channel-as-Key 架构、三类通道选型与渲染层调用原语 → 见 [IPC 通信与通道治理（IPC Channels）](/architecture/ipc-channels)
 - 想结合落盘日志与 `traces.ndjson` 还原跨进程完整证据链 → 见 [日志与链路排查（Log Troubleshooting）](/dx/log-troubleshooting)
-- 想了解跨进程 `traceId` 如何生成、透传并串联 Span 耗时 → 见 [全链路追踪（W3C Trace）](/main/tracing)
-- 想配置渲染层 CDP 端口或主进程 Node 断点端口 → 见 [远程调试端口（CDP）](/dx/debug-port)
+- 想了解跨进程 `traceId` 如何生成、透传并串联 Span 耗时 → 见 [全链路追踪（W3C Trace）](/main/w3c-trace)
+- 想配置渲染层 CDP 端口或主进程 Node 断点端口 → 见 [远程调试端口（CDP）](/dx/cdp)

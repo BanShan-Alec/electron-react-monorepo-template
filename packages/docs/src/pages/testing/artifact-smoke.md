@@ -19,7 +19,7 @@ description: 打包后真实拉起解包二进制产物，断言启动协调器�
 ```mermaid
 flowchart LR
     Build["pnpm build:unpack / build:win"] --> Detect["detectUnpackedArtifact()"]
-    Detect --> Static["静态门禁: app-update.yml + ASAR 体积<br/>(详见 /security/bundle-budget)"]
+    Detect --> Static["静态门禁: app-update.yml + ASAR 体积<br/>(详见 /security/chunk-asar)"]
     Static --> Guard{"宿主平台与 DISPLAY 守卫"}
     Guard -->|"跨平台或无 DISPLAY"| Skip["打印告警并安全退出"]
     Guard -->|"可运行环境"| Launch["electron.launch(executablePath)"]
@@ -28,7 +28,7 @@ flowchart LR
 
 ### 跨平台探测与宿主机安全守卫
 
-`detectUnpackedArtifact(distDir)` 统一抹平 Windows（`win-unpacked/*.exe`）、macOS（`mac*/Contents/MacOS/*`）与 Linux（`linux-unpacked/*`）路径差异。随后先完成静态门禁（`resources/app-update.yml` 存在性校验与 `app.asar` 体积门禁，后者规则见 [分包与体积门禁（Chunk / Asar）](/security/bundle-budget)），再判定当前宿主机是否能拉起目标二进制：
+`detectUnpackedArtifact(distDir)` 统一抹平 Windows（`win-unpacked/*.exe`）、macOS（`mac*/Contents/MacOS/*`）与 Linux（`linux-unpacked/*`）路径差异。随后先完成静态门禁（`resources/app-update.yml` 存在性校验与 `app.asar` 体积门禁，后者规则见 [分包与体积门禁（Chunk / Asar）](/security/chunk-asar)），再判定当前宿主机是否能拉起目标二进制：
 
 → 源码：[scripts/verify-postbuild.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/scripts/verify-postbuild.ts)
 
@@ -116,6 +116,6 @@ if (!values['skip-verify']) {
 
 ## 延伸阅读
 
-- 想看打包后的核心资源包体积上限与依赖分包检查规则 → 见 [分包与体积门禁（Chunk / Asar）](/security/bundle-budget)
-- 想看源码态下用 Playwright 驱动 Electron 窗口做完整功能验证 → 见 [端到端测试（Playwright）](/testing/e2e-electron)
-- 想看跨平台安装包构建流程、产物目录结构与发布配置 → 见 [应用打包（Electron Builder）](/delivery/packaging)
+- 想看打包后的核心资源包体积上限与依赖分包检查规则 → 见 [分包与体积门禁（Chunk / Asar）](/security/chunk-asar)
+- 想看源码态下用 Playwright 驱动 Electron 窗口做完整功能验证 → 见 [端到端测试（Playwright）](/testing/playwright)
+- 想看跨平台安装包构建流程、产物目录结构与发布配置 → 见 [应用打包（Electron Builder）](/delivery/electron-builder)

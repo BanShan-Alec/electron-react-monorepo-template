@@ -8,7 +8,7 @@ description: 借助 Vitest 原生 ESM 与别名推导秒级执行全仓单元测
 
 > **TL;DR**：全仓采用 Vitest 统一驱动单元测试。配置文件收敛至 `vitest.config.ts`，在纯 Node 环境下并行覆盖 `main`、`preload`、`renderer`、`shared` 四包及 `build/` 构建底座的纯逻辑与契约校验，通过源码单一真源常量驱动边界断言，DOM 交互交给 Playwright E2E。
 
-想看主进程脱离真实 Electron 环境、用 EventEmitter 与依赖注入写单测的套路？直接看 [主进程单元测试（Main Process Testing）](/testing/main-process-tests)。
+想看主进程脱离真实 Electron 环境、用 EventEmitter 与依赖注入写单测的套路？直接看 [主进程单元测试（Main Process Testing）](/testing/main-process-testing)。
 
 ## 1. 为什么选 Vitest 统一全仓单测
 
@@ -35,7 +35,7 @@ flowchart LR
 
 ### 集中式配置与路径别名对齐
 
-Vitest 配置直接 `import { REPO_ROOT }`（`build/lib/repo-paths.ts` 的物理位置常量）作为仓库根目录，避免依赖 `process.cwd()` 产生工作目录偏移；路径别名真源为 `packages/tsconfig/base.json`（Vite 8 原生 `tsconfigPaths`）。展示元数据已随 `AppRuntimeEnv.appInfo` 快照经 preload 注入，单测不再需要任何编译期常量 define。完整 `BENCHMARK=true` 隔离逻辑见 [性能基线（Benchmark）](/testing/performance-baseline)。
+Vitest 配置直接 `import { REPO_ROOT }`（`build/lib/repo-paths.ts` 的物理位置常量）作为仓库根目录，避免依赖 `process.cwd()` 产生工作目录偏移；路径别名真源为 `packages/tsconfig/base.json`（Vite 8 原生 `tsconfigPaths`）。展示元数据已随 `AppRuntimeEnv.appInfo` 快照经 preload 注入，单测不再需要任何编译期常量 define。完整 `BENCHMARK=true` 隔离逻辑见 [性能基线（Benchmark）](/testing/benchmark)。
 
 → 源码：[vitest.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/vitest.config.ts)
 
@@ -103,6 +103,6 @@ describe('truncateRenderedLine', () => {
 
 ## 延伸阅读
 
-- 想看主进程如何用构造器依赖注入与事件模拟脱离真实 Electron 运行单测 → 见 [主进程单元测试（Main Process Testing）](/testing/main-process-tests)
-- 想看开启基准模式后如何执行遥测性能采样与耗时回归检查 → 见 [性能基线（Benchmark）](/testing/performance-baseline)
-- 想看真实渲染窗口、系统弹窗与跨进程交互的端到端测试 → 见 [端到端测试（Playwright）](/testing/e2e-electron)
+- 想看主进程如何用构造器依赖注入与事件模拟脱离真实 Electron 运行单测 → 见 [主进程单元测试（Main Process Testing）](/testing/main-process-testing)
+- 想看开启基准模式后如何执行遥测性能采样与耗时回归检查 → 见 [性能基线（Benchmark）](/testing/benchmark)
+- 想看真实渲染窗口、系统弹窗与跨进程交互的端到端测试 → 见 [端到端测试（Playwright）](/testing/playwright)
