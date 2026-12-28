@@ -1,5 +1,5 @@
-import { memo, useEffect, useState } from 'react';
-import { Redirect, Route, Switch, useLocation } from 'wouter';
+import { Activity, memo, useEffect, useState } from 'react';
+import { Redirect, useLocation } from 'wouter';
 import { Header } from '@/components/layout/Header';
 import { ArchitectureFeature } from '@/features/architecture';
 import { DashboardFeature } from '@/features/dashboard';
@@ -24,8 +24,11 @@ function NavigationLogger() {
  */
 const _App = () => {
   const [location] = useLocation();
-  const isDocs = location.startsWith('/docs');
   const activeTab = resolveHeaderTab(location);
+  const isDashboard = activeTab === '/dashboard';
+  const isArchitecture = location.startsWith('/architecture');
+  const isDocs = activeTab === '/docs';
+  const isKnownRoute = isDashboard || isArchitecture || isDocs;
   const [docsMounted, setDocsMounted] = useState(isDocs);
 
   // 文档站首次访问才挂载，之后保持挂载（keep-alive），切走只隐藏不卸载
@@ -44,24 +47,26 @@ const _App = () => {
       {/* Main Content Area */}
       {/* 滚动容器必须是全宽 wrapper：max-w/mx-auto 一旦挂到滚动容器上，宽窗口下滚动条会随内容区一起被居中推离窗口右缘 */}
       <main className="relative flex-1 min-h-0 w-full overflow-hidden">
-        {!isDocs && (
-          <div className="h-full w-full overflow-y-auto stable-scrollbar">
-            <div key={activeTab} className="tab-panel-enter max-w-7xl mx-auto p-6">
-              <Switch>
-                <Route path="/dashboard">
-                  <DashboardFeature />
-                </Route>
-                <Route path="/architecture">
-                  <ArchitectureFeature />
-                </Route>
-                {/* 默认根路径与未知路径统一重定向到 /dashboard */}
-                <Route path="/*">
-                  <Redirect to="/dashboard" replace />
-                </Route>
-              </Switch>
+        {/* 看板单独常驻：Activity 隐藏只设 display:none 并暂停 Effects（含 1s 轮询），切回不重挂载 9 张卡片 */}
+        <Activity mode={isDashboard ? 'visible' : 'hidden'}>
+          <div className="tab-panel-enter absolute inset-0 overflow-y-auto stable-scrollbar">
+            <div className="max-w-7xl mx-auto p-6">
+              <DashboardFeature />
+            </div>
+          </div>
+        </Activity>
+
+        {/* 其余页面按路由挂载，卸载干净不驻留后台 */}
+        {isArchitecture && (
+          <div className="tab-panel-enter absolute inset-0 overflow-y-auto stable-scrollbar">
+            <div className="max-w-7xl mx-auto p-6">
+              <ArchitectureFeature />
             </div>
           </div>
         )}
+
+        {/* 未知路径统一重定向到 /dashboard */}
+        {!isKnownRoute && <Redirect to="/dashboard" replace />}
 
         {/* 文档站 iframe 全出血铺满 header 以下区域；隐藏时用 visibility 保住内部滚动位置 */}
         {docsMounted && (

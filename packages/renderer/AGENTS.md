@@ -8,7 +8,7 @@
 - **单向流动**：`entries ➔ features ➔ 跨域层 (components/hooks/lib/stores)`。Feature 间严格互相独立、禁止互相 import；跨域组合仅限 `dashboard` 编排域。
 - **所有权原则**：业务代码就近收敛在 `features/<domain>/`，仅当真实出现第 2 个独立消费者时才上提到全局跨域层。
 - **副作用隔离**：`features/<domain>/hooks/` 统一持有状态与 IPC（输出 ViewModel）；`features/<domain>/components/` 保持纯展示，不碰 IPC、不持有跨卡片状态。
-- **壳层 Tab 进场与记忆**：home 保持 wouter 原生 `useHashLocation` 与同步路由切换；Tab 内容区以 `key={activeTab}` 触发纯 CSS 进场类 `.tab-panel-enter`（不走 `ViewTransition` 快照）；当前 Tab 经 `lib/tab-preference.ts` 在点击时同步写入 `localStorage`，并在入口挂载前 `restoreLastActiveTabHash()` 恢复（托盘关闭销毁重建窗口后回到原 Tab）。
+- **壳层 Tab 进场与记忆**：home 保持 wouter 原生 `useHashLocation` 与同步路由切换（不使用 `ViewTransition`）；只有「总览看板」用单层 `<Activity>` 常驻以避开 9 张卡片重挂载长任务（隐藏态自动清理 Effects、暂停 1s 轮询），调用链路条件挂载，文档站保持原 `invisible` keep-alive；内容区进场统一用纯 CSS 类 `.tab-panel-enter`；当前 Tab 经 `lib/tab-preference.ts` 点击同步写入 `localStorage` 并在入口挂载前恢复（托盘重建后回到原 Tab）。
 
 ## 2. Feature 规范
 

@@ -32,7 +32,7 @@ flowchart LR
 
 ### 挂载 Hash 路由协议
 
-在主窗口入口根部挂载 `<Router hook={useHashLocation}>`，包住路由切换与全局壳层组件。挂载前会先调用 `restoreLastActiveTabHash()`（见 [tab-preference.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/lib/tab-preference.ts)）：当启动 URL 不带 hash 时，从 `localStorage` 恢复上次停留的 Tab 到 hash，使托盘关闭销毁主窗口并重建后仍能回到原 Tab（显式 hash 深链优先）；Tab 内容区通过 `key={activeTab}` 触发纯 CSS 进场动画 `.tab-panel-enter`，不阻塞原生路由切换：
+在主窗口入口根部挂载 `<Router hook={useHashLocation}>`，包住路由切换与全局壳层组件。挂载前会先调用 `restoreLastActiveTabHash()`（见 [tab-preference.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/lib/tab-preference.ts)）：当启动 URL 不带 hash 时，从 `localStorage` 恢复上次停留的 Tab 到 hash，使托盘关闭销毁主窗口并重建后仍能回到原 Tab（显式 hash 深链优先）；内容区不使用 `ViewTransition`：看板单独放在 `<Activity>` 中常驻（切回不重挂载 9 张卡片、隐藏时暂停系统信息轮询），调用链路条件挂载，统一由 `.tab-panel-enter` 纯 CSS 类播放进场动画，不阻塞原生路由切换：
 
 → 源码：[packages/renderer/src/entries/home/index.tsx](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/entries/home/index.tsx)
 
@@ -52,33 +52,33 @@ createRoot(document.getElementById('root')!).render(
 
 ### 路由日志与未知路径兜底重定向
 
-`NavigationLogger` 监听 `useLocation()` 变化并落盘记录路由轨迹；主内容区由 `<Switch>` 匹配 `/dashboard` 与 `/architecture`，根路径及未知路径通过 `replace` 重定向到 `/dashboard`。`/docs` 路由在初次访问后保持挂载（`docsMounted`）并用 `invisible` 隐藏，避免切走再切回时重载文档站 iframe：
+`NavigationLogger` 监听 `useLocation()` 变化并落盘记录路由轨迹；看板用 `<Activity mode>` 切换显隐而非卸载，调用链路在 `isArchitecture` 时条件挂载，`/docs` 在初次访问后保持挂载（`docsMounted`）并用 `invisible` 隐藏以避免重载 iframe；未知路径统一 `<Redirect to="/dashboard" replace />`：
 
 → 源码：[packages/renderer/src/entries/home/App.tsx](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/entries/home/App.tsx)
 
 ```tsx
-// 节选：路由轨迹日志与 Switch 路由表（省略外层布局与 /docs keep-alive 容器）
-function NavigationLogger() {
-  const [location] = useLocation();
-  useEffect(() => {
-    logger.info('Route changed', { path: location });
-  }, [location]);
-  return null;
+// 真实源码节选：看板 Activity 与调用链路条件挂载
+<Activity mode={isDashboard ? 'visible' : 'hidden'}>
+  <div className="tab-panel-enter absolute inset-0 overflow-y-auto stable-scrollbar">
+    <div className="max-w-7xl mx-auto p-6">
+      <DashboardFeature />
+    </div>
+  </div>
+</Activity>;
+
+{
+  isArchitecture && (
+    <div className="tab-panel-enter absolute inset-0 overflow-y-auto stable-scrollbar">
+      <div className="max-w-7xl mx-auto p-6">
+        <ArchitectureFeature />
+      </div>
+    </div>
+  );
 }
 
-const MainRoutes = () => (
-  <Switch>
-    <Route path="/dashboard">
-      <DashboardFeature />
-    </Route>
-    <Route path="/architecture">
-      <ArchitectureFeature />
-    </Route>
-    <Route path="/*">
-      <Redirect to="/dashboard" replace />
-    </Route>
-  </Switch>
-);
+{
+  !isKnownRoute && <Redirect to="/dashboard" replace />;
+}
 ```
 
 ## 3. 桌面端避坑注意事项
