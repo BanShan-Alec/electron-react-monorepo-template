@@ -32,7 +32,7 @@ flowchart LR
 
 ### 挂载 Hash 路由协议
 
-在主窗口入口根部挂载 `<Router hook={useHashLocation}>`，包住路由切换与全局壳层组件：
+在主窗口入口根部挂载 `<Router hook={useHashLocation}>`，包住路由切换与全局壳层组件。挂载前会先调用 `restoreLastActiveTabHash()`（见 [tab-preference.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/lib/tab-preference.ts)）：当启动 URL 不带 hash 时，从 `localStorage` 恢复上次停留的 Tab 到 hash，使托盘关闭销毁主窗口并重建后仍能回到原 Tab（显式 hash 深链优先）；Tab 内容区通过 `key={activeTab}` 触发纯 CSS 进场动画 `.tab-panel-enter`，不阻塞原生路由切换：
 
 → 源码：[packages/renderer/src/entries/home/index.tsx](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/entries/home/index.tsx)
 

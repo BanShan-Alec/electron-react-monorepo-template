@@ -4,6 +4,7 @@ import { Header } from '@/components/layout/Header';
 import { ArchitectureFeature } from '@/features/architecture';
 import { DashboardFeature } from '@/features/dashboard';
 import { DocsFeature } from '@/features/docs';
+import { resolveHeaderTab } from '@/lib/tab-preference';
 
 /**
  * 路由切换叙事：每次路径变化落一行 info（首次渲染即初始路由）。
@@ -24,6 +25,7 @@ function NavigationLogger() {
 const _App = () => {
   const [location] = useLocation();
   const isDocs = location.startsWith('/docs');
+  const activeTab = resolveHeaderTab(location);
   const [docsMounted, setDocsMounted] = useState(isDocs);
 
   // 文档站首次访问才挂载，之后保持挂载（keep-alive），切走只隐藏不卸载
@@ -44,7 +46,7 @@ const _App = () => {
       <main className="relative flex-1 min-h-0 w-full overflow-hidden">
         {!isDocs && (
           <div className="h-full w-full overflow-y-auto stable-scrollbar">
-            <div className="max-w-7xl mx-auto p-6">
+            <div key={activeTab} className="tab-panel-enter max-w-7xl mx-auto p-6">
               <Switch>
                 <Route path="/dashboard">
                   <DashboardFeature />
