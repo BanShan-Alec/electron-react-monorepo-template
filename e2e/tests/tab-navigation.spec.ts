@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { launchElectronApp } from '../helpers/electron';
 
-test.describe('Tab CSS 进场与托盘恢复', () => {
-  test('Tab 点击同步选中并播放 CSS 进场动画', async () => {
+test.describe('Tab 进场动画与托盘恢复', () => {
+  test('Tab 点击同步选中并播放进场动画，文档站每次切入均重播且不重建 iframe', async () => {
     const ctx = await launchElectronApp();
     try {
       await expect(ctx.page.locator('body')).toHaveClass(/app-startup-ready/, {
@@ -11,8 +11,25 @@ test.describe('Tab CSS 进场与托盘恢复', () => {
 
       // 给看板 DOM 打节点标记，并监听 CSS 进场动画启动次数（验证看板不重挂、切回动画重播）
       await ctx.page.evaluate(() => {
-        const w = window as unknown as { __animStarts?: number; __dashNode?: Element };
+        const w = window as unknown as {
+          __animStarts?: number;
+          __dashNode?: Element;
+          __waapiDurations?: number[];
+        };
         w.__animStarts = 0;
+        w.__waapiDurations = [];
+        const originalAnimate = Element.prototype.animate;
+        Element.prototype.animate = function (
+          this: Element,
+          keyframes: Keyframe[] | PropertyIndexedKeyframes | null,
+          options?: number | KeyframeAnimationOptions,
+        ) {
+          if (JSON.stringify(keyframes).includes('translateX(24px)')) {
+            const duration = typeof options === 'number' ? options : Number(options?.duration ?? 0);
+            w.__waapiDurations?.push(duration);
+          }
+          return originalAnimate.call(this, keyframes, options);
+        };
         document.addEventListener('animationstart', (event) => {
           if ((event as AnimationEvent).animationName === 'tab-panel-enter') {
             w.__animStarts = (w.__animStarts ?? 0) + 1;
@@ -49,7 +66,45 @@ test.describe('Tab CSS 进场与托盘恢复', () => {
         )
         .toEqual({ sameDom: true, animCount: 2 });
 
-      // 快速连点也不被吞
+      // 首次切入文档站即播放 WAAPI 进场动画
+      await ctx.page.getByRole('tab', { name: '文档站' }).click();
+      await expect(ctx.page).toHaveURL(/#\/docs$/);
+      await expect(ctx.page.getByRole('tab', { name: '文档站' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      await expect
+        .poll(() =>
+          ctx.page.evaluate(
+            () => (window as unknown as { __waapiDurations?: number[] }).__waapiDurations ?? [],
+          ),
+        )
+        .toEqual([200]);
+
+      // 标记 iframe 节点，切走再切回：iframe 不重建，且 visibility 重显时再次播放动画
+      await ctx.page.evaluate(() => {
+        const iframe = document.querySelector('iframe');
+        if (iframe) (iframe as Element & { __keepAliveMarker?: boolean }).__keepAliveMarker = true;
+      });
+      await ctx.page.getByRole('tab', { name: '总览看板' }).click();
+      await expect(ctx.page.locator('iframe[title]')).toHaveCount(1);
+      await ctx.page.getByRole('tab', { name: '文档站' }).click();
+      await expect
+        .poll(() =>
+          ctx.page.evaluate(() => {
+            const iframe = document.querySelector('iframe') as
+              | (Element & { __keepAliveMarker?: boolean })
+              | null;
+            return {
+              sameIframe: Boolean(iframe?.__keepAliveMarker),
+              waapiDurations:
+                (window as unknown as { __waapiDurations?: number[] }).__waapiDurations ?? [],
+            };
+          }),
+        )
+        .toEqual({ sameIframe: true, waapiDurations: [200, 200] });
+
+      // 回到看板：快速连点也不被吞
       await ctx.page.getByRole('tab', { name: '调用链路' }).click();
       await ctx.page.getByRole('tab', { name: '总览看板' }).click();
       await expect(ctx.page).toHaveURL(/#\/dashboard$/);
