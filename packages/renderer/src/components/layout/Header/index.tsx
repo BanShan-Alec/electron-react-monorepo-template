@@ -1,25 +1,24 @@
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Badge, Tabs } from 'antd';
-import { memo } from 'react';
+import { addTransitionType, memo, startTransition, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import logoCompact from '@/assets/logo-compact.svg?url';
 import { EllipsisText } from '@/components/ui/EllipsisText';
 import { appTagline } from '@/lib/brand';
-
-// 可抽离的逻辑处理函数/组件
-function resolveActiveTab(location: string): HeaderTab {
-  if (location.startsWith('/architecture')) return '/architecture';
-  if (location.startsWith('/docs')) return '/docs';
-  return '/dashboard';
-}
+import {
+  getTabTransitionType,
+  type HeaderTab,
+  resolveHeaderTab,
+  saveLastActiveTab,
+} from '@/lib/tab-preference';
 
 const _Header = (props: HeaderProps) => {
   useLingui();
   const [location, navigate] = useLocation();
 
   // 变量声明、解构
-  const activeTab = resolveActiveTab(location);
+  const activeTab = resolveHeaderTab(location);
 
   // 组件状态
 
@@ -36,11 +35,21 @@ const _Header = (props: HeaderProps) => {
   // 逻辑处理函数
   const handleTabChange = (key: string) => {
     const nextTab = key as HeaderTab;
-    navigate(nextTab);
-    props.onTabChange?.(nextTab);
+    // 过渡提交期间 location state 可能落后于已同步 pushState 的 hash，以实时 hash 判断避免连点被误吞
+    const currentTab = resolveHeaderTab(window.location.hash.slice(1) || location);
+    if (nextTab === currentTab) return;
+
+    startTransition(() => {
+      addTransitionType(getTabTransitionType(currentTab, nextTab));
+      navigate(nextTab);
+      props.onTabChange?.(nextTab);
+    });
   };
 
   // 组件Effect
+  useEffect(() => {
+    saveLastActiveTab(activeTab);
+  }, [activeTab]);
 
   // 组件渲染
   return (
@@ -71,6 +80,7 @@ const _Header = (props: HeaderProps) => {
             activeKey={activeTab}
             items={tabItems}
             onChange={handleTabChange}
+            onTabClick={handleTabChange}
             tabBarStyle={{ marginBottom: 0 }}
             className="[&_.ant-tabs-nav]:mb-0 [&_.ant-tabs-nav::before]:border-b-0"
           />
@@ -86,8 +96,6 @@ const _Header = (props: HeaderProps) => {
 };
 
 // props 类型定义
-export type HeaderTab = '/dashboard' | '/architecture' | '/docs';
-
 export interface HeaderProps {
   onTabChange?: (tab: HeaderTab) => void;
 }

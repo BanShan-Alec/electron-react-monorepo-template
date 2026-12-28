@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useState, ViewTransition } from 'react';
 import { Redirect, Route, Switch, useLocation } from 'wouter';
 import { Header } from '@/components/layout/Header';
 import { ArchitectureFeature } from '@/features/architecture';
@@ -39,40 +39,50 @@ const _App = () => {
       <Header />
       <NavigationLogger />
 
-      {/* Main Content Area */}
-      {/* 滚动容器必须是全宽 wrapper：max-w/mx-auto 一旦挂到滚动容器上，宽窗口下滚动条会随内容区一起被居中推离窗口右缘 */}
-      <main className="relative flex-1 min-h-0 w-full overflow-hidden">
-        {!isDocs && (
-          <div className="h-full w-full overflow-y-auto stable-scrollbar">
-            <div className="max-w-7xl mx-auto p-6">
-              <Switch>
-                <Route path="/dashboard">
-                  <DashboardFeature />
-                </Route>
-                <Route path="/architecture">
-                  <ArchitectureFeature />
-                </Route>
-                {/* 默认根路径与未知路径统一重定向到 /dashboard */}
-                <Route path="/*">
-                  <Redirect to="/dashboard" replace />
-                </Route>
-              </Switch>
+      {/* Main Content Area：ViewTransition 只捕获带 tab-forward/tab-backward 类型的更新，文档 iframe 始终原位复用 */}
+      <ViewTransition
+        name="app-tab-panel"
+        default="none"
+        update={{
+          default: 'none',
+          'tab-forward': 'app-tab-panel-forward',
+          'tab-backward': 'app-tab-panel-backward',
+        }}
+      >
+        {/* 滚动容器必须是全宽 wrapper：max-w/mx-auto 一旦挂到滚动容器上，宽窗口下滚动条会随内容区一起被居中推离窗口右缘 */}
+        <main className="relative flex-1 min-h-0 w-full overflow-hidden">
+          {!isDocs && (
+            <div className="h-full w-full overflow-y-auto stable-scrollbar">
+              <div className="max-w-7xl mx-auto p-6">
+                <Switch>
+                  <Route path="/dashboard">
+                    <DashboardFeature />
+                  </Route>
+                  <Route path="/architecture">
+                    <ArchitectureFeature />
+                  </Route>
+                  {/* 默认根路径与未知路径统一重定向到 /dashboard */}
+                  <Route path="/*">
+                    <Redirect to="/dashboard" replace />
+                  </Route>
+                </Switch>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* 文档站 iframe 全出血铺满 header 以下区域；隐藏时用 visibility 保住内部滚动位置 */}
-        {docsMounted && (
-          <div
-            aria-hidden={!isDocs}
-            className={
-              isDocs ? 'absolute inset-0' : 'absolute inset-0 invisible pointer-events-none'
-            }
-          >
-            <DocsFeature />
-          </div>
-        )}
-      </main>
+          {/* 文档站 iframe 全出血铺满 header 以下区域；隐藏时用 visibility 保住内部滚动位置 */}
+          {docsMounted && (
+            <div
+              aria-hidden={!isDocs}
+              className={
+                isDocs ? 'absolute inset-0' : 'absolute inset-0 invisible pointer-events-none'
+              }
+            >
+              <DocsFeature />
+            </div>
+          )}
+        </main>
+      </ViewTransition>
     </div>
   );
 };
