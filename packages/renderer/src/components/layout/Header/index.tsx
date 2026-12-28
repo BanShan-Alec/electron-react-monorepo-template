@@ -1,14 +1,13 @@
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Badge, Tabs } from 'antd';
-import { addTransitionType, memo, startTransition, useEffect, useState } from 'react';
+import { addTransitionType, memo, startTransition, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import logoCompact from '@/assets/logo-compact.svg?url';
 import { EllipsisText } from '@/components/ui/EllipsisText';
 import { appTagline } from '@/lib/brand';
 import {
   getTabTransitionType,
-  HEADER_TABS,
   type HeaderTab,
   resolveHeaderTab,
   saveLastActiveTab,
@@ -19,21 +18,19 @@ const _Header = (props: HeaderProps) => {
   const [location, navigate] = useLocation();
 
   // 变量声明、解构
-  const locationTab = resolveHeaderTab(location);
+  const activeTab = resolveHeaderTab(location);
 
   // 组件状态
-  const [selectedTab, setSelectedTab] = useState(locationTab);
 
   // 网络IO
 
   // 数据转换
   const appName = window.__APP_ENV__?.appName || 'Electron App';
-  const tabLabels: Record<HeaderTab, string> = {
-    '/dashboard': t`总览看板`,
-    '/architecture': t`调用链路`,
-    '/docs': t`文档站`,
-  };
-  const tabItems = HEADER_TABS.map((tab) => ({ key: tab, label: tabLabels[tab] }));
+  const tabItems = [
+    { key: '/dashboard', label: t`总览看板` },
+    { key: '/architecture', label: t`调用链路` },
+    { key: '/docs', label: t`文档站` },
+  ];
 
   // 逻辑处理函数
   const handleTabChange = (key: string) => {
@@ -41,10 +38,6 @@ const _Header = (props: HeaderProps) => {
     // 过渡提交期间 location state 可能落后于已同步 pushState 的 hash，以实时 hash 判断避免连点被误吞
     const currentTab = resolveHeaderTab(window.location.hash.slice(1) || location);
     if (nextTab === currentTab) return;
-
-    // 标签选中态与持久化走即时通道，不被内容区的 transition 渲染阻塞
-    setSelectedTab(nextTab);
-    saveLastActiveTab(nextTab);
 
     startTransition(() => {
       addTransitionType(getTabTransitionType(currentTab, nextTab));
@@ -55,12 +48,8 @@ const _Header = (props: HeaderProps) => {
 
   // 组件Effect
   useEffect(() => {
-    setSelectedTab(locationTab);
-  }, [locationTab]);
-
-  useEffect(() => {
-    saveLastActiveTab(selectedTab);
-  }, [selectedTab]);
+    saveLastActiveTab(activeTab);
+  }, [activeTab]);
 
   // 组件渲染
   return (
@@ -88,7 +77,7 @@ const _Header = (props: HeaderProps) => {
         {/* 左侧：Tabs 页面切换 */}
         <div className="flex items-center min-w-0 flex-1">
           <Tabs
-            activeKey={selectedTab}
+            activeKey={activeTab}
             items={tabItems}
             onChange={handleTabChange}
             onTabClick={handleTabChange}

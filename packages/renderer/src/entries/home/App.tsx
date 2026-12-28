@@ -1,10 +1,9 @@
-import { Activity, memo, useEffect, useState, ViewTransition } from 'react';
-import { Redirect, useLocation } from 'wouter';
+import { memo, useEffect, useState, ViewTransition } from 'react';
+import { Redirect, Route, Switch, useLocation } from 'wouter';
 import { Header } from '@/components/layout/Header';
 import { ArchitectureFeature } from '@/features/architecture';
 import { DashboardFeature } from '@/features/dashboard';
 import { DocsFeature } from '@/features/docs';
-import { resolveHeaderTab } from '@/lib/tab-preference';
 
 /**
  * 路由切换叙事：每次路径变化落一行 info（首次渲染即初始路由）。
@@ -18,37 +17,16 @@ function NavigationLogger() {
   return null;
 }
 
-const TAB_ENTER_CLASSES = {
-  default: 'none',
-  'tab-forward': 'tab-panel-enter-right',
-  'tab-backward': 'tab-panel-enter-left',
-} as const;
-
-const TAB_EXIT_CLASSES = {
-  default: 'none',
-  'tab-forward': 'tab-panel-exit-left',
-  'tab-backward': 'tab-panel-exit-right',
-} as const;
-
 /**
- * 应用主界面内容编排。
- * - 三个 Tab 统一用 <Activity> 保留首次访问后的 DOM 与内部 state；隐藏态清理 Effects，后台 1s 轮询自动停止。
- * - 每个面板内嵌同配置 <ViewTransition>，Activity 显示/隐藏原生触发 enter/exit（类名不带固定 name，避免多面板重名变成 share）。
- * - Docs 首次访问才挂载，避免启动时隐藏 iframe 提前联网；Dashboard / Architecture 隐藏预渲染 DOM 但不执行 Effects。
+ * 应用主界面内容编排（传统 Switch/Route 声明式切换）。
+ * 壳层 Provider 已由 AppProviders 与 Router 统包。
  */
 const _App = () => {
   const [location] = useLocation();
-  const activeTab = resolveHeaderTab(location);
-  const isDashboard = activeTab === '/dashboard';
-  const isArchitecture = activeTab === '/architecture';
-  const isDocs = activeTab === '/docs';
-  const isKnownRoute =
-    location.startsWith('/dashboard') ||
-    location.startsWith('/architecture') ||
-    location.startsWith('/docs');
+  const isDocs = location.startsWith('/docs');
   const [docsMounted, setDocsMounted] = useState(isDocs);
 
-  // 文档站 iframe 首次访问才挂载，之后常驻于隐藏 Activity（仅清 Effects，不重载 iframe DOM）
+  // 文档站首次访问才挂载，之后保持挂载（keep-alive），切走只隐藏不卸载
   useEffect(() => {
     if (isDocs) {
       setDocsMounted(true);
@@ -61,40 +39,50 @@ const _App = () => {
       <Header />
       <NavigationLogger />
 
-      <main className="relative flex-1 min-h-0 w-full overflow-hidden bg-background">
-        <Activity mode={isDashboard ? 'visible' : 'hidden'}>
-          <ViewTransition default="none" enter={TAB_ENTER_CLASSES} exit={TAB_EXIT_CLASSES}>
-            <div className="absolute inset-0 bg-background overflow-y-auto stable-scrollbar">
+      {/* Main Content Area：ViewTransition 只捕获带 tab-forward/tab-backward 类型的更新，文档 iframe 始终原位复用 */}
+      <ViewTransition
+        name="app-tab-panel"
+        default="none"
+        update={{
+          default: 'none',
+          'tab-forward': 'app-tab-panel-forward',
+          'tab-backward': 'app-tab-panel-backward',
+        }}
+      >
+        {/* 滚动容器必须是全宽 wrapper：max-w/mx-auto 一旦挂到滚动容器上，宽窗口下滚动条会随内容区一起被居中推离窗口右缘 */}
+        <main className="relative flex-1 min-h-0 w-full overflow-hidden">
+          {!isDocs && (
+            <div className="h-full w-full overflow-y-auto stable-scrollbar">
               <div className="max-w-7xl mx-auto p-6">
-                <DashboardFeature />
+                <Switch>
+                  <Route path="/dashboard">
+                    <DashboardFeature />
+                  </Route>
+                  <Route path="/architecture">
+                    <ArchitectureFeature />
+                  </Route>
+                  {/* 默认根路径与未知路径统一重定向到 /dashboard */}
+                  <Route path="/*">
+                    <Redirect to="/dashboard" replace />
+                  </Route>
+                </Switch>
               </div>
             </div>
-          </ViewTransition>
-        </Activity>
+          )}
 
-        <Activity mode={isArchitecture ? 'visible' : 'hidden'}>
-          <ViewTransition default="none" enter={TAB_ENTER_CLASSES} exit={TAB_EXIT_CLASSES}>
-            <div className="absolute inset-0 bg-background overflow-y-auto stable-scrollbar">
-              <div className="max-w-7xl mx-auto p-6">
-                <ArchitectureFeature />
-              </div>
+          {/* 文档站 iframe 全出血铺满 header 以下区域；隐藏时用 visibility 保住内部滚动位置 */}
+          {docsMounted && (
+            <div
+              aria-hidden={!isDocs}
+              className={
+                isDocs ? 'absolute inset-0' : 'absolute inset-0 invisible pointer-events-none'
+              }
+            >
+              <DocsFeature />
             </div>
-          </ViewTransition>
-        </Activity>
-
-        {(docsMounted || isDocs) && (
-          <Activity mode={isDocs ? 'visible' : 'hidden'}>
-            <ViewTransition default="none" enter={TAB_ENTER_CLASSES} exit={TAB_EXIT_CLASSES}>
-              <div className="absolute inset-0 bg-background">
-                <DocsFeature />
-              </div>
-            </ViewTransition>
-          </Activity>
-        )}
-
-        {/* 未知路径统一重定向到 /dashboard */}
-        {!isKnownRoute && <Redirect to="/dashboard" replace />}
-      </main>
+          )}
+        </main>
+      </ViewTransition>
     </div>
   );
 };

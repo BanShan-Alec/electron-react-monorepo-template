@@ -17,20 +17,13 @@ const LOAD_TIMEOUT_MS = 15_000;
 export function useDocsFrame() {
   const [status, setStatus] = useState<DocsFrameStatus>('loading');
   const [reloadKey, setReloadKey] = useState(0);
-  const loadStartedAtRef = useRef<number | null>(null);
-  const lastReloadKeyRef = useRef(reloadKey);
+  const loadStartedAtRef = useRef(0);
   const timeoutRef = useRef<number | null>(null);
   const readyTimerRef = useRef<number | null>(null);
 
-  // ① 组件Effect：loading 期间（含 Activity 隐藏后重显）启动 15s 超时；ready/timeout 态不空转计时器
+  // ① 组件Effect：首次挂载与每次重试重置状态并启动 15s 超时
   useEffect(() => {
-    if (status !== 'loading') return;
-
-    // 起始时间只在真实重试（reloadKey 变化）或尚未记录时写入；Activity 显隐重建 Effect 不重置起点
-    if (loadStartedAtRef.current === null || lastReloadKeyRef.current !== reloadKey) {
-      lastReloadKeyRef.current = reloadKey;
-      loadStartedAtRef.current = Date.now();
-    }
+    loadStartedAtRef.current = Date.now();
 
     timeoutRef.current = window.setTimeout(() => {
       timeoutRef.current = null;
@@ -51,7 +44,7 @@ export function useDocsFrame() {
         readyTimerRef.current = null;
       }
     };
-  }, [reloadKey, status]);
+  }, [reloadKey]);
 
   // ② 逻辑处理函数
   const handleLoad = () => {
@@ -65,17 +58,13 @@ export function useDocsFrame() {
       readyTimerRef.current = null;
     }
 
-    // iframe onLoad 可能早于挂载 Effect：惰性补起点，避免用 0 算出纪元级 durationMs
-    const now = Date.now();
-    const startedAt = loadStartedAtRef.current ?? now;
-    loadStartedAtRef.current = startedAt;
-    const elapsedMs = now - startedAt;
+    const elapsedMs = Date.now() - loadStartedAtRef.current;
     const remainingMs = Math.max(0, MIN_LOADING_MS - elapsedMs);
 
     readyTimerRef.current = window.setTimeout(() => {
       readyTimerRef.current = null;
       setStatus('ready');
-      logger.info('Docs frame loaded', { durationMs: Date.now() - startedAt });
+      logger.info('Docs frame loaded', { durationMs: Date.now() - loadStartedAtRef.current });
     }, remainingMs);
   };
 

@@ -208,7 +208,7 @@ function DeviceList({ items }: { items: Item[] }) {
 
 - 交互过渡 150–200ms，只过渡具体属性（`transition-colors` / `box-shadow`），不用 `transition-all`。
 - 动效只确认状态变化，不做入场表演。豁免：启动壳 logo 入场（实现位于入口内联 HTML，品牌时刻）。
-- 顶部 Tab 切换用 `<Activity>` 显隐驱动各面板内嵌 React `<ViewTransition>` 的方向性 `enter/exit` 过渡（200ms、36px 位移 + 淡入淡出，同步覆盖 group/image-pair 时长并禁用默认 `root` 全屏淡化，`::view-transition` 设 `pointer-events: none` 不挡点击，`prefers-reduced-motion` 下关闭）；标签选中态即时切换不进过渡；非 Tab 触发的内容更新不启用该过渡。
+- 顶部 Tab 切换使用 React `<ViewTransition>` 的方向性 `update` 过渡（180ms、16px 位移 + 淡入淡出，`prefers-reduced-motion` 下关闭）；非 Tab 触发的内容更新不启用该过渡。
 
 ## 9. 提交前清单
 
