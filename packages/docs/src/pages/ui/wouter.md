@@ -15,7 +15,7 @@ description: 采用轻量级 Wouter 驱动，useHashLocation 深度适配本地 
 1. **本地 `file://` 协议限制**：生产打包态窗口直接加载本地静态 HTML。若采用 Browser History API，页面刷新或深层跳转时因缺乏服务端 rewrite，将直接触发 `ERR_FILE_NOT_FOUND`。Hash 路由（`#/...`）完全在片段内解析，天然适配本地协议。
 2. **轻量体积与低侵入**：Wouter 无需侵入式路由配置树，更适合多窗口桌面应用的轻量壳层。
 
-官方参考：[Wouter 文档（自定义 Location Hook）](https://github.com/molefrog/wouter#customizing-the-location-hook)（读它能确认 `useHashLocation` 如何替换默认 History hook，以及 `Switch` / `Route` / `Redirect` 的匹配语义）。
+官方参考：[Wouter 文档（自定义 Location Hook）](https://github.com/molefrog/wouter#customizing-the-location-hook)（读它能确认 `useHashLocation` 如何替换默认 History hook，以及 `navigate` 与 `Redirect` 的语义）。
 
 ## 2. 核心机制
 
@@ -23,16 +23,16 @@ description: 采用轻量级 Wouter 驱动，useHashLocation 深度适配本地 
 flowchart LR
   URL["file://index.html#/path"] --> Hook["Router hook={useHashLocation}"]
   Hook --> NavLog["NavigationLogger<br/>logger.info('Route changed')"]
-  Hook --> Switch["Switch 路由匹配"]
-  Switch -->|"/dashboard"| Dash["DashboardFeature"]
-  Switch -->|"/architecture"| Arch["ArchitectureFeature"]
-  Switch -->|"/*"| Redir["Redirect to='/dashboard' replace"]
-  Hook -.->|"location.startsWith('/docs')"| Docs["DocsFeature<br/>首次访问挂载 + visibility keep-alive"]
+  Hook --> Panels["按 Tab 选择缓存策略"]
+  Panels -->|"/dashboard"| Dash["DashboardFeature<br/>Activity 保活 + CSS 进场"]
+  Panels -->|"/architecture"| Arch["ArchitectureFeature<br/>条件挂载 + CSS 进场"]
+  Panels -->|"/docs"| Docs["DocsFeature<br/>visibility 保活 + WAAPI 进场"]
+  Hook -->|"未知路径"| Redir["Redirect to='/dashboard' replace"]
 ```
 
 ### 挂载 Hash 路由协议
 
-在主窗口入口根部挂载 `<Router hook={useHashLocation}>`，包住路由切换与全局壳层组件。挂载前会先调用 `restoreLastActiveTabHash()`（见 [tab-preference.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/lib/tab-preference.ts)）：当启动 URL 不带 hash 时，从 `localStorage` 恢复上次停留的 Tab 到 hash，使托盘关闭销毁主窗口并重建后仍能回到原 Tab（显式 hash 深链优先）；内容区不使用 `ViewTransition`：看板单独放在 `<Activity>` 中常驻（切回不重挂载 9 张卡片、隐藏时暂停系统信息轮询），调用链路条件挂载，看板与调用链路由 `.tab-panel-enter` 纯 CSS 类播放进场动画；文档站为保住 iframe 布局尺寸继续用 `visibility` 隐藏，因 `visibility` 翻转不会重播 CSS keyframe，切入时改用同参数的 `element.animate` 播放，不阻塞原生路由切换：
+在主窗口入口根部挂载 `<Router hook={useHashLocation}>`，包住路由切换与全局壳层组件。挂载前会先调用 `restoreLastActiveTabHash()`（见 [tab-preference.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/lib/tab-preference.ts)）：当启动 URL 不带 hash 时，从 `localStorage` 恢复上次停留的 Tab 到 hash，使托盘关闭销毁主窗口并重建后仍能回到原 Tab（显式 hash 深链优先）；路由切换本身保持 wouter 原生同步导航。
 
 → 源码：[packages/renderer/src/entries/home/index.tsx](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/entries/home/index.tsx)
 
@@ -50,35 +50,43 @@ createRoot(document.getElementById('root')!).render(
 );
 ```
 
-### 路由日志与未知路径兜底重定向
+### 三种 Tab 缓存策略
 
-`NavigationLogger` 监听 `useLocation()` 变化并落盘记录路由轨迹；看板用 `<Activity mode>` 切换显隐而非卸载，调用链路在 `isArchitecture` 时条件挂载，`/docs` 在初次访问后保持挂载（`docsMounted`）并用 `invisible` 隐藏以避免重载 iframe；未知路径统一 `<Redirect to="/dashboard" replace />`：
+`NavigationLogger` 监听 `useLocation()` 变化并落盘路由轨迹；主区域不做统一保活，而是按三个 Tab 各自的状态与挂载开销选三种策略（进场动画统一为 200ms、24px 位移 + 淡入，未知路径渲染 `<Redirect to="/dashboard" replace />`）：
+
+- **总览看板 — `<Activity>` 保活（留 DOM、停副作用）**：`<Activity mode>` 常驻，隐藏时设 `display: none` 并清理 Effects（系统信息 1s 轮询随之停止）；切回不重挂 9 张卡片、CSS 类 `.tab-panel-enter` 随重显重播，重显时重跑一次挂载拉取刷新数值。
+- **调用链路 — 不缓存（条件挂载）**：只在 `isArchitecture` 时挂载，切走即卸载，后台零副作用驻留；每次切入重新挂载并播放 `.tab-panel-enter`。
+- **文档站 — `visibility` 保活（全保留、手动播动画）**：首次访问后由 `docsMounted` 常驻，切走用 `invisible`（`visibility: hidden`）保住 iframe 节点、布局尺寸与阅读位置，不改 `useDocsFrame` 计时器；因 `visibility` 翻转不重播 CSS keyframe，切入时用同参数 `element.animate` 播放。
 
 → 源码：[packages/renderer/src/entries/home/App.tsx](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/entries/home/App.tsx)
 
 ```tsx
-// 真实源码节选：看板 Activity 与调用链路条件挂载
-<Activity mode={isDashboard ? 'visible' : 'hidden'}>
-  <div className="tab-panel-enter absolute inset-0 overflow-y-auto stable-scrollbar">
-    <div className="max-w-7xl mx-auto p-6">
-      <DashboardFeature />
+// 真实源码节选：三种缓存策略的主 JSX
+<>
+  <Activity mode={isDashboard ? 'visible' : 'hidden'}>
+    <div className="tab-panel-enter absolute inset-0 overflow-y-auto stable-scrollbar">
+      <div className="max-w-7xl mx-auto p-6">
+        <DashboardFeature />
+      </div>
     </div>
-  </div>
-</Activity>;
-
-{
-  isArchitecture && (
+  </Activity>
+  {isArchitecture && (
     <div className="tab-panel-enter absolute inset-0 overflow-y-auto stable-scrollbar">
       <div className="max-w-7xl mx-auto p-6">
         <ArchitectureFeature />
       </div>
     </div>
-  );
-}
-
-{
-  !isKnownRoute && <Redirect to="/dashboard" replace />;
-}
+  )}
+  {(docsMounted || isDocs) && (
+    <div
+      ref={docsPanelRef}
+      aria-hidden={!isDocs}
+      className={isDocs ? 'absolute inset-0' : 'absolute inset-0 invisible pointer-events-none'}
+    >
+      <DocsFeature />
+    </div>
+  )}
+</>;
 ```
 
 ## 3. 桌面端避坑注意事项
@@ -86,6 +94,7 @@ createRoot(document.getElementById('root')!).render(
 - **生产打包严禁切回 Browser History API**：切勿在主窗口或多窗口中使用 HTML5 History 路由；一旦在 `file://` 本地路径下触发刷新或路径跳转，Chromium 会报 `ERR_FILE_NOT_FOUND` 导致白屏。
 - **未知路径必须带 `replace` 属性**：兜底路由必须写 `<Redirect to="/dashboard" replace />`，防止把非法路径压入 Hash 历史栈导致用户后退时陷入重定向死循环。
 - **MPA 辅助窗口不引入主路由树**：更新窗口（Updater）等独立物理窗口拥有各自独立的 HTML 入口（见 [多窗口入口](/architecture/multi-window)），不要把主应用的 Wouter 路由树引到辅助窗口中。
+- **显隐方式决定 CSS 动画能否重播**：`visibility` 切换不改布局盒，不会重播 CSS keyframe（文档站因此用 `element.animate`）；`display: none` 会重建布局盒，可重播 `.tab-panel-enter`（看板 `<Activity>` 因此能直接复用 CSS 类）。
 
 ## 延伸阅读
 
