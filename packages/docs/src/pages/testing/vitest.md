@@ -30,7 +30,7 @@ flowchart LR
     Matrix --> Shared["packages/shared/tests/unit"]
     Matrix --> Build["build/tests"]
     RootCmd2["pnpm test:pr-review"] --> PrReview["packages/pr-review/tests/unit"]
-    RootCmd3["pnpm test:bench"] -->|"BENCHMARK=true"| Bench["性能基线 /testing/performance-baseline"]
+    RootCmd3["pnpm test:bench"] -->|"BENCHMARK=true"| Bench["性能基线 /testing/benchmark"]
 ```
 
 ### 集中式配置与路径别名对齐

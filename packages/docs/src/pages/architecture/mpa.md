@@ -35,7 +35,7 @@ flowchart LR
 → 源码：[packages/renderer/vite.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/vite.config.ts)
 
 ```ts
-// 节选：多页面物理入口定义（output.manualChunks 分包细则见 /security/bundle-budget）
+// 节选：多页面物理入口定义
 rollupOptions: {
   input: {
     home: path.resolve(currentDir, 'src/entries/home/index.html'),

@@ -17,7 +17,7 @@ description: 把模板转为自己项目的八组原子任务，提供引导 Age
 你可以直接复制以下 Prompt 发送给你的 AI 编程助手（如 Cursor、Claude Code、GitHub Copilot 或 Antigravity）：
 
 ```markdown
-请阅读项目文档 `packages/docs/src/pages/introduction/use-this-template.md`（或参考文档站「使用此模板」页面）。
+请阅读项目文档 `packages/docs/src/pages/introduction/template-setup.md`（或参考文档站「使用此模板」页面）。
 按照文档 §2 中的八组原子任务依次执行，将当前模板改造成我自己的桌面端项目。
 
 执行要求：

@@ -112,6 +112,16 @@ test.describe('Tab 进场动画与托盘恢复', () => {
         'aria-selected',
         'true',
       );
+
+      // 未知 hash 必须经 <Redirect replace> 收口到 /dashboard（防 isKnownRoute 恒真回归）
+      await ctx.page.evaluate(() => {
+        window.location.hash = '/unknown-tab';
+      });
+      await expect(ctx.page).toHaveURL(/#\/dashboard$/);
+      await expect(ctx.page.getByRole('tab', { name: '总览看板' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
     } finally {
       await ctx.cleanup();
     }

@@ -4,7 +4,6 @@ import { Header } from '@/components/layout/Header';
 import { ArchitectureFeature } from '@/features/architecture';
 import { DashboardFeature } from '@/features/dashboard';
 import { DocsFeature } from '@/features/docs';
-import { resolveHeaderTab } from '@/lib/tab-preference';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -43,10 +42,9 @@ function NavigationLogger() {
  */
 const _App = () => {
   const [location] = useLocation();
-  const activeTab = resolveHeaderTab(location);
-  const isDashboard = activeTab === '/dashboard';
-  const isArchitecture = location.startsWith('/architecture');
-  const isDocs = activeTab === '/docs';
+  const isDashboard = location === '/dashboard';
+  const isArchitecture = location === '/architecture';
+  const isDocs = location.startsWith('/docs');
   const isKnownRoute = isDashboard || isArchitecture || isDocs;
   const [docsMounted, setDocsMounted] = useState(isDocs);
   const docsPanelRef = useRef<HTMLDivElement>(null);

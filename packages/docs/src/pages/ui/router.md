@@ -66,32 +66,14 @@ createRoot(document.getElementById('root')!).render(
 → 源码：[packages/renderer/src/entries/home/App.tsx](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/entries/home/App.tsx)
 
 ```tsx
-// 真实源码节选：三种缓存策略的主 JSX
-<>
-  <Activity mode={isDashboard ? 'visible' : 'hidden'}>
-    <div className="tab-panel-enter absolute inset-0 overflow-y-auto stable-scrollbar">
-      <div className="max-w-7xl mx-auto p-6">
-        <DashboardFeature />
-      </div>
+// 真实源码节选：看板 <Activity> 常驻片段（三策略完整组合见上方源码链接）
+<Activity mode={isDashboard ? 'visible' : 'hidden'}>
+  <div className="tab-panel-enter absolute inset-0 overflow-y-auto stable-scrollbar">
+    <div className="max-w-7xl mx-auto p-6">
+      <DashboardFeature />
     </div>
-  </Activity>
-  {isArchitecture && (
-    <div className="tab-panel-enter absolute inset-0 overflow-y-auto stable-scrollbar">
-      <div className="max-w-7xl mx-auto p-6">
-        <ArchitectureFeature />
-      </div>
-    </div>
-  )}
-  {(docsMounted || isDocs) && (
-    <div
-      ref={docsPanelRef}
-      aria-hidden={!isDocs}
-      className={isDocs ? 'absolute inset-0' : 'absolute inset-0 invisible pointer-events-none'}
-    >
-      <DocsFeature />
-    </div>
-  )}
-</>;
+  </div>
+</Activity>;
 ```
 
 ## 3. 桌面端避坑注意事项

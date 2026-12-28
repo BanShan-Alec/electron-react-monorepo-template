@@ -12,7 +12,7 @@ Vocs 2 纯静态站（`renderStrategy: 'full-static'`），部署于 **GitHub Pa
 | `vocs.config.ts`                          | 静态构建与 Markdown 高亮/导出配置        | `renderStrategy: 'full-static'`；`baseUrl` 须自带完整子路径前缀；md 内图片 `src` 须写全 `/electron-react-monorepo-template/...`；`codeHighlight.langs` 会**整体覆盖**默认语言推断（须同时保留内置语言列表）；`markdown.output.transform` 把 `llms.txt` 链接改写为真实静态 Markdown 地址 |
 | `../../.github/workflows/docs-deploy.yml` | GitHub Pages 部署 workflow               | 推 `main` 命中 docs/patches/lockfile 路径或手动触发时自动发布；仓库 Pages 须保持 `build_type: workflow`（Actions 模式）                                                                                                                                                                 |
 | `src/lib/mermaid-zoom.ts` + `_root.css`   | 图表内联缩放与「点击放大」弹窗/胶囊      | 胶囊是挂在 `document.body` 的 `position: fixed` 元素（不可改回滚动框内 `::before` sticky）；**禁止给 `.ondine-diagram` 包外层 div 或移动其 `svg`**（破坏 React 卸载时的 `removeChild`）；底部纵向渐隐遮罩已取消，不要加回                                                               |
-| `src/lib/firebase.ts`                     | Firebase Web 埋点配置                    | `FIREBASE_CONFIG` 与托管平台无关，仅生产构建（`import.meta.env.PROD`）上报；派生项目需替换或移除（见 `use-this-template.md`）                                                                                                                                                           |
+| `src/lib/firebase.ts`                     | Firebase Web 埋点配置                    | `FIREBASE_CONFIG` 与托管平台无关，仅生产构建（`import.meta.env.PROD`）上报；派生项目需替换或移除（见 `template-setup.md`）                                                                                                                                                              |
 | `src/pages.gen.ts` / `dist/`              | 构建派生临时产物                         | 严禁手改、严禁提交入库（Git 门禁）                                                                                                                                                                                                                                                      |
 | `./patches/vocs@2.14.1.patch`             | Vocs 路径与静态托管适配补丁              | 补丁文件归属本包；声明因 pnpm 12 只读根 `pnpm-workspace.yaml` 而保留在根 `patchedDependencies`；含 Windows 反斜杠修复与 `Head.js` canonical / Markdown alternate 修复；改补丁或移动路径后须 `pnpm install` 并重验                                                                       |
 
@@ -35,7 +35,7 @@ Vocs 2 纯静态站（`renderStrategy: 'full-static'`），部署于 **GitHub Pa
 
 - **A. 技术解法型**（`architecture/`、`ui/`、`main/`、`security/`）：桌面端痛点反推 → 本仓解法与取舍（必要时配简短备选否决表）；三段式结构：`## 1. <自然语义标题，如「为什么这样选」「痛点与选型」>` → `## 2. 核心机制` → `## 3. 桌面端避坑注意事项` → `## 延伸阅读`（按需）。
 - **B. 效能闭环型**（`dx/`、`testing/`、`delivery/`）：工程瓶颈 / 交付风险 → 自动化闭环收益与硬指标；三段式结构：`## 1. <自然语义标题，如「解决什么工程瓶颈」「为什么建这套闭环」>` → `## 2. 核心机制` → `## 3. 桌面端避坑注意事项` → `## 延伸阅读`（按需）。
-- **C. 规范契约型**（`engineering/`、`ai/` 及 `dx/configuration-map`、`ui/i18n-copy` 等纯规范/清单页）：失控后果 → 统一收益 / 单一真源与可执行清单；按「为什么立规 → 核心规则/清单 → 校验与避坑 → 延伸阅读」组织；第一节自然语义命名（如 `## 1. 为什么用 Biome 统一治理`），**严禁使用 `边界与…` 标题**。
+- **C. 规范契约型**（`engineering/`、`ai/` 及 `dx/config-ownership`、`ui/copywriting` 等纯规范/清单页）：失控后果 → 统一收益 / 单一真源与可执行清单；按「为什么立规 → 核心规则/清单 → 校验与避坑 → 延伸阅读」组织；第一节自然语义命名（如 `## 1. 为什么用 Biome 统一治理`），**严禁使用 `边界与…` 标题**。
 - **D. 入口引导型**（`introduction/`）：价值定位 → 最短行动路径；自由语义标题，直接给差异、收益与入口。
 
 全站页面按「**正文 = 总行数 − 代码块 − mermaid − 表格 − 空行**」口径控制篇幅：

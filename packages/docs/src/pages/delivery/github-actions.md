@@ -74,16 +74,21 @@ jobs:
 → 源码：[scripts/verify-prebuild.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/scripts/verify-prebuild.ts)
 
 ```ts
-// 节选：根 package.json name 规范校验与设计系统静态扫描
-if (typeof rootPkg.name !== 'string' || !/^[a-z0-9-_]+$/.test(rootPkg.name)) {
-  errors.push(`[根目录 name 违规] 根 package.json 的 "name" 字段 ("${rootPkg.name}") 不符合规范。`);
-}
+// 节选：根 dependencies 白名单校验（真实连续源码）
+// 2. 根目录 package.json dependencies 边界校验（防退化门禁）
+const rootDeps = Object.keys(rootPkg.dependencies || {});
+const allowedRootDeps = ['@app/main'];
 
-// 2. 根目录 dependencies 边界校验（仅限 @app/main，详见 /engineering/dependency-management）
-// 3. renderer 样式门禁（扫描 text-[Npx]、var(--ant-*) 与非 design-tokens.ts 的 hex 颜色）
-const designProblems = verifyDesignSystem(rootDir);
-if (designProblems.length > 0) {
-  errors.push(...designProblems);
+const illegalRootDeps = rootDeps.filter((dep) => !allowedRootDeps.includes(dep));
+if (illegalRootDeps.length > 0) {
+  errors.push(
+    `[根目录依赖违规] 根 package.json 的 dependencies 中检测到非法依赖: ${JSON.stringify(illegalRootDeps)}。\n` +
+      `  -> 规范要求: 根目录 dependencies 严格仅允许 ['@app/main']，` +
+      `任何其他子包（如 @app/renderer, @app/preload）或第三方依赖必须置于 devDependencies，` +
+      `以防止 electron-builder 扫描依赖树时将非主进程模块卷入 app.asar 导致体积膨胀。`,
+  );
+} else {
+  console.log('  ✅ 根目录 dependencies 边界校验通过 (严格仅限 @app/main)');
 }
 ```
 
