@@ -1,10 +1,10 @@
 ---
 
-title: Agent 调试链路与选型（Debug-routing）
+title: Agent 调试链路与选型（Debug Routing）
 description: 明确 Playwright 双 CDP 链路、chrome-devtools-mcp 与 cua-driver-mcp 的能力分层，通过路由矩阵与分级护栏实现精准调试。
 ---
 
-# Agent 调试链路与选型（Debug-routing）
+# Agent 调试链路与选型（Debug Routing）
 
 > **TL;DR**：通过「先协议后视觉、先只读后写入」的三层调试路由，将渲染层诊断收敛至 `chrome-devtools-mcp`（`:9222`）、主进程与回归测试收敛至 Playwright `_electron.launch`，并将 `cua-driver-mcp` 限定在桌面原生交互与打包产物验收。
 
@@ -89,4 +89,4 @@ const electronApp = await electron.launch({
 
 - 想看 `9222` 渲染调试端口与 `9229` 主进程断点端口的 `.env` 开关机制 → 见 [远程调试端口（CDP）](/dx/debug-port)
 - 想看 Playwright Worker 复用夹具与 5 秒进程树强杀设计 → 见 [端到端测试（Playwright）](/testing/e2e-electron)
-- 想看本仓库的三层 AI 规则路由与机器门禁协作体系 → 见 [与 AI 协作（Agent-ready）](/introduction/ai-collaboration)
+- 想看本仓库的三层 AI 规则路由与机器门禁协作体系 → 见 [与 AI 协作（AI Collaboration）](/introduction/ai-collaboration)

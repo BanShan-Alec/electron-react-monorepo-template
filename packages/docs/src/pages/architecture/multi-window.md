@@ -30,7 +30,7 @@ flowchart LR
 
 ### Vite 多页面物理入口
 
-在 `packages/renderer/vite.config.ts` 中分别声明 `home` 与 `updater` 两个 HTML 入口，使 Vite 按独立入口树打包；配套的 `manualChunks` 精细分包策略与 ASAR 体积门禁见 [分包与体积门禁（Chunk + Asar）](/security/bundle-budget)：
+在 `packages/renderer/vite.config.ts` 中分别声明 `home` 与 `updater` 两个 HTML 入口，使 Vite 按独立入口树打包；配套的 `manualChunks` 精细分包策略与 ASAR 体积门禁见 [分包与体积门禁（Chunk / Asar）](/security/bundle-budget)：
 
 → 源码：[packages/renderer/vite.config.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/vite.config.ts)
 
@@ -82,12 +82,12 @@ initApp({
 
 - **MPA 跨物理窗口状态同步单一真源**：每个物理入口拥有独立的 Chromium 渲染进程、独立 JS 堆内存与独立 Zustand 实例。跨窗口严禁通过 `localStorage`、`BroadcastChannel` 或 `window.opener` 互传状态，变更一律提交主进程，由主进程经 `broadcast()` 向已注册窗口派发。
 - **辅助小窗口的按需销毁与模块自治**：更新弹窗等辅助性小窗应在关闭时释放渲染进程内存，不在后台空转；各窗口模块（`HomeWindowModule`、`UpdaterWindowModule`）仅管理自身生命周期，严禁跨模块越权销毁其他窗口。
-- **分包规则集中收敛**：`manualChunks` 路径正则过滤（隔离 `vendor-react` 与 `vendor-antd`）与体积门禁配置均以 [分包与体积门禁（Chunk + Asar）](/security/bundle-budget) 为准，避免多处改写导致匹配退化。
-- **开发态与生产态路径差异**：开发态主进程通过 `new URL(..., devServer)` 拼接相对路径走 HTTP 加载；生产态通过 `loadFile` 加载本地 `file://` 产物，辅助小窗内部不得引入依赖 History 路由的路径跳转（见 [路由（Wouter）](/ui/wouter)）。
+- **分包规则集中收敛**：`manualChunks` 路径正则过滤（隔离 `vendor-react` 与 `vendor-antd`）与体积门禁配置均以 [分包与体积门禁（Chunk / Asar）](/security/bundle-budget) 为准，避免多处改写导致匹配退化。
+- **开发态与生产态路径差异**：开发态主进程通过 `new URL(..., devServer)` 拼接相对路径走 HTTP 加载；生产态通过 `loadFile` 加载本地 `file://` 产物，辅助小窗内部不得引入依赖 History 路由的路径跳转（见 [路由（Router）](/ui/wouter)）。
 
 ## 延伸阅读
 
-- 想看渲染层怎么按第三方库拆分构建产物并控制打包后的体积上限 → 见 [分包与体积门禁（Chunk + Asar）](/security/bundle-budget)
-- 想看主进程如何按消费时机向渲染进程初始化首帧、环境与快照状态 → 见 [渲染进程状态初始化（Renderer-hydration）](/architecture/renderer-hydration)
-- 想看多屏幕环境下如何记住并安全恢复窗口位置与尺寸 → 见 [窗口位置与尺寸（Window-state）](/ui/window-state)
-- 想看托盘图标常驻与二次打开应用时如何唤醒已有窗口 → 见 [托盘常驻、单实例与开机自启（Tray + Single-instance + Auto-launch）](/main/tray-single-instance)
+- 想看渲染层怎么按第三方库拆分构建产物并控制打包后的体积上限 → 见 [分包与体积门禁（Chunk / Asar）](/security/bundle-budget)
+- 想看主进程如何按消费时机向渲染进程初始化首帧、环境与快照状态 → 见 [渲染进程状态初始化（Renderer Initialization）](/architecture/renderer-hydration)
+- 想看多屏幕环境下如何记住并安全恢复窗口位置与尺寸 → 见 [窗口位置与尺寸（Window State）](/ui/window-state)
+- 想看托盘图标常驻与二次打开应用时如何唤醒已有窗口 → 见 [托盘常驻、单实例与开机自启（Tray Lifecycle）](/main/tray-single-instance)

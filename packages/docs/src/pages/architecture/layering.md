@@ -89,13 +89,13 @@ export function registerAllControllers(): void {
 
 - **`modules/` 与 `services/` 的职责分界**：系统横切能力（窗口、托盘、CSP、单实例锁）属于 `modules/`，由 `ModuleRunner` 在启动流水线管理；垂直业务状态与计算属于 `services/`。二者不可混写，但如 `config.controller` 可在 Service 更新配置后调用窗口注册表 `broadcast()` 同步多窗口。
 - **配置 Store 必须方法内延迟读取**：`initApp` 启动前全局单例尚未初始化，若在 `new XxxService()` 构造函数里立即调用 `getAppConfigStore()`，会破坏模块装配时序并在启动阶段报错；必须在业务方法执行时再读取。
-- **以构造函数注入替代拆分微型文件**：需要隔离 Electron 原生依赖（如 `autoUpdater`）进行单元测试时，应在 Service 构造函数保留可选依赖注入接缝（见 [主进程单元测试（EventEmitter）](/testing/main-process-tests)），而非把私有映射函数生硬拆成零散文件。
-- **跨进程链路追踪豁免边界**：所有 Controller 必须通过 `handleTraced` 注册；`DIAGNOSTICS_LOG`（见 [全链路追踪（W3C-trace）](/main/tracing)）传 `{ trace: false }` 豁免 Span 创建，其余业务通道默认继承渲染端发起的 W3C Trace 上下文。
+- **以构造函数注入替代拆分微型文件**：需要隔离 Electron 原生依赖（如 `autoUpdater`）进行单元测试时，应在 Service 构造函数保留可选依赖注入接缝（见 [主进程单元测试（Main Process Testing）](/testing/main-process-tests)），而非把私有映射函数生硬拆成零散文件。
+- **跨进程链路追踪豁免边界**：所有 Controller 必须通过 `handleTraced` 注册；`DIAGNOSTICS_LOG`（见 [全链路追踪（W3C Trace）](/main/tracing)）传 `{ trace: false }` 豁免 Span 创建，其余业务通道默认继承渲染端发起的 W3C Trace 上下文。
 
 ## 延伸阅读
 
 - 想看主进程四条架构铁律与编码边界的完整规范 → 见 [packages/main/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/AGENTS.md)
-- 想看主进程启动时如何按顺序装配日志、窗口、托盘等系统模块 → 见 [模块生命周期（ModuleRunner）](/architecture/module-lifecycle)
-- 想看跨进程 IPC 的 Channel-as-Key 架构、三类通道治理与渲染层消费原语 → 见 [IPC 通信与通道治理（Channel-as-Key）](/architecture/ipc-architecture)
-- 想看跨进程通信的参数校验、通道定义与预加载脚本安全桥接 → 见 [类型安全的 IPC 契约（Zod + ContextBridge）](/security/ipc-contract)
-- 想看主进程如何脱离真实 Electron 窗口用依赖注入编写单元测试 → 见 [主进程单元测试（EventEmitter）](/testing/main-process-tests)
+- 想看主进程启动时如何按顺序装配日志、窗口、托盘等系统模块 → 见 [模块生命周期（Module Lifecycle）](/architecture/module-lifecycle)
+- 想看跨进程 IPC 的 Channel-as-Key 架构、三类通道治理与渲染层消费原语 → 见 [IPC 通信与通道治理（IPC Channels）](/architecture/ipc-architecture)
+- 想看跨进程通信的参数校验、通道定义与预加载脚本安全桥接 → 见 [类型安全的 IPC 契约（IPC Contract）](/security/ipc-contract)
+- 想看主进程如何脱离真实 Electron 窗口用依赖注入编写单元测试 → 见 [主进程单元测试（Main Process Testing）](/testing/main-process-tests)

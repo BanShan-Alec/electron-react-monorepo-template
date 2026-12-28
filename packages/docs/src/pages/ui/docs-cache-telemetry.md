@@ -1,10 +1,10 @@
 ---
 
-title: 文档站缓存与遥测（Web-Telemetry）
+title: 文档站缓存与遥测（Cache and Telemetry）
 description: Service Worker 保证文档站离线可读，Web 遥测以生产环境懒加载采集访问统计与 Web Vitals，上报失败不影响阅读。
 ---
 
-# 文档站缓存与遥测（Web-Telemetry）
+# 文档站缓存与遥测（Cache and Telemetry）
 
 > **TL;DR**：离线侧用 Service Worker 显式 Cache Storage 缓存页面与资源（导航 network-first、`assets/` cache-first），断网回退 `offline.html`；遥测侧仅在生产构建中懒加载初始化第三方 Web 埋点 SDK，采集访问统计与 Web Vitals，并以能力检测与异常兜底保证上报失败不影响阅读。
 

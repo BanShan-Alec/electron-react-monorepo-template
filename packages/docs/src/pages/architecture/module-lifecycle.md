@@ -1,10 +1,10 @@
 ---
 
-title: 模块生命周期（ModuleRunner）
+title: 模块生命周期（Module Lifecycle）
 description: 采用 ModuleRunner 微内核将系统能力解耦为可插拔模块，链式装配并在入口删一行即可整体退场。
 ---
 
-# 模块生命周期（ModuleRunner）
+# 模块生命周期（Module Lifecycle）
 
 > **TL;DR**：主进程横向系统能力一律实现 `AppModule` 接口（仅包含 `enable()` 方法），由微内核 `ModuleRunner` 串成顺序 Promise 链执行；系统能力可插拔，入口删一行即可整体卸载。
 
@@ -146,6 +146,6 @@ startupSpan.end('OK');
 ## 延伸阅读
 
 - 想看业务功能如何按控制器与服务层拆分，避免混进系统模块 → 见 [分层架构（Controller / Service）](/architecture/layering)
-- 想看系统托盘常驻后台、单实例锁与开机自启动的具体实现 → 见 [托盘常驻、单实例与开机自启（Tray + Single-instance + Auto-launch）](/main/tray-single-instance)
+- 想看系统托盘常驻后台、单实例锁与开机自启动的具体实现 → 见 [托盘常驻、单实例与开机自启（Tray Lifecycle）](/main/tray-single-instance)
 - 想看主进程如何配置网页内容安全策略与限制外部链接跳转 → 见 [内容安全策略（CSP）](/security/csp)
-- 想看窗口冷启动时如何协调加载动画与界面首帧显示 → 见 [首屏体验（Startup-orchestration）](/ui/first-screen)
+- 想看窗口冷启动时如何协调加载动画与界面首帧显示 → 见 [首屏体验（Startup Experience）](/ui/first-screen)

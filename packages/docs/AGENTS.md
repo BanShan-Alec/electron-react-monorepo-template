@@ -25,7 +25,7 @@ Vocs 2 纯静态站（`renderStrategy: 'full-static'`），部署于 **GitHub Pa
 
 ### 2.1 元信息（Frontmatter & TL;DR）
 
-- `title`：形如「中文名（English-tag）」，英文标签供按技术栈切片检索；`src/pages/index.mdx` 作为首页显式豁免此格式，允许使用产品名（如 `Electron React Template`）。
+- `title`：形如「中文名（English-tag）」，英文标签是与中文主题对应的简短英文索引（优先 1–3 个英文单词，普通词 Title Case、词间空格，并列概念可用 `/` 如 `Chunk / Asar`；`CSP`/`CDP`/`MPA`/`E2E`/`SOP` 等标准缩写与 `i18n` 保留官方大小写）。小众库或内部工具/类名优先用通用概念词（如 `Router` 而非 `Wouter`、`Tray Lifecycle` 而非 `Tray + ...` 长链），主流品牌写规范名（`Ant Design`、`GitHub Actions`）；不用空泛词（如 `Usage`）、内部技能名或 kebab-case/代码驼峰。`src/pages/index.mdx` 作为首页显式豁免此格式，允许使用产品名（如 `Electron React Template`）。
 - `description`：一句话结论，同时注入 `llms.txt`、搜索索引与卡片 meta。
 - 正文首行 `# <title>` 与 frontmatter 严格一致，紧随 `> **TL;DR**：<1–2 句结论速览>`。`TL;DR` 只交代「选了什么 + 核心收益」，不得与第一节开篇重复。
 

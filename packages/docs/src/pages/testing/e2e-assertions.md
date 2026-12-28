@@ -1,10 +1,10 @@
 ---
 
-title: 端到端断言策略（Shell-stub + Tolerance）
+title: 端到端断言策略（E2E Assertions）
 description: 用例内隔离打桩原生对话框与 shell 接口并及时恢复，窗口几何保留物理容差，状态机与落盘日志只锁最终态与轮询收敛。
 ---
 
-# 端到端断言策略（Shell-stub + Tolerance）
+# 端到端断言策略（E2E Assertions）
 
 > **TL;DR**：E2E 断言严禁穿透操作系统原生 UI 或依赖脆弱的像素/毫秒级瞬时值。系统级 `shell` 启动打桩由公共启动器兜底，单个 spec 覆盖 `dialog`/`shell` 时须保存并在结束后恢复原实现；窗口几何断言保留物理舍入容差（10px / 2px）；异步状态与落盘日志使用 Web-First 断言与 `expect.poll` 收敛到最终态。
 
@@ -133,4 +133,4 @@ test('AC-2 壳物理退场：ready 后 ≤1000ms #loading 从 DOM 移除', async
 ## 延伸阅读
 
 - 想看如何在测试夹具中拉起 Electron、复用进程实例并清理后台残留进程 → 见 [端到端测试（Playwright）](/testing/e2e-electron)
-- 想看应用打包完成后如何拉起真实安装包二进制做启动冒烟 → 见 [产物冒烟测试（Dist-smoke）](/testing/artifact-smoke)
+- 想看应用打包完成后如何拉起真实安装包二进制做启动冒烟 → 见 [产物冒烟测试（Artifact Smoke）](/testing/artifact-smoke)

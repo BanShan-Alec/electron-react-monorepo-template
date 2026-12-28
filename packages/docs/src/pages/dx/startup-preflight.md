@@ -1,10 +1,10 @@
 ---
 
-title: 启动预检（Single-instance + Port）
+title: 启动预检（Startup Preflight）
 description: 启动开发或预览会话前先探测单实例锁与端口冲突，交互确认后定向终止，非 TTY 环境立即报错退出。
 ---
 
-# 启动预检（Single-instance + Port）
+# 启动预检（Startup Preflight）
 
 > **TL;DR**：`pnpm dev` 按「先单实例、后端口」顺序探测后台残留应用与端口占用，`pnpm preview` 仅执行单实例预检；TTY 下交互确认并按进程树强杀释放，非 TTY（CI/无交互脚本）直接抛错阻断。
 

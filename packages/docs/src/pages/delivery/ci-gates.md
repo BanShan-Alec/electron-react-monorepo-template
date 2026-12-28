@@ -1,10 +1,10 @@
 ---
 
-title: CI 并行门禁（GitHub-Actions）
+title: CI 并行门禁（GitHub Actions）
 description: 分层并行校验（基础 4 项 + 面向 main 补跑 e2e），结合前置命名样式扫描与 i18n 缺译拦截，全绿方可合并。
 ---
 
-# CI 并行门禁（GitHub-Actions）
+# CI 并行门禁（GitHub Actions）
 
 > **TL;DR**：GitHub Actions 在非 Draft PR 与 `main` 推送时并行触发 `typecheck`、`lint`、`test`、`docs` 四项基础门禁；`e2e` 仅在非 Draft 且目标为 `main` 的 PR（Spec PR / 单 PR）以及 `main` 推送时运行（Draft PR 跳过全部重型 CI）。其中 `lint` 串联 `verify:prebuild` 与 `i18n:check`，面向 `main` 的 PR 须五项全绿方可合入主干。
 
@@ -105,5 +105,5 @@ if (designProblems.length > 0) {
 ## 延伸阅读
 
 - 想看根目录 `dependencies` 白名单的完整判定规则与包级依赖划分 → 见 [依赖管理（Monorepo）](/engineering/dependency-management)
-- 想看本地如何构建并打包各平台安装包及安全配置 → 见 [应用打包（Electron-builder）](/delivery/packaging)
-- 想看打 `v*` 标签后如何自动触发三平台构建并聚合成正式 Release → 见 [发版流水线（Changelogen）](/delivery/release-pipeline)
+- 想看本地如何构建并打包各平台安装包及安全配置 → 见 [应用打包（Electron Builder）](/delivery/packaging)
+- 想看打 `v*` 标签后如何自动触发三平台构建并聚合成正式 Release → 见 [发版流水线（Release Pipeline）](/delivery/release-pipeline)

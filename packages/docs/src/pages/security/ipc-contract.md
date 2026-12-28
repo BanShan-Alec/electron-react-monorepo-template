@@ -1,14 +1,14 @@
 ---
 
-title: 类型安全的 IPC 契约（Zod + ContextBridge）
+title: 类型安全的 IPC 契约（IPC Contract）
 description: 通道、入参与返回值在 @app/shared 统一定义，Zod 边界强校验，Preload 白名单暴露。
 ---
 
-# 类型安全的 IPC 契约（Zod + ContextBridge）
+# 类型安全的 IPC 契约（IPC Contract）
 
 > **TL;DR**：通信通道、入参校验与统一响应结构全部收敛在 `@app/shared`；Zod Schema 在主进程 Controller 边界执行 `safeParse`，Preload 只通过 `contextBridge` 暴露白名单 `apiBridge` 与只写日志的 `loggerBridge`，绝不向渲染端泄露原生 `ipcRenderer`。
 
-想知道通道如何按 `invoke` / `sticky` / `event` 分类命名，以及渲染层如何用 `useIpc` / `callIpc` / `subscribeIpc` 写业务？直接看 [IPC 通信与通道治理（Channel-as-Key）](/architecture/ipc-architecture)。
+想知道通道如何按 `invoke` / `sticky` / `event` 分类命名，以及渲染层如何用 `useIpc` / `callIpc` / `subscribeIpc` 写业务？直接看 [IPC 通信与通道治理（IPC Channels）](/architecture/ipc-architecture)。
 
 ## 1. 为什么默认 IPC 需要强契约与边界校验
 
@@ -109,7 +109,7 @@ contextBridge.exposeInMainWorld('logger', loggerBridge);
 
 ## 延伸阅读
 
-- 想看通道即键、三类通道选型与渲染层 `useIpc` / `callIpc` / `subscribeIpc` 治理规范 → 见 [IPC 通信与通道治理（Channel-as-Key）](/architecture/ipc-architecture)
+- 想看通道即键、三类通道选型与渲染层 `useIpc` / `callIpc` / `subscribeIpc` 治理规范 → 见 [IPC 通信与通道治理（IPC Channels）](/architecture/ipc-architecture)
 - 想看一次跨进程调用如何传递链路上下文并串联起日志记录 → 见 [全链路追踪](/main/tracing)
 - 想看窗口的沙箱四件套隔离策略以及 Preload 脚本的权限边界 → 见 [渲染进程沙箱](/security/sandbox)
 - 想看新增一个跨端业务功能时四层代码该按什么顺序一步步落地 → 见 [全栈端到端功能开发](/ai/fullstack-sop)

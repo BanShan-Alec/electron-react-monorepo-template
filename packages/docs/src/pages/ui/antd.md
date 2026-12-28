@@ -1,10 +1,10 @@
 ---
 
-title: 组件库（Antd）
+title: 组件库（Ant Design）
 description: Ant Design 五层 Provider 装配与 StyleProvider layer 层序配对，样式权重与全局上下文的桌面端解法。
 ---
 
-# 组件库（Antd）
+# 组件库（Ant Design）
 
 > **TL;DR**：标准五层 Provider 链式装配；`StyleProvider layer` 把 antd 的 cssinjs 样式收进 `@layer antd`，与全局层序声明配对，让 Tailwind 工具类稳定覆盖组件样式；全局通知与弹窗统一经 `<AntdApp>` 上下文消费。
 

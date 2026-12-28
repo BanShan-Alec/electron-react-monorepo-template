@@ -1,10 +1,10 @@
 ---
 
-title: AI 评审闭环（Open-code-review）
+title: AI 评审闭环（AI Code Review）
 description: 解释 PR 分层评审归属、OpenCodeReview 覆盖裁决与防死锁调优，配合原生 gh CLI 与 pr-review 安全护栏形成可靠交付闭环。
 ---
 
-# AI 评审闭环（Open-code-review）
+# AI 评审闭环（AI Code Review）
 
 > **TL;DR**：通过 GitHub Actions 集成 `open-code-review` 实现「Spec PR 分支名跳过 + 每次 push 增量审查 + `verify-run` 覆盖裁决 + 低优分流减噪」；标准 PR CRUD 回归原生 `gh` CLI，确定性合入护栏与单次状态查询统一收敛在 `pnpm pr-review <merge|review-status|verify-run>`。
 

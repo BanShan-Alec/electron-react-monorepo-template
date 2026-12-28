@@ -1,10 +1,10 @@
 ---
 
-title: 全链路追踪（W3C-trace）
+title: 全链路追踪（W3C Trace）
 description: W3C traceparent 从 Preload 穿透主进程，AsyncLocalStorage 维持上下文。
 ---
 
-# 全链路追踪（W3C-trace）
+# 全链路追踪（W3C Trace）
 
 > **TL;DR**：业务 IPC 自动携带轻量 W3C `traceparent` 上下文；主进程借助 `AsyncLocalStorage` 维持调用链路，日志自动挂载 `[trace_id:...]`，返回结果回注 `traceId`，无需引入繁重的外部 APM SDK。
 

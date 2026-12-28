@@ -1,10 +1,10 @@
 ---
 
-title: 托盘常驻、单实例与开机自启（Tray + Single-instance + Auto-launch）
+title: 托盘常驻、单实例与开机自启（Tray Lifecycle）
 description: 单实例锁防多开与二次唤起，关闭分流串联首次询问与自然销毁，原生托盘菜单与开机自启全链路。
 ---
 
-# 托盘常驻、单实例与开机自启（Tray + Single-instance + Auto-launch）
+# 托盘常驻、单实例与开机自启（Tray Lifecycle）
 
 > **TL;DR**：主进程通过 `requestSingleInstanceLock()` 拦截重复启动，`HomeWindowModule` 监听 `second-instance` 唤醒现有窗口；点击关闭先判 `isQuitting` 与首次询问，确认后退守托盘自然销毁窗口释放内存；开机自启仅对安装版副本开放，按 `--hidden` / `login-item` 与 `minimizeToTray` 协同决定启动后是否静默入盘。
 

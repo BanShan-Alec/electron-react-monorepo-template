@@ -1,10 +1,10 @@
 ---
 
-title: 国际化文案规范（Copy）
+title: 国际化文案规范（Copywriting）
 description: 英文优先短短语：R1–R11 规则、术语表、长度预算与真实 before/after。
 ---
 
-# 国际化文案规范（Copy）
+# 国际化文案规范（Copywriting）
 
 > **TL;DR**：英文优先短句/短语，不逐字对译；按钮 ≤3 词、卡片标题 ≤5 词、说明句 ≤12 词，统一 Sentence case。
 

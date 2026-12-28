@@ -1,10 +1,10 @@
 ---
 
-title: 与 AI 协作（Agent-ready）
+title: 与 AI 协作（AI Collaboration）
 description: 基于三层规则路由、@app/shared 单一契约与静态门禁体系的人机协作指南。
 ---
 
-# 与 AI 协作（Agent-ready）
+# 与 AI 协作（AI Collaboration）
 
 > **TL;DR**：AI 协作者按「根 `AGENTS.md` 任务路由 → 包级 `AGENTS.md` → `.agents/rules/` 专项细则」逐级读取规则，跨端接口以 `@app/shared` 为唯一事实源，交付前必须通过对应机器门禁。
 

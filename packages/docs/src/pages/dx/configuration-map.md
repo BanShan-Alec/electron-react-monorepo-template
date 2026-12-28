@@ -1,14 +1,14 @@
 ---
 
-title: 配置项归属（Configuration-map）
+title: 配置项归属（Config Ownership）
 description: 单一所有者速查表：明确应用身份、构建脚手架、环境变量、开发编排、共享常量与用户偏好的归属、生效时机与边界。
 ---
 
-# 配置项归属（Configuration-map）
+# 配置项归属（Config Ownership）
 
 > **TL;DR**：每个配置项只允许一个所有者（Single Owner）——应用身份在根 `package.json`、构建入口在 `scripts/build.ts` 与 `build/`、环境差异与开发端口在根 `.env`（由 `scripts/dev.ts` 编排）、共享常量在 `packages/shared`、用户偏好在 `userData/config.json`。
 
-想看用户偏好落盘、损坏自愈与新增配置项的完整代码链路？直接看 [配置持久化（Electron-store）](/main/config-persistence)。
+想看用户偏好落盘、损坏自愈与新增配置项的完整代码链路？直接看 [配置持久化（Electron Store）](/main/config-persistence)。
 
 ## 1. 为什么先查配置归属（六层所有权法则）
 

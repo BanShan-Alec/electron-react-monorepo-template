@@ -1,10 +1,10 @@
 ---
 
-title: 窗口位置与尺寸（Window-state）
+title: 窗口位置与尺寸（Window State）
 description: 首次启动自适应工作区居中，拔屏超屏保护回退，续启交由原生 windowStatePersistence 在构造期无感恢复。
 ---
 
-# 窗口位置与尺寸（Window-state）
+# 窗口位置与尺寸（Window State）
 
 > **TL;DR**：首次启动与多屏拔插超屏由纯函数 `resolveWindowBounds` 计算工作区自适应居中几何；再次启动交给 Electron 原生 `windowStatePersistence` 在窗口构造期从 Chromium `Local State` 直接恢复，彻底消灭二次尺寸抖动。
 

@@ -1,10 +1,10 @@
 ---
 
-title: 开发编排（Vite + Electron）
+title: 开发编排（Dev Orchestration）
 description: 单命令串联渲染层 dev server、preload 与主进程 watch 构建；生产预览校验产物并按进程树彻底清场。
 ---
 
-# 开发编排（Vite + Electron）
+# 开发编排（Dev Orchestration）
 
 > **TL;DR**：`pnpm dev` 编程式拉起 Vite Dev Server，同时启动 Preload 与 Main 双路增量构建，实现「三路编排、分级重载」；`pnpm preview` 仅构建主/预加载/渲染三包后以生产行为启动，退出时按进程树彻底清场。
 

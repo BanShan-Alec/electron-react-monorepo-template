@@ -1,14 +1,14 @@
 ---
 
-title: 日志与链路排查（Usage）
+title: 日志与链路排查（Log Troubleshooting）
 description: 通过诊断卡片唤起日志目录，利用 W3C trace_id 串联 renderer-<window>.log、main.log 与 traces.ndjson 进行跨进程排障。
 ---
 
-# 日志与链路排查（Usage）
+# 日志与链路排查（Log Troubleshooting）
 
 > **TL;DR**：通过应用内「打开日志目录」一键定位平台日志文件夹，先从 `renderer-<window>.log` 提取报错行的 `trace_id`，再到 `main.log` 与 `traces.ndjson` 检索同 ID，即可拼出完整跨端调用证据链。
 
-想看日志分文件轮转、脱敏与限流的底层实现？直接看 [本地日志（Electron-log）](/main/logging)。
+想看日志分文件轮转、脱敏与限流的底层实现？直接看 [本地日志（Electron Log）](/main/logging)。
 
 ## 1. 为什么这样排查桌面端日志
 
@@ -106,6 +106,6 @@ if (traceMarker) {
 
 ## 延伸阅读
 
-- 想在 DevTools 里实时查看每条 IPC 的入参、出参、耗时瀑布与 `traceId` → 见 [IPC 调试面板（DevTools）](/dx/ipc-devtools)
+- 想在 DevTools 里实时查看每条 IPC 的入参、出参、耗时瀑布与 `traceId` → 见 [IPC 调试面板（IPC DevTools）](/dx/ipc-devtools)
 - 想看日志如何按文件大小自动轮转、过滤敏感字段并限流保护 → 见 [本地日志](/main/logging)
 - 想看跨进程调用上下文如何注入、续接并记录耗时跨度 → 见 [全链路追踪](/main/tracing)

@@ -1,14 +1,14 @@
 ---
 
-title: 本地日志（Electron-log）
+title: 本地日志（Electron Log）
 description: 主进程与渲染窗口日志分文件落盘与独立归档，克隆安全预处理与滑窗限流保护。
 ---
 
-# 本地日志（Electron-log）
+# 本地日志（Electron Log）
 
 > **TL;DR**：主进程日志（`main.log`）、渲染窗口日志（`renderer-<name>.log`）与遥测拓扑（`traces.ndjson`）分文件独立落盘与轮转；Preload 提供克隆安全的日志桥，主进程施加滑窗限流防止刷爆磁盘。
 
-线上或本地出问题了，想查日志放哪、怎么拿 traceId 联查排障？直接看 [日志与链路排查（Usage）](/dx/log-troubleshooting)。
+线上或本地出问题了，想查日志放哪、怎么拿 traceId 联查排障？直接看 [日志与链路排查（Log Troubleshooting）](/dx/log-troubleshooting)。
 
 ## 1. 为什么需要分文件落盘与限流
 

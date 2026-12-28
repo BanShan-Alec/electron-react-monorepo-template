@@ -1,10 +1,10 @@
 ---
 
-title: 全栈端到端功能开发（Fullstack-SOP）
+title: 全栈端到端功能开发（Fullstack SOP）
 description: 遵循 shared ➔ preload ➔ main ➔ renderer 单向流转闭环，类型安全与链路追踪一气呵成。
 ---
 
-# 全栈端到端功能开发（Fullstack-SOP）
+# 全栈端到端功能开发（Fullstack SOP）
 
 > **TL;DR**：新增跨进程功能必须按「契约先行、单向穿透」四步推进：在 `shared` 声明 Zod Schema 与通道常量，经 `preload` 透明转发，在 `main` 校验并执行业务返回 `Result<T>`，最后由 `renderer` 的 `useIpc` / `useManualRequest` 消费展示。
 
@@ -120,7 +120,7 @@ async function runCounterAction(action: CounterAction, step: number): Promise<Co
 
 ## 延伸阅读
 
-- 想看通道即键、三类通道选型（`invoke` / `sticky` / `event`）与渲染层调用原语 → 见 [IPC 通信与通道治理（Channel-as-Key）](/architecture/ipc-architecture)
+- 想看通道即键、三类通道选型（`invoke` / `sticky` / `event`）与渲染层调用原语 → 见 [IPC 通信与通道治理（IPC Channels）](/architecture/ipc-architecture)
 - 想看主进程控制层与纯业务服务层的职责拆解与单测方式 → 见 [分层架构](/architecture/layering)
 - 想看跨进程通信如何用校验模型与安全桥接防止越权注入 → 见 [类型安全的 IPC 契约](/security/ipc-contract)
 - 想看功能写完后提交代码前的双层验收核对清单 → 见 [AI 产出验收清单](/ai/friendly-conventions)

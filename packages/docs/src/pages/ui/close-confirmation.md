@@ -1,10 +1,10 @@
 ---
 
-title: 首次关闭确认（Close-confirmation）
+title: 首次关闭确认（Close Confirmation）
 description: 拦截主窗口首次关闭事件，交互确认托盘常驻或彻底退出，配置持久化与设置页反悔入口。
 ---
 
-# 首次关闭确认（Close-confirmation）
+# 首次关闭确认（Close Confirmation）
 
 > **TL;DR**：主进程拦截主窗口首次关闭事件（`!closeBehaviorConfirmed`），通过 `closeReady` 握手与渲染端弹窗确认「留在托盘」或「退出应用」；决策写入 `ConfigStore` 后重放 `window.close()` 进入托盘/退出分流，设置页可随时更改。
 

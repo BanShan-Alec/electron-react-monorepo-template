@@ -1,10 +1,10 @@
 ---
 
-title: AI 产出验收清单（Review-checklist）
+title: AI 产出验收清单（Review Checklist）
 description: 交付或审查 AI 生成代码前的机器门禁命令、架构边界核对表与高频越界排查清单。
 ---
 
-# AI 产出验收清单（Review-checklist）
+# AI 产出验收清单（Review Checklist）
 
 > **TL;DR**：AI 写出可编译的代码不等于符合本仓库架构。提交前先跑通根 `AGENTS.md` 门禁矩阵，再按本清单逐项核对「机器无法自动判定」的跨端边界、React 组件顺序与豁免条款。
 

@@ -1,10 +1,10 @@
 ---
 
-title: 源码映射隔离（Source-map）
+title: 源码映射隔离（Source Maps）
 description: 生产环境使用 hidden 模式生成 SourceMap，Sentry 上传后即刻物理删盘，electron-builder 打包兜底排除 .map 与 .d.ts。
 ---
 
-# 源码映射隔离（Source-map）
+# 源码映射隔离（Source Maps）
 
 > **TL;DR**：线上排障需要 SourceMap 还原压缩堆栈，但绝不能将 `.map` 与类型声明带入最终安装包。仓库通过「`hidden` 生成模式 + `sentryVitePlugin` 上传后物理销毁 + `electron-builder` 文件白名单兜底排除」三道独立防线，彻底阻断源码泄露。
 
@@ -65,7 +65,7 @@ sentryVitePlugin({
 
 ### 第三道防线：打包阶段绝对排除兜底
 
-即使本地构建因无 Token 保留了 `.map`，`build/electron-builder.ts` 的 `files`（以及 `getListOfFilesFromEachWorkspace` 内部拼接的 `filter`）也会硬性排除 `**/*.map` 与各类 `.d.ts` 声明文件，确保不会进入 `app.asar`（完整打包配置见 [应用打包（Electron-builder）](/delivery/packaging)）。
+即使本地构建因无 Token 保留了 `.map`，`build/electron-builder.ts` 的 `files`（以及 `getListOfFilesFromEachWorkspace` 内部拼接的 `filter`）也会硬性排除 `**/*.map` 与各类 `.d.ts` 声明文件，确保不会进入 `app.asar`（完整打包配置见 [应用打包（Electron Builder）](/delivery/packaging)）。
 
 → 源码：[build/electron-builder.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/build/electron-builder.ts)
 
@@ -97,5 +97,5 @@ sentryVitePlugin({
 
 ## 延伸阅读
 
-- 想看完整的三平台打包配置、安装包命名规则与二进制安全熔丝设置 → 见 [应用打包（Electron-builder）](/delivery/packaging)
+- 想看完整的三平台打包配置、安装包命名规则与二进制安全熔丝设置 → 见 [应用打包（Electron Builder）](/delivery/packaging)
 - 想看上线后主进程与渲染进程如何捕获并上报崩溃异常 → 见 [崩溃上报（Sentry）](/main/crash-reporting)

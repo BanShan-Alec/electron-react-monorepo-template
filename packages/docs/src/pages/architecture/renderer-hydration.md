@@ -1,10 +1,10 @@
 ---
 
-title: 渲染进程状态初始化（Renderer-hydration）
+title: 渲染进程状态初始化（Renderer Initialization）
 description: 梳理 Electron 渲染进程状态初始化的四种范式（URL Query、additionalArguments、粘性事件重放、useIpc 主动拉取），消灭首屏闪烁与时序竞态。
 ---
 
-# 渲染进程状态初始化（Renderer-hydration）
+# 渲染进程状态初始化（Renderer Initialization）
 
 > **TL;DR**：拒绝「所有参数一律挂载后 IPC 异步拉取」；按消费时机将窗口传参分为四层：首帧防闪烁走 **URL Query**，静态基座走 **`additionalArguments`**，动态激活与复用走 **Preload 粘性事件重放**，持久化配置（`electron-store`）走 **`useIpc` 主动拉取**。
 
@@ -118,12 +118,12 @@ export function createStickyChannel<T>(channel: string): StickyEventSubscriber<T
 
 - **严禁为了传参放开沙箱隔离**：必须保持 `contextIsolation: true` 与 `sandbox: true`，所有传参均通过 URL、命令行前缀参数或 `contextBridge` 包装通道流转。
 - **`additionalArguments` 必须使用唯一前缀与容错**：Chromium 原生自带大量命令行参数，自定义参数必须使用 `@app/shared` 约定的 `APP_ENV_ARG_PREFIX`，并在 Preload 解包时用 `try/catch` 兜底，防止异常参数导致桥接脚本整体崩溃。
-- **粘性通道（Sticky）与普通事件通道（Event）严禁混用**：在 `@app/shared/types/api.ts` 中以品牌类型编译期互斥——会造成挂载迟到 UI 状态错乱的快照型推送使用 `createStickyChannel`（`StickyEventSubscriber<T>`）；一次性脉冲通知使用 `createEventChannel`（`EventChannelSubscriber<T>`）；渲染层统一经 `subscribeIpc` 订阅并在 cleanup 注销（详见 [React 组件编写规范（Code-partition + Hooks）](/architecture/react-conventions)）。
+- **粘性通道（Sticky）与普通事件通道（Event）严禁混用**：在 `@app/shared/types/api.ts` 中以品牌类型编译期互斥——会造成挂载迟到 UI 状态错乱的快照型推送使用 `createStickyChannel`（`StickyEventSubscriber<T>`）；一次性脉冲通知使用 `createEventChannel`（`EventChannelSubscriber<T>`）；渲染层统一经 `subscribeIpc` 订阅并在 cleanup 注销（详见 [React 组件编写规范（React Conventions）](/architecture/react-conventions)）。
 
 ## 延伸阅读
 
 - 想看主窗口与更新弹窗如何拆分成独立的物理页面入口 → 见 [多窗口入口（MPA）](/architecture/multi-window)
-- 想看用户偏好设置如何在本地持久化存储并在结构变更时安全重置 → 见 [配置持久化（Electron-store）](/main/config-persistence)
-- 想看跨进程 IPC 的 Channel-as-Key 架构、`invoke / sticky / event` 三类通道治理与消费原语 → 见 [IPC 通信与通道治理（Channel-as-Key）](/architecture/ipc-architecture)
-- 想看跨进程调用如何用参数校验与安全桥接暴露给渲染层 → 见 [类型安全的 IPC 契约（Zod + ContextBridge）](/security/ipc-contract)
-- 想看应用启动时如何衔接开屏动画与界面首帧消除白屏 → 见 [首屏体验（Startup-orchestration）](/ui/first-screen)
+- 想看用户偏好设置如何在本地持久化存储并在结构变更时安全重置 → 见 [配置持久化（Electron Store）](/main/config-persistence)
+- 想看跨进程 IPC 的 Channel-as-Key 架构、`invoke / sticky / event` 三类通道治理与消费原语 → 见 [IPC 通信与通道治理（IPC Channels）](/architecture/ipc-architecture)
+- 想看跨进程调用如何用参数校验与安全桥接暴露给渲染层 → 见 [类型安全的 IPC 契约（IPC Contract）](/security/ipc-contract)
+- 想看应用启动时如何衔接开屏动画与界面首帧消除白屏 → 见 [首屏体验（Startup Experience）](/ui/first-screen)

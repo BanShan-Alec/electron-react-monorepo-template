@@ -1,10 +1,10 @@
 ---
 
-title: 什么是解决方案合集（Introduction）
+title: 什么是解决方案合集（Overview）
 description: 本站不是零散的 Electron 踩坑笔记，而是按前端工程化 9 大维度组织的源码级解法合集，所有方案均受本地与 CI 门禁验证。
 ---
 
-# 什么是解决方案合集（Introduction）
+# 什么是解决方案合集（Overview）
 
 > **TL;DR**：本站是 `electron-react-monorepo-template` 的工程化解法合集——不是零散的踩坑笔记，而是按**前端工程化 9 大维度**组织的完整单仓实现，每个解法都附真实源码直链并经发版门禁验证。
 
@@ -61,11 +61,11 @@ flowchart LR
 
 - **源码真源绑定**：文档中的核心机制片段均来自仓库真实实现并附 GitHub 直链；若遇到文档与代码差异，以当前仓库源码与各包 `AGENTS.md` 为准。
 - **一页一层原则**：每页只覆盖 9 大维度中的一个技术切面，不跨层堆砌细节，相邻主题统一通过文末延伸阅读跳转。
-- **大模型纯文本索引**：构建产物自动输出 `llms.txt`（目录索引）与 `llms-full.txt`（全站正文拼接），供 AI 编程助手直接按需检索；协作流程见 [与 AI 协作（Agent-ready）](/introduction/ai-collaboration)。
+- **大模型纯文本索引**：构建产物自动输出 `llms.txt`（目录索引）与 `llms-full.txt`（全站正文拼接），供 AI 编程助手直接按需检索；协作流程见 [与 AI 协作（AI Collaboration）](/introduction/ai-collaboration)。
 
 按你的当前目标选择下一步入口：
 
 - 本地把仓库跑起来 → [快速上手（Getting Started）](/introduction/getting-started)
-- 基于模板初始化自有项目 → [使用此模板（Use-this-template）](/introduction/use-this-template)
-- 查某个配置项该改哪一层 → [配置项归属（Configuration-map）](/dx/configuration-map)
-- 让 AI 按仓库规则协作开发 → [与 AI 协作（Agent-ready）](/introduction/ai-collaboration)
+- 基于模板初始化自有项目 → [使用此模板（Template Setup）](/introduction/use-this-template)
+- 查某个配置项该改哪一层 → [配置项归属（Config Ownership）](/dx/configuration-map)
+- 让 AI 按仓库规则协作开发 → [与 AI 协作（AI Collaboration）](/introduction/ai-collaboration)

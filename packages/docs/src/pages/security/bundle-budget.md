@@ -1,10 +1,10 @@
 ---
 
-title: 分包与体积门禁（Chunk + Asar）
+title: 分包与体积门禁（Chunk / Asar）
 description: 渲染层按稳定性分块，构建前后分别守住根依赖边界与 app.asar 物理体积上限。
 ---
 
-# 分包与体积门禁（Chunk + Asar）
+# 分包与体积门禁（Chunk / Asar）
 
 > **TL;DR**：渲染端第三方依赖按稳定性拆分为 `vendor-react` 与 `vendor-antd`；打包前由静态门禁拦截根目录非法依赖（见依赖管理页），打包后实测 `app.asar` 体积（默认上限 10MB）并输出模块占比与 Top 5 文件。
 

@@ -1,10 +1,10 @@
 ---
 
-title: 错误边界（ErrorBoundary）
+title: 错误边界（Error Boundary）
 description: 接住渲染异常，兜底 UI + 三路上报 + 一键恢复。
 ---
 
-# 错误边界（ErrorBoundary）
+# 错误边界（Error Boundary）
 
 > **TL;DR**：接住渲染异常，兜底 UI + 三路上报 + 一键恢复。
 
@@ -120,4 +120,4 @@ const handleReload = (): void => {
 - 想看崩溃上报服务怎么初始化、何时启用采样以及哪些错误会被过滤 → 见 [崩溃上报（Sentry）](/main/crash-reporting)
 - 想看客户端本地日志存在哪个目录、如何按大小自动轮转清理 → 见 [本地日志](/main/logging)
 - 想看重试重载时 URL 上的跳过动画参数是怎么在首屏阶段生效的 → 见 [首屏体验](/ui/first-screen)
-- 想看错误边界为什么必须包在主题与多语言上下文里面 → 见 [组件库（Antd）](/ui/antd)
+- 想看错误边界为什么必须包在主题与多语言上下文里面 → 见 [组件库（Ant Design）](/ui/antd)

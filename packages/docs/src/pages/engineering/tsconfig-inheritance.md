@@ -1,10 +1,10 @@
 ---
 
-title: 编译配置继承（Tsconfig）
+title: 编译配置继承（TSConfig）
 description: "@app/tsconfig 提供 base/node/react 三档模板，根 tsconfig 通过 Project References 串联全仓类型检查。"
 ---
 
-# 编译配置继承（Tsconfig）
+# 编译配置继承（TSConfig）
 
 > **TL;DR**：全仓通过 `@app/tsconfig` 私有包集中维护 `base.json`、`node.json`、`react.json` 三档基座，根 `tsconfig.json` 以 `references` 串联 12 个工程配置，路径别名统一指向源码 `src/*` 并被 Vite / Vitest 原生复用。
 

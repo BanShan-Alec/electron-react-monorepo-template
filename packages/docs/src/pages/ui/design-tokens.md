@@ -101,5 +101,5 @@ export function applyColorScheme(mode: ResolvedTheme): void {
 
 ## 延伸阅读
 
-- 想看五层组件库上下文怎么装配，以及样式层序怎么让工具类稳定覆盖默认样式 → 见 [组件库（Antd）](/ui/antd)
+- 想看五层组件库上下文怎么装配，以及样式层序怎么让工具类稳定覆盖默认样式 → 见 [组件库（Ant Design）](/ui/antd)
 - 想看明暗主题切换怎么跨进程同步，以及冷启动首帧怎么避免闪白 → 见 [主题链路](/ui/theme-pipeline)

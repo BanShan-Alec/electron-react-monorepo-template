@@ -1,10 +1,10 @@
 ---
 
-title: 环境变量管理（Env-vars）
+title: 环境变量管理（Env Vars）
 description: 梳理环境变量从哪里生成、在哪里消费、固定 EL_ 前缀边界与入口内存回填 process.env 机制。
 ---
 
-# 环境变量管理（Env-vars）
+# 环境变量管理（Env Vars）
 
 > **TL;DR**：全仓只在仓库根维护 `.env`（共享默认）与 `.env.local`（本地覆盖），外部 Shell/CI 始终最高优先；固定 `EL_` 前缀划定「防 OS 冲突 + 进客户端运行时」边界，打包态在主进程入口内存回填 `process.env` 空位，dev 与 packed 统一直接读 `process.env.EL_* ?? ''`。
 

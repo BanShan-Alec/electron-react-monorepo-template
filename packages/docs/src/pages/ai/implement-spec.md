@@ -1,10 +1,10 @@
 ---
 
-title: 多 PR 规格交付（Implement-spec）
+title: 多 PR 规格交付（Implement Spec）
 description: 以规格分支承接多工单逐行评审、本地收口与非阻塞合并前核实，让大需求交付不再把评审与 CI 拖垮。
 ---
 
-# 多 PR 规格交付（Implement-spec）
+# 多 PR 规格交付（Implement Spec）
 
 > **TL;DR**：大需求按 `spec/<slug>` 规格分支拆成多张工单 PR 逐行评审，再经单一 Draft 规格 PR 汇总交付；仓库靠分支命名机械联动 CI 分层、OCR 分流与 `@app/pr-review` 护栏，不强绑任何外部技能也能直接跑通。
 

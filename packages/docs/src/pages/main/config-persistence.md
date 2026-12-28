@@ -1,14 +1,14 @@
 ---
 
-title: 配置持久化（Electron-store）
+title: 配置持久化（Electron Store）
 description: 用户偏好落在 userData/config.json，Zod schema 唯一真源、写坏即重置；新增配置项需同步六处。
 ---
 
-# 配置持久化（Electron-store）
+# 配置持久化（Electron Store）
 
 > **TL;DR**：用户偏好存于 `userData/config.json`，由 `@app/shared` 的 schema 单一真源驱动——写坏即回默认、字段漂移不崩；新增一个配置项要同时改契约、副作用、消费、测试与词条，漏一层就是「能写进去但不生效」。
 
-不确定某个配置项该写进环境变量、构建配置还是 userData？直接看 [配置项归属（Configuration-map）](/dx/configuration-map)。
+不确定某个配置项该写进环境变量、构建配置还是 userData？直接看 [配置项归属（Config Ownership）](/dx/configuration-map)。
 
 ## 1. 为什么选 electron-store + Zod
 

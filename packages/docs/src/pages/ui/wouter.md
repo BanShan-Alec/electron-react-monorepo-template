@@ -1,14 +1,14 @@
 ---
 
-title: 路由（Wouter）
+title: 路由（Router）
 description: 采用轻量级 Wouter 驱动，useHashLocation 深度适配本地 file:// 协议。
 ---
 
-# 路由（Wouter）
+# 路由（Router）
 
 > **TL;DR**：采用轻量级 Wouter 替代 React Router；在 Electron 桌面端使用 `useHashLocation`（Hash 路由）适配本地 `file://` 加载协议，未知路径用 `replace` 兜底重定向，路由切换轨迹自动写入系统日志。
 
-## 1. 为什么选 Wouter 而不是 React Router
+## 1. 选型理由
 
 先区分一个前提：生产打包态 Electron 直接以 `file://` 加载本地 HTML，这排除的是基于 pathname 的 Browser 路由（如 React Router 的 `BrowserRouter`）——没有服务端 rewrite，刷新或深跳会请求不存在的磁盘文件路径并报 `ERR_FILE_NOT_FOUND`。Hash 路由（`#/...`）能把路径收在 URL 片段里，所以 **React Router 的 `HashRouter` 在 `file://` 下同样能跑**。本仓不选它，真正原因是以下三点：
 

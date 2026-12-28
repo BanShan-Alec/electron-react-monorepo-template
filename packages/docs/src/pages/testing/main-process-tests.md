@@ -1,10 +1,10 @@
 ---
 
-title: 主进程单元测试（EventEmitter）
+title: 主进程单元测试（Main Process Testing）
 description: 将业务逻辑与系统依赖解耦，纯逻辑通过构造器依赖注入秒测，生命周期模块通过 EventEmitter 与边界打桩。
 ---
 
-# 主进程单元测试（EventEmitter）
+# 主进程单元测试（Main Process Testing）
 
 > **TL;DR**：主进程单测无需拉起真实 Electron 运行时。Service 层通过 `UpdaterServiceDeps` 等构造器依赖注入实现脱壳测试；强依赖 `app` 事件的生命周期模块则用 Node 原生 `EventEmitter` 替代 `Electron.App`，配合 `vi.spyOn` 在模块边界打桩并及时复位，实现毫秒级稳定执行。
 

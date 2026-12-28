@@ -8,7 +8,7 @@ description: 借助 Vitest 原生 ESM 与别名推导秒级执行全仓单元测
 
 > **TL;DR**：全仓采用 Vitest 统一驱动单元测试。配置文件收敛至 `vitest.config.ts`，在纯 Node 环境下并行覆盖 `main`、`preload`、`renderer`、`shared` 四包及 `build/` 构建底座的纯逻辑与契约校验，通过源码单一真源常量驱动边界断言，DOM 交互交给 Playwright E2E。
 
-想看主进程脱离真实 Electron 环境、用 EventEmitter 与依赖注入写单测的套路？直接看 [主进程单元测试（EventEmitter）](/testing/main-process-tests)。
+想看主进程脱离真实 Electron 环境、用 EventEmitter 与依赖注入写单测的套路？直接看 [主进程单元测试（Main Process Testing）](/testing/main-process-tests)。
 
 ## 1. 为什么选 Vitest 统一全仓单测
 
@@ -103,6 +103,6 @@ describe('truncateRenderedLine', () => {
 
 ## 延伸阅读
 
-- 想看主进程如何用构造器依赖注入与事件模拟脱离真实 Electron 运行单测 → 见 [主进程单元测试（EventEmitter）](/testing/main-process-tests)
+- 想看主进程如何用构造器依赖注入与事件模拟脱离真实 Electron 运行单测 → 见 [主进程单元测试（Main Process Testing）](/testing/main-process-tests)
 - 想看开启基准模式后如何执行遥测性能采样与耗时回归检查 → 见 [性能基线（Benchmark）](/testing/performance-baseline)
 - 想看真实渲染窗口、系统弹窗与跨进程交互的端到端测试 → 见 [端到端测试（Playwright）](/testing/e2e-electron)

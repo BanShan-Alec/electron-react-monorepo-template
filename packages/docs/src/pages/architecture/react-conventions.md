@@ -1,10 +1,10 @@
 ---
 
-title: React 组件编写规范（Code-partition + Hooks）
+title: React 组件编写规范（React Conventions）
 description: 说明 React Compiler 下的组件目录、七段式分区、manual-only 请求与 IPC 订阅清理约定。
 ---
 
-# React 组件编写规范（Code-partition + Hooks）
+# React 组件编写规范（React Conventions）
 
 > **TL;DR**：React Compiler 在编译期接管常规依赖记忆化；组件按「一组件一文件夹（`Xxx/index.tsx`）」组织，内部遵循七段式线性骨架，异步请求强制 `manual-only`（单通道用 `useIpc`，多通道编排用 `useManualRequest`），IPC 订阅必须在 `useEffect` cleanup 中成对释放。
 
@@ -121,5 +121,5 @@ useEffect(() => {
 ## 延伸阅读
 
 - 想看全仓代码格式化、导入限制与禁止桶文件的检查规则 → 见 [代码规范与风格（Biome）](/engineering/code-style)
-- 想看渲染层如何按业务功能域划分目录并隔离域间依赖 → 见 [功能域组织（Features）](/architecture/feature-domains)
-- 想看渲染进程如何按消费时机接收主进程的初始状态与事件重放 → 见 [渲染进程状态初始化（Renderer-hydration）](/architecture/renderer-hydration)
+- 想看渲染层如何按业务功能域划分目录并隔离域间依赖 → 见 [功能域组织（Feature Domains）](/architecture/feature-domains)
+- 想看渲染进程如何按消费时机接收主进程的初始状态与事件重放 → 见 [渲染进程状态初始化（Renderer Initialization）](/architecture/renderer-hydration)

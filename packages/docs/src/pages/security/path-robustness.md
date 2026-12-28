@@ -1,10 +1,10 @@
 ---
 
-title: 路径稳健性（Relative-path）
+title: 路径稳健性（Path Robustness）
 description: 分层锚定构建期仓库根、运行期包入口与打包态原生资源，彻底规避 process.cwd() 偏移。
 ---
 
-# 路径稳健性（Relative-path）
+# 路径稳健性（Path Robustness）
 
 > **TL;DR**：构建期通过 `REPO_ROOT` 常量（`build/lib/repo-paths.ts` 按文件物理位置锚定）锁定仓库根；运行期 JS/HTML 入口沿 `require.resolve` 包图解析；托盘等原生资源优先读取 `process.resourcesPath/buildResources`，三层均不依赖 `process.cwd()`。
 

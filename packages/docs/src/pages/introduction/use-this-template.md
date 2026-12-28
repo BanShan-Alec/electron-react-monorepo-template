@@ -1,10 +1,10 @@
 ---
 
-title: 使用此模板（Use-this-template）
+title: 使用此模板（Template Setup）
 description: 把模板转为自己项目的八组原子任务，提供引导 Agent 执行的结构化 Prompt，每组给出目标与可复制的完成判据。
 ---
 
-# 使用此模板（Use-this-template）
+# 使用此模板（Template Setup）
 
 > **TL;DR**：通过模板创建独立仓库之后、写第一行业务之前，按 §2 八组任务完成「转为己有」。每组只给目标与判据，建议先用文首 Prompt 委派给 AI 协作者按序推进，人再对照判据逐项验收。
 
@@ -109,7 +109,7 @@ description: 把模板转为自己项目的八组原子任务，提供引导 Age
 
 ### 任务 6：版本史清零
 
-删 `CHANGELOG.md`，删除全部 `v*` tag（本地与远端）与 GitHub Releases，按 [发版流水线（Changelogen）](/delivery/release-pipeline) 从首个版本重新起步。
+删 `CHANGELOG.md`，删除全部 `v*` tag（本地与远端）与 GitHub Releases，按 [发版流水线（Release Pipeline）](/delivery/release-pipeline) 从首个版本重新起步。
 
 - **判据**：新 tag 推送后 GitHub Release 正常生成，三平台产物齐全。
 
