@@ -1,10 +1,10 @@
 ---
 
-title: IPC 调试面板（DevTools）
+title: IPC 调试面板（IPC DevTools）
 description: 免配置内置 DevTools IPC 面板，开发态与打包态默认启用，实时查看 invoke 与 push 的入参、出参、耗时瀑布与 traceId。
 ---
 
-# IPC 调试面板（DevTools）
+# IPC 调试面板（IPC DevTools）
 
 > **TL;DR**：`@app/ipc-devtools` 为每个窗口的 DevTools 内置独立 **IPC** 面板（类 Network 视图），在 `pnpm dev` 与打包态均默认启用，零业务侵入即可查看 `invoke` 与 `push` 的入参、出参、耗时瀑布与 `traceId`；载荷仅驻留内存，不落盘、不上报。
 
@@ -64,7 +64,7 @@ flowchart LR
 
 ## 延伸阅读
 
-- 想看 IPC 通道的 Channel-as-Key 架构、三类通道选型与渲染层调用原语 → 见 [IPC 通信与通道治理（Channel-as-Key）](/architecture/ipc-architecture)
-- 想结合落盘日志与 `traces.ndjson` 还原跨进程完整证据链 → 见 [日志与链路排查（Usage）](/dx/log-troubleshooting)
-- 想了解跨进程 `traceId` 如何生成、透传并串联 Span 耗时 → 见 [全链路追踪（W3C-trace）](/main/tracing)
-- 想配置渲染层 CDP 端口或主进程 Node 断点端口 → 见 [远程调试端口（CDP）](/dx/debug-port)
+- 想看 IPC 通道的 Channel-as-Key 架构、三类通道选型与渲染层调用原语 → 见 [IPC 通信与通道治理（IPC Channels）](/architecture/ipc-channels)
+- 想结合落盘日志与 `traces.ndjson` 还原跨进程完整证据链 → 见 [日志与链路排查（Log Troubleshooting）](/dx/log-troubleshooting)
+- 想了解跨进程 `traceId` 如何生成、透传并串联 Span 耗时 → 见 [全链路追踪（W3C Trace）](/main/w3c-trace)
+- 想配置渲染层 CDP 端口或主进程 Node 断点端口 → 见 [远程调试端口（CDP）](/dx/cdp)

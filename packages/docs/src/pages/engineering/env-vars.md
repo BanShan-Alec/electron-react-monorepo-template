@@ -1,10 +1,10 @@
 ---
 
-title: 环境变量管理（Env-vars）
+title: 环境变量管理（Env Vars）
 description: 梳理环境变量从哪里生成、在哪里消费、固定 EL_ 前缀边界与入口内存回填 process.env 机制。
 ---
 
-# 环境变量管理（Env-vars）
+# 环境变量管理（Env Vars）
 
 > **TL;DR**：全仓只在仓库根维护 `.env`（共享默认）与 `.env.local`（本地覆盖），外部 Shell/CI 始终最高优先；固定 `EL_` 前缀划定「防 OS 冲突 + 进客户端运行时」边界，打包态在主进程入口内存回填 `process.env` 空位，dev 与 packed 统一直接读 `process.env.EL_* ?? ''`。
 
@@ -47,7 +47,7 @@ flowchart LR
 | **主进程运行时**   | `csp.ts`、`sentry.module.ts`、`updater.service.ts`、`getRuntimeEnvSnapshot()`                                                           | 直接读取 `process.env.EL_* ?? ''`（dev 与 packed 完全统一）                                                                                          | 入口先执行 `hydrateBundledRuntimeEnv()` 仅补 `undefined` 空位，外部注入始终优先                                                         |
 | **渲染进程**       | `Header`、`ErrorBoundary`、`ipc.ts`、`lib/app-info.ts`、`lib/sentry.ts`、`useNativeDialogs`                                             | 只读冻结的 `window.__APP_ENV__`（经 `--app-meta=` 传入 Preload 冻结）                                                                                | `mode`、`appVersion`、`appName`、`channel`、`apiBaseUrl`、`systemCode`、`sentryDsn`、`releaseName`、`appInfo`（非环境变量，随快照同行） |
 
-为什么不把 `.env` 直接放进打包安装目录（`extraResources`）？因为安装在 macOS `.app/Contents/Resources` 或 Windows `Program Files` 下的独立文件脱离 `app.asar` 完整性校验，会同时破坏 Apple 签名、触发无管理员写权限问题并在 OTA 更新时被覆盖；而在主进程入口用内存回填 `process.env` 既受 ASAR 保护、零启动磁盘 I/O，又让业务代码在 dev 与 packed 下保持同一套 `process.env.EL_*` 读法。渲染层仍**严禁读取 `import.meta.env.VITE_*`**，否则打包写死后无法靠外部环境变量切环境（透传细节见 [渲染进程状态初始化](/architecture/renderer-hydration)）。
+为什么不把 `.env` 直接放进打包安装目录（`extraResources`）？因为安装在 macOS `.app/Contents/Resources` 或 Windows `Program Files` 下的独立文件脱离 `app.asar` 完整性校验，会同时破坏 Apple 签名、触发无管理员写权限问题并在 OTA 更新时被覆盖；而在主进程入口用内存回填 `process.env` 既受 ASAR 保护、零启动磁盘 I/O，又让业务代码在 dev 与 packed 下保持同一套 `process.env.EL_*` 读法。渲染层仍**严禁读取 `import.meta.env.VITE_*`**，否则打包写死后无法靠外部环境变量切环境（透传细节见 [渲染进程状态初始化](/architecture/renderer-initialization)）。
 
 → 源码：[packages/main/src/env/runtime-env.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/main/src/env/runtime-env.ts)
 
@@ -82,10 +82,10 @@ export function hydrateBundledRuntimeEnv(
 
 - **免重打包验证判据**：`pnpm typecheck` 通过后，设置环境变量 `EL_API_BASE_URL=https://staging.example.com` 启动应用，在渲染层控制台核验 `Object.isFrozen(window.__APP_ENV__) === true` 且 `window.__APP_ENV__.apiBaseUrl === 'https://staging.example.com'`。
 - **严禁将 Secret 冠以 `EL_` 或写入 `.env`**：`--app-meta=` 位于 `additionalArguments`，在系统任务管理器与进程命令行中明文可见；签名证书、`SENTRY_AUTH_TOKEN`、`OCR_LLM_TOKEN` 与业务密钥严禁进入客户端打包或运行时快照。
-- **不该放进 `.env` 的东西**：用户运行时可改偏好归 `userData/config.json`（见 [配置持久化](/main/config-persistence)），随代码库走的产品身份与发布源归根 `package.json`（见 [配置项归属](/dx/configuration-map)）。
+- **不该放进 `.env` 的东西**：用户运行时可改偏好归 `userData/config.json`（见 [配置持久化](/main/electron-store)），随代码库走的产品身份与发布源归根 `package.json`（见 [配置项归属](/dx/config-ownership)）。
 
 ## 延伸阅读
 
-- 想看应用身份、构建脚本与用户偏好分别该改哪份文件 → 见 [配置项归属](/dx/configuration-map)
-- 想看主进程如何在创建窗口时把运行快照只读传给渲染层 → 见 [渲染进程状态初始化](/architecture/renderer-hydration)
+- 想看应用身份、构建脚本与用户偏好分别该改哪份文件 → 见 [配置项归属](/dx/config-ownership)
+- 想看主进程如何在创建窗口时把运行快照只读传给渲染层 → 见 [渲染进程状态初始化](/architecture/renderer-initialization)
 - 想看自动发版时云端如何注入签名证书与发布密钥 → 见 [发版流水线](/delivery/release-pipeline)

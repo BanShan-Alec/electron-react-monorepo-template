@@ -1,10 +1,10 @@
 ---
 
-title: 与 AI 协作（Agent-ready）
+title: 与 AI 协作（AI Collaboration）
 description: 基于三层规则路由、@app/shared 单一契约与静态门禁体系的人机协作指南。
 ---
 
-# 与 AI 协作（Agent-ready）
+# 与 AI 协作（AI Collaboration）
 
 > **TL;DR**：AI 协作者按「根 `AGENTS.md` 任务路由 → 包级 `AGENTS.md` → `.agents/rules/` 专项细则」逐级读取规则，跨端接口以 `@app/shared` 为唯一事实源，交付前必须通过对应机器门禁。
 
@@ -65,7 +65,7 @@ flowchart TB
 
 - 想获取本仓库推荐搭配的 Matt 风格中文增强工程技能集与工作流 → 见 [BanShan-Alec/skills](https://github.com/BanShan-Alec/skills)
 - 想看大需求如何按规格分支拆成多 PR 逐工单推进、收口与验收 → 见 [多 PR 规格交付](/ai/implement-spec)
-- 想看提交代码前如何逐项核对架构边界与校验命令 → 见 [AI 产出验收清单](/ai/friendly-conventions)
+- 想看提交代码前如何逐项核对架构边界与校验命令 → 见 [AI 产出验收清单](/ai/review-checklist)
 - 想看新增跨端功能从契约到界面的四步标准开发顺序 → 见 [全栈端到端功能开发](/ai/fullstack-sop)
-- 想看 OpenCodeReview 覆盖裁决、分支分层与本地安全合入护栏 → 见 [AI 评审闭环](/ai/review-loop)
-- 想看本地调试阶段如何让 AI 正确选择 CDP、DevTools MCP 与桌面视觉工具 → 见 [Agent 调试链路与选型](/ai/debugging-tools)
+- 想看 OpenCodeReview 覆盖裁决、分支分层与本地安全合入护栏 → 见 [AI 评审闭环](/ai/ai-code-review)
+- 想看本地调试阶段如何让 AI 正确选择 CDP、DevTools MCP 与桌面视觉工具 → 见 [Agent 调试链路与选型](/ai/debug-routing)

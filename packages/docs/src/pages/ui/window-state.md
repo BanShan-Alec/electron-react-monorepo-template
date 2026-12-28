@@ -1,10 +1,10 @@
 ---
 
-title: 窗口位置与尺寸（Window-state）
+title: 窗口位置与尺寸（Window State）
 description: 首次启动自适应工作区居中，拔屏超屏保护回退，续启交由原生 windowStatePersistence 在构造期无感恢复。
 ---
 
-# 窗口位置与尺寸（Window-state）
+# 窗口位置与尺寸（Window State）
 
 > **TL;DR**：首次启动与多屏拔插超屏由纯函数 `resolveWindowBounds` 计算工作区自适应居中几何；再次启动交给 Electron 原生 `windowStatePersistence` 在窗口构造期从 Chromium `Local State` 直接恢复，彻底消灭二次尺寸抖动。
 
@@ -66,7 +66,7 @@ if (isPositionInvalid) {
 }
 ```
 
-自适应尺寸与容差常量统一定义在 `@app/shared/constants/window-geometry`（见 [配置项归属](/dx/configuration-map)），高分屏或小工作区下受 `MAX_WORK_AREA_WIDTH_RATIO`（95%）与 `MAX_WORK_AREA_RATIO`（85%）收缩保护，且不低于 `MIN_WINDOW_WIDTH` / `MIN_WINDOW_HEIGHT`。
+自适应尺寸与容差常量统一定义在 `@app/shared/constants/window-geometry`（见 [配置项归属](/dx/config-ownership)），高分屏或小工作区下受 `MAX_WORK_AREA_WIDTH_RATIO`（95%）与 `MAX_WORK_AREA_RATIO`（85%）收缩保护，且不低于 `MIN_WINDOW_WIDTH` / `MIN_WINDOW_HEIGHT`。
 
 ### 续启交给官方 windowStatePersistence
 
@@ -97,6 +97,6 @@ Electron 在 C++ 构造阶段从 Chromium `Local State` 读取历史尺寸与最
 
 ## 延伸阅读
 
-- 想看窗口最小宽高、更新窗口尺寸等全局常量统一放在哪儿管理 → 见 [配置项归属](/dx/configuration-map)
+- 想看窗口最小宽高、更新窗口尺寸等全局常量统一放在哪儿管理 → 见 [配置项归属](/dx/config-ownership)
 - 想看自定义标题栏怎么延伸内容区域、避开系统按钮以及消除无边框残影 → 见 [原生窗口体验（WCO）](/ui/wco)
-- 想看主题、语言等用户偏好配置怎么读写与校验 → 见 [配置持久化](/main/config-persistence)
+- 想看主题、语言等用户偏好配置怎么读写与校验 → 见 [配置持久化](/main/electron-store)

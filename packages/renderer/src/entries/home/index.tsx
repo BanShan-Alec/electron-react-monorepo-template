@@ -8,6 +8,7 @@ import { AppProviders } from '@/components/layout/AppProviders';
 import { StartupReadyNotifier } from '@/components/startup/StartupReadyNotifier';
 import { initSentry } from '@/lib/sentry';
 import { activateStartupLocale } from '@/lib/startup-locale';
+import { restoreLastActiveTabHash } from '@/lib/tab-preference';
 import { useAppStore } from '@/stores/useAppStore';
 import { applyColorScheme } from '@/styles/design-tokens';
 import { App } from './App.tsx';
@@ -18,6 +19,7 @@ logger.info('Document started', { entry: 'home' });
 
 // 幂等 re-assert data-theme 并挂 cssVar 作用域类（首帧已由主进程经 URL query 显式预置；css-var-app 必须早于 React 挂载）
 applyColorScheme(useAppStore.getState().resolvedTheme);
+restoreLastActiveTabHash();
 
 async function bootstrap(): Promise<void> {
   // 语言包先于 React 挂载激活：首帧即为目标语言，不闪 Source-as-Key 中文源文案

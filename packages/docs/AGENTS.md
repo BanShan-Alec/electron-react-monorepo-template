@@ -12,7 +12,7 @@ Vocs 2 纯静态站（`renderStrategy: 'full-static'`），部署于 **GitHub Pa
 | `vocs.config.ts`                          | 静态构建与 Markdown 高亮/导出配置        | `renderStrategy: 'full-static'`；`baseUrl` 须自带完整子路径前缀；md 内图片 `src` 须写全 `/electron-react-monorepo-template/...`；`codeHighlight.langs` 会**整体覆盖**默认语言推断（须同时保留内置语言列表）；`markdown.output.transform` 把 `llms.txt` 链接改写为真实静态 Markdown 地址 |
 | `../../.github/workflows/docs-deploy.yml` | GitHub Pages 部署 workflow               | 推 `main` 命中 docs/patches/lockfile 路径或手动触发时自动发布；仓库 Pages 须保持 `build_type: workflow`（Actions 模式）                                                                                                                                                                 |
 | `src/lib/mermaid-zoom.ts` + `_root.css`   | 图表内联缩放与「点击放大」弹窗/胶囊      | 胶囊是挂在 `document.body` 的 `position: fixed` 元素（不可改回滚动框内 `::before` sticky）；**禁止给 `.ondine-diagram` 包外层 div 或移动其 `svg`**（破坏 React 卸载时的 `removeChild`）；底部纵向渐隐遮罩已取消，不要加回                                                               |
-| `src/lib/firebase.ts`                     | Firebase Web 埋点配置                    | `FIREBASE_CONFIG` 与托管平台无关，仅生产构建（`import.meta.env.PROD`）上报；派生项目需替换或移除（见 `use-this-template.md`）                                                                                                                                                           |
+| `src/lib/firebase.ts`                     | Firebase Web 埋点配置                    | `FIREBASE_CONFIG` 与托管平台无关，仅生产构建（`import.meta.env.PROD`）上报；派生项目需替换或移除（见 `template-setup.md`）                                                                                                                                                              |
 | `src/pages.gen.ts` / `dist/`              | 构建派生临时产物                         | 严禁手改、严禁提交入库（Git 门禁）                                                                                                                                                                                                                                                      |
 | `./patches/vocs@2.14.1.patch`             | Vocs 路径与静态托管适配补丁              | 补丁文件归属本包；声明因 pnpm 12 只读根 `pnpm-workspace.yaml` 而保留在根 `patchedDependencies`；含 Windows 反斜杠修复与 `Head.js` canonical / Markdown alternate 修复；改补丁或移动路径后须 `pnpm install` 并重验                                                                       |
 
@@ -25,7 +25,7 @@ Vocs 2 纯静态站（`renderStrategy: 'full-static'`），部署于 **GitHub Pa
 
 ### 2.1 元信息（Frontmatter & TL;DR）
 
-- `title`：形如「中文名（English-tag）」，英文标签供按技术栈切片检索；`src/pages/index.mdx` 作为首页显式豁免此格式，允许使用产品名（如 `Electron React Template`）。
+- `title`：形如「中文名（English-tag）」，英文标签是与中文主题对应的简短英文索引（优先 1–3 个英文单词，普通词 Title Case、词间空格，并列概念可用 `/` 如 `Chunk / Asar`；`CSP`/`CDP`/`MPA`/`E2E`/`SOP` 等标准缩写与 `i18n` 保留官方大小写）。小众库或内部工具/类名优先用通用概念词（如 `Router` 而非 `Wouter`、`Tray Lifecycle` 而非 `Tray + ...` 长链），主流品牌写规范名（`Ant Design`、`GitHub Actions`）；不用空泛词（如 `Usage`）、内部技能名或 kebab-case/代码驼峰。`src/pages/index.mdx` 作为首页显式豁免此格式，允许使用产品名（如 `Electron React Template`）。
 - `description`：一句话结论，同时注入 `llms.txt`、搜索索引与卡片 meta。
 - 正文首行 `# <title>` 与 frontmatter 严格一致，紧随 `> **TL;DR**：<1–2 句结论速览>`。`TL;DR` 只交代「选了什么 + 核心收益」，不得与第一节开篇重复。
 
@@ -35,7 +35,7 @@ Vocs 2 纯静态站（`renderStrategy: 'full-static'`），部署于 **GitHub Pa
 
 - **A. 技术解法型**（`architecture/`、`ui/`、`main/`、`security/`）：桌面端痛点反推 → 本仓解法与取舍（必要时配简短备选否决表）；三段式结构：`## 1. <自然语义标题，如「为什么这样选」「痛点与选型」>` → `## 2. 核心机制` → `## 3. 桌面端避坑注意事项` → `## 延伸阅读`（按需）。
 - **B. 效能闭环型**（`dx/`、`testing/`、`delivery/`）：工程瓶颈 / 交付风险 → 自动化闭环收益与硬指标；三段式结构：`## 1. <自然语义标题，如「解决什么工程瓶颈」「为什么建这套闭环」>` → `## 2. 核心机制` → `## 3. 桌面端避坑注意事项` → `## 延伸阅读`（按需）。
-- **C. 规范契约型**（`engineering/`、`ai/` 及 `dx/configuration-map`、`ui/i18n-copy` 等纯规范/清单页）：失控后果 → 统一收益 / 单一真源与可执行清单；按「为什么立规 → 核心规则/清单 → 校验与避坑 → 延伸阅读」组织；第一节自然语义命名（如 `## 1. 为什么用 Biome 统一治理`），**严禁使用 `边界与…` 标题**。
+- **C. 规范契约型**（`engineering/`、`ai/` 及 `dx/config-ownership`、`ui/copywriting` 等纯规范/清单页）：失控后果 → 统一收益 / 单一真源与可执行清单；按「为什么立规 → 核心规则/清单 → 校验与避坑 → 延伸阅读」组织；第一节自然语义命名（如 `## 1. 为什么用 Biome 统一治理`），**严禁使用 `边界与…` 标题**。
 - **D. 入口引导型**（`introduction/`）：价值定位 → 最短行动路径；自由语义标题，直接给差异、收益与入口。
 
 全站页面按「**正文 = 总行数 − 代码块 − mermaid − 表格 − 空行**」口径控制篇幅：
@@ -84,7 +84,7 @@ description: <一句话结论，与 TL;DR 一致>
 - **机制图与代码块**：机制 / 流程 / 状态页在 §2 节首放一张 mermaid 图（`flowchart` / `sequenceDiagram` / `stateDiagram-v2`），图下最多 2–3 个代码块（每页合计 ≤3）；代码块必须起于声明边界，超长改节选并标「节选」或降为「一句结论 + 源码直链」，每块 3 行内给 `→ 源码` 链接，单块软上限 ≤30 行。
 - **源码摘录纪律（禁止整段抄写）**：代码块只承载**不看代码就看不出来的决策与约束**——例如「默认值只有 schema 一处派生」「写路径是整对象替换所以能清死键」。禁止搬运实现：整函数体、整组件、私有方法体、schema 全字段清单、常量全表一律不贴，改成一句结论 + 指向文件与符号的直链。单代码块软上限 ≤30 行（只摘关键决策边界，超长改节选并标「节选」或降为「一句结论 + 源码直链」）。正文严禁写 `文件:行号` 与 `#L行号` 引用（行号必然漂移），一律改为「符号名 + GitHub `blob/main/<path>` 直链」。
 - **单一真源直链**：每个核心代码块必须紧邻对应的 GitHub `blob/main/<path>` 直链，严禁伪造路径或断言指标。
-- **链接纪律**：站内链接一律写根相对路径 `/dimension/slug`（严禁尾斜杠、严禁 `.md` 后缀、严禁 `file:///...` 本地路径）。
+- **链接纪律**：站内链接一律写根相对路径 `/dimension/slug`（严禁尾斜杠、严禁 `.md` 后缀、严禁 `file:///...` 本地路径）。页面文件名 slug 与英文标签保持一致：英文标签转小写 kebab-case（空格与 `/` 均归一为 `-`；`Router` → `ui/router.md`、`Chunk / Asar` → `security/chunk-asar.md`），修改英文标签时必须同步重命名文件、更新 `navigation.ts` 与所有入站引用。
 - **标题规范**：A/B 类三段式页面统一使用 `## 2. 核心机制` 与 `## 3. 桌面端避坑注意事项`；`## 1.` 不再强套 `选型理由`，按叙事类型自然语义命名（严禁 `边界与…`）。
 
 ### 2.3 页面归属：一页一层

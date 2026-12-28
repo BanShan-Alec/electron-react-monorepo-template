@@ -1,25 +1,19 @@
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Badge, Tabs } from 'antd';
-import { memo } from 'react';
+import { memo, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import logoCompact from '@/assets/logo-compact.svg?url';
 import { EllipsisText } from '@/components/ui/EllipsisText';
 import { appTagline } from '@/lib/brand';
-
-// 可抽离的逻辑处理函数/组件
-function resolveActiveTab(location: string): HeaderTab {
-  if (location.startsWith('/architecture')) return '/architecture';
-  if (location.startsWith('/docs')) return '/docs';
-  return '/dashboard';
-}
+import { type HeaderTab, resolveHeaderTab, saveLastActiveTab } from '@/lib/tab-preference';
 
 const _Header = (props: HeaderProps) => {
   useLingui();
   const [location, navigate] = useLocation();
 
   // 变量声明、解构
-  const activeTab = resolveActiveTab(location);
+  const activeTab = resolveHeaderTab(location);
 
   // 组件状态
 
@@ -36,11 +30,16 @@ const _Header = (props: HeaderProps) => {
   // 逻辑处理函数
   const handleTabChange = (key: string) => {
     const nextTab = key as HeaderTab;
+    // 同步落盘后再导航：点完立即关到托盘也不会存回旧 Tab
+    saveLastActiveTab(nextTab);
     navigate(nextTab);
     props.onTabChange?.(nextTab);
   };
 
   // 组件Effect
+  useEffect(() => {
+    saveLastActiveTab(activeTab);
+  }, [activeTab]);
 
   // 组件渲染
   return (
@@ -86,8 +85,6 @@ const _Header = (props: HeaderProps) => {
 };
 
 // props 类型定义
-export type HeaderTab = '/dashboard' | '/architecture' | '/docs';
-
 export interface HeaderProps {
   onTabChange?: (tab: HeaderTab) => void;
 }

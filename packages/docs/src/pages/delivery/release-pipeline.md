@@ -1,10 +1,10 @@
 ---
 
-title: 发版流水线（Changelogen）
+title: 发版流水线（Release Pipeline）
 description: 本地 changelogen 按约定式提交推导版本并推送 v* tag，CI 三平台矩阵纯构建后由单一 publish Job 汇聚发布。
 ---
 
-# 发版流水线（Changelogen）
+# 发版流水线（Release Pipeline）
 
 > **TL;DR**：版本号决策权严格留在本地。开发者执行 `pnpm release`（由 `changelogen` 依据 `changelog.config.ts` 推导 semver、更新 `package.json` 与 `CHANGELOG.md` 并推送 `v*` tag），随后 GitHub Actions 三平台并行执行 `-p never` 纯构建，最终由单一 `publish` Job 汇总全部产物创建 GitHub Release。
 
@@ -68,7 +68,7 @@ export default {
 
 工作流在推送 `v*` tag 或手动 `workflow_dispatch` 时触发（手动触发仅走完 `build` 验证管线，不执行 `publish`）。`build` 矩阵在三平台均显式传入 `-- -p never` 禁止直接上传，并收集 `.exe`、`.dmg`、`.deb`、`.zip`、`.yml`、`.blockmap`；`publish` 阶段申请 `contents: write` 权限，读取根 `package.json` 的 `productName` 拼接 Release 标题（`${{ steps.identity.outputs.product_name }} ${{ github.ref_name }}`），并通过 `softprops/action-gh-release` 统一发版。
 
-需要注意，Linux 构建步骤会提前安装 `libarchive-tools` 以支持 `.deb` / `fpm` 归档打包；`build` 阶段同时注入 `SENTRY_AUTH_TOKEN` 供打包插件上传 SourceMap（见 [源码映射隔离（Source-map）](/delivery/sourcemap)）。
+需要注意，Linux 构建步骤会提前安装 `libarchive-tools` 以支持 `.deb` / `fpm` 归档打包；`build` 阶段同时注入 `SENTRY_AUTH_TOKEN` 供打包插件上传 SourceMap（见 [源码映射隔离（Source Maps）](/delivery/source-maps)）。
 
 → 源码：[.github/workflows/release.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/release.yml)
 
@@ -115,10 +115,10 @@ jobs:
 | **OTA 更新元数据漏传**      | Release 只附带安装包而漏掉 `latest*.yml` 与 `*.blockmap`，客户端检查更新失败或退化为全量下载。  | 上传规则显式覆盖 `*.yml` 与 `*.blockmap`，并配置 `if-no-files-found: error` 严防静默漏传。     |
 | **默认只读权限无法发版**    | 工作流全局设 `permissions: contents: read`，`publish` 若未单独提权会导致创建 Release 返回 403。 | `publish` Job 显式声明 `permissions: contents: write`，最小权限粒度只授予发布阶段。            |
 
-- **规范协作约定**：本地提交前需满足中文 Conventional Commits 规则（见 [提交信息规范（Commitlint）](/engineering/commit-convention)），才能被 `changelogen` 准确归类进发布日志。
+- **规范协作约定**：本地提交前需满足中文 Conventional Commits 规则（见 [提交信息规范（Commitlint）](/engineering/commitlint)），才能被 `changelogen` 准确归类进发布日志。
 
 ## 延伸阅读
 
-- 想看提交代码时如何自动校验与拦截不规范的 Commit 信息 → 见 [提交信息规范（Commitlint）](/engineering/commit-convention)
-- 想看安装包构建脚本、应用身份推导与安全熔丝配置 → 见 [应用打包（Electron-builder）](/delivery/packaging)
-- 想看合并代码前在 GitHub Actions 中运行的分层并行质量门禁 → 见 [CI 并行门禁（GitHub-Actions）](/delivery/ci-gates)
+- 想看提交代码时如何自动校验与拦截不规范的 Commit 信息 → 见 [提交信息规范（Commitlint）](/engineering/commitlint)
+- 想看安装包构建脚本、应用身份推导与安全熔丝配置 → 见 [应用打包（Electron Builder）](/delivery/electron-builder)
+- 想看合并代码前在 GitHub Actions 中运行的分层并行质量门禁 → 见 [CI 并行门禁（GitHub Actions）](/delivery/github-actions)

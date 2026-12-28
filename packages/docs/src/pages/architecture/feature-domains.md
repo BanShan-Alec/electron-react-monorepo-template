@@ -1,10 +1,10 @@
 ---
 
-title: 功能域组织（Features）
+title: 功能域组织（Feature Domains）
 description: 渲染层采用自包含领域目录（Features），域间禁止跨层引用，删功能即删目录。
 ---
 
-# 功能域组织（Features）
+# 功能域组织（Feature Domains）
 
 > **TL;DR**：渲染层按功能域垂直划分（`features/<domain>/`），每个域通过唯一公开入口 `index.tsx` 粘合私有 Hook 与展示组件；域间禁止互相 `import`，废弃功能只需物理删除对应目录。
 
@@ -70,7 +70,7 @@ function CounterFeature() {
 export { CounterFeature };
 ```
 
-壳层 `App.tsx` 通过 Wouter 的 `<Switch>` / `<Route>` 装配各页面级入口，具体路由协议、兜底重定向与多窗口路由隔离见 [路由（Wouter）](/ui/wouter)。
+壳层 `App.tsx` 按 Tab 缓存策略组合编排页面入口（看板 `<Activity>` 常驻、调用链路条件挂载、文档站 `visibility` 常驻），具体路由协议、兜底重定向与多窗口路由隔离见 [路由（Router）](/ui/router)。
 
 ## 3. 桌面端避坑注意事项
 
@@ -81,6 +81,6 @@ export { CounterFeature };
 
 ## 延伸阅读
 
-- 想看应用主界面如何通过路由装配各功能页面、处理子窗口路径隔离 → 见 [路由（Wouter）](/ui/wouter)
-- 想看单个组件文件夹内部的七段式代码分区、异步请求约束与监听清理 → 见 [React 组件编写规范（Code-partition + Hooks）](/architecture/react-conventions)
+- 想看应用主界面如何通过路由装配各功能页面、处理子窗口路径隔离 → 见 [路由（Router）](/ui/router)
+- 想看单个组件文件夹内部的七段式代码分区、异步请求约束与监听清理 → 见 [React 组件编写规范（React Conventions）](/architecture/react-conventions)
 - 想看多个页面间如何共享全局界面状态及持久化规则 → 见 [全局状态（Zustand）](/ui/zustand)

@@ -208,6 +208,7 @@ function DeviceList({ items }: { items: Item[] }) {
 
 - 交互过渡 150–200ms，只过渡具体属性（`transition-colors` / `box-shadow`），不用 `transition-all`。
 - 动效只确认状态变化，不做入场表演。豁免：启动壳 logo 入场（实现位于入口内联 HTML，品牌时刻）。
+- 顶部 Tab 切换内容区进场统一为 200ms、24px 位移 + 淡入：看板与调用链路用纯 CSS `.tab-panel-enter`（挂载或 `<Activity>` 显隐触发），文档站为保持 `visibility` 隐藏不重载 iframe 而用 `element.animate` 播放同一组参数（`visibility` 切换不重播 CSS keyframe）；不用 `ViewTransition` 快照、不阻塞标签选中态，`prefers-reduced-motion` 下均关闭。
 
 ## 9. 提交前清单
 

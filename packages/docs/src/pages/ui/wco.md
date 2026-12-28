@@ -84,5 +84,5 @@ export function getTitleBarOverlayOptions(): { color: string; symbolColor: strin
 
 - 想看窗口首次打开怎么自适应屏幕大小，以及再次启动怎么恢复上次位置 → 见 [窗口位置与尺寸](/ui/window-state)
 - 想看第一次点右上角关闭按钮怎么弹出确认框 → 见 [首次关闭确认](/ui/close-confirmation)
-- 想看确认偏好后关闭窗口怎么退守到系统托盘，以及怎么避免应用多开 → 见 [托盘常驻、单实例与开机自启](/main/tray-single-instance)
+- 想看确认偏好后关闭窗口怎么退守到系统托盘，以及怎么避免应用多开 → 见 [托盘常驻、单实例与开机自启](/main/tray-lifecycle)
 - 想看切换浅深模式时原生标题栏颜色怎么跟着一起变化 → 见 [主题链路](/ui/theme-pipeline)

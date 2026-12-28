@@ -1,10 +1,10 @@
 ---
 
-title: 首次关闭确认（Close-confirmation）
+title: 首次关闭确认（Close Confirmation）
 description: 拦截主窗口首次关闭事件，交互确认托盘常驻或彻底退出，配置持久化与设置页反悔入口。
 ---
 
-# 首次关闭确认（Close-confirmation）
+# 首次关闭确认（Close Confirmation）
 
 > **TL;DR**：主进程拦截主窗口首次关闭事件（`!closeBehaviorConfirmed`），通过 `closeReady` 握手与渲染端弹窗确认「留在托盘」或「退出应用」；决策写入 `ConfigStore` 后重放 `window.close()` 进入托盘/退出分流，设置页可随时更改。
 
@@ -66,7 +66,7 @@ browserWindow.on('close', (event) => {
 });
 ```
 
-用户做出非 `'cancel'` 选择后，主进程 `respondCloseRequest` 写入 `{ minimizeToTray: choice === 'window', closeBehaviorConfirmed: true }` 并广播配置变更，置位 `closeGuardBypass = true` 后再次调用 `window.close()` 放行进入常规分流（常规分流见 [托盘常驻、单实例与开机自启](/main/tray-single-instance)）。
+用户做出非 `'cancel'` 选择后，主进程 `respondCloseRequest` 写入 `{ minimizeToTray: choice === 'window', closeBehaviorConfirmed: true }` 并广播配置变更，置位 `closeGuardBypass = true` 后再次调用 `window.close()` 放行进入常规分流（常规分流见 [托盘常驻、单实例与开机自启](/main/tray-lifecycle)）。
 
 ### 渲染端就绪握手与决策回传
 
@@ -103,5 +103,5 @@ void callIpc(IPC_CHANNELS.WINDOW_CLOSE_READY).catch((error) => {
 
 ## 延伸阅读
 
-- 想看用户确认偏好后，关闭窗口怎么退守到系统托盘以及二次打开怎么唤醒 → 见 [托盘常驻、单实例与开机自启](/main/tray-single-instance)
-- 想看用户偏好数据怎么校验结构、写入本地文件并在文件损坏时自动恢复 → 见 [配置持久化](/main/config-persistence)
+- 想看用户确认偏好后，关闭窗口怎么退守到系统托盘以及二次打开怎么唤醒 → 见 [托盘常驻、单实例与开机自启](/main/tray-lifecycle)
+- 想看用户偏好数据怎么校验结构、写入本地文件并在文件损坏时自动恢复 → 见 [配置持久化](/main/electron-store)
