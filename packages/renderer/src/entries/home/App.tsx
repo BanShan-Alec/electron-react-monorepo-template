@@ -38,7 +38,7 @@ function NavigationLogger() {
 }
 
 /**
- * 应用主界面内容编排（传统 Switch/Route 声明式切换）。
+ * 应用主界面内容编排（按三种 Tab 缓存策略组合显隐与挂载）。
  * 壳层 Provider 已由 AppProviders 与 Router 统包。
  */
 const _App = () => {
