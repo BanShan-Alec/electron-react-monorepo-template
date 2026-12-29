@@ -51,7 +51,8 @@ flowchart TB
 
 本仓库的分层规则与机器门禁完全自包含、不强制绑定外部技能；但如果你希望把「需求追问 → 规格拆解 → 编码与测试 → 审查与交付」整条研发链路也系统化，**推荐搭配基于 Matt Pocock 工程方法论的中文增强技能集 [BanShan-Alec/skills](https://github.com/BanShan-Alec/skills)**（读它可获取 30 个面向真实工程场景的 AI 技能、安装方式与中文自适应细节）：
 
-- **先追问对齐、再写代码**：用 `/brainstorming`、`/grill-me` 压实设计决策，通过 `/to-spec` 与 `/to-tickets` 产出带阻塞依赖的工单图，配合 `/tdd` 与自适应 2–3 路并行 `/code-review` 控住代码质量。
+- **先追问对齐、再写代码**：用 `/brainstorming`、`/grill-me` 压实设计决策，通过 `/to-spec` 与 `/to-tickets` 产出带阻塞依赖的工单图，配合 `/tdd` 测试驱动实现。
+- **本地双轴审查先于远端评审**：[`code-review`](https://github.com/BanShan-Alec/skills/blob/main/skills/engineering/code-review/SKILL.md) 在提交前或分支收口时做只读审查（读它可获取审查流程与报告格式）：Standards 轴直接读取本仓根与包级 `AGENTS.md` 核查规范、跨仓复用与性能，Spec 轴对照原始需求检查漏做与超范围，两栏分开报告互不掩盖；它负责推 PR 前的本地把关，与推送 PR 后的远端 AI 评审互补。
 - **与本仓 CI / PR 底座原生对齐**：日常单 PR 走 `/implement`，大需求走增强版 `/implement-spec`（`spec/<slug>` 规格分支 + Ticket PR + Draft Spec PR 看板 + Closing PR 收口），开箱即无缝对接本仓 [.github/CICD.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/CICD.md)、分层 CI 与 `@app/pr-review` 护栏（详见 [多 PR 规格交付](/ai/implement-spec)）。
 - **零预设包袱、按需初始化**：模板默认不替派生项目写入第三方技能的 Issue/标签配置文件；安装技能集后，在你的派生仓库按需运行一次初始化（如 `/setup-matt-pocock-skills`）即可启用。
 
@@ -65,7 +66,6 @@ flowchart TB
 
 - 想获取本仓库推荐搭配的 Matt 风格中文增强工程技能集与工作流 → 见 [BanShan-Alec/skills](https://github.com/BanShan-Alec/skills)
 - 想看大需求如何按规格分支拆成多 PR 逐工单推进、收口与验收 → 见 [多 PR 规格交付](/ai/implement-spec)
-- 想看提交代码前如何逐项核对架构边界与校验命令 → 见 [AI 产出验收清单](/ai/review-checklist)
 - 想看新增跨端功能从契约到界面的四步标准开发顺序 → 见 [全栈端到端功能开发](/ai/fullstack-sop)
 - 想看 OpenCodeReview 覆盖裁决、分支分层与本地安全合入护栏 → 见 [AI 评审闭环](/ai/ai-code-review)
 - 想看本地调试阶段如何让 AI 正确选择 CDP、DevTools MCP 与桌面视觉工具 → 见 [Agent 调试链路与选型](/ai/debug-routing)

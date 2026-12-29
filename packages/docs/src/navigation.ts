@@ -36,7 +36,6 @@ export const SIDEBAR_GROUPS: NavigationGroup[] = [
     collapsed: true,
     items: [
       { text: '全栈端到端功能开发（Fullstack SOP）', link: '/ai/fullstack-sop' },
-      { text: 'AI 产出验收清单（Review Checklist）', link: '/ai/review-checklist' },
       { text: '多 PR 规格交付（Implement Spec）', link: '/ai/implement-spec' },
       { text: 'AI 评审闭环（AI Code Review）', link: '/ai/ai-code-review' },
       { text: 'Agent 调试链路与选型（Debug Routing）', link: '/ai/debug-routing' },
