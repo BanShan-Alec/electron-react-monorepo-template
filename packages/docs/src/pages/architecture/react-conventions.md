@@ -1,12 +1,12 @@
 ---
 
 title: React 组件编写规范（React Conventions）
-description: 说明 React Compiler 下的组件目录、七段式分区、manual-only 请求与 IPC 订阅清理约定。
+description: 说明 React Compiler 下的组件目录、组件与自定义 Hook 七段式分区、manual-only 请求与 IPC 订阅清理约定。
 ---
 
 # React 组件编写规范（React Conventions）
 
-> **TL;DR**：React Compiler 在编译期接管常规依赖记忆化；组件按「一组件一文件夹（`Xxx/index.tsx`）」组织，内部遵循七段式线性骨架，异步请求强制 `manual-only`（单通道用 `useIpc`，多通道编排用 `useManualRequest`），IPC 订阅必须在 `useEffect` cleanup 中成对释放。
+> **TL;DR**：React Compiler 在编译期接管常规依赖记忆化；组件按「一组件一文件夹（`Xxx/index.tsx`）」组织并与自定义 Hook 共同遵循七段式语义顺序（组件终点为 JSX，Hook 终点为返回契约对象），异步请求强制 `manual-only`（单通道用 `useIpc`，多通道编排用 `useManualRequest`），IPC 订阅必须在 `useEffect` cleanup 中成对释放。
 
 ## 1. 为什么约定 Hooks 与组件七段式
 
@@ -15,7 +15,7 @@ description: 说明 React Compiler 下的组件目录、七段式分区、manual
 工程采用三项互锁约束以换取可预测的运行行为与低审查成本：
 
 1. **编译期自动记忆化**：在 [Vite 配置](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/vite.config.ts) 中通过 `@vitejs/plugin-react` 开启 `react({ compiler: true })`（底层走基于 Rust 的 `oxc-transform-react`，不引入 Babel）；在 [Biome 配置](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/biome.json) 中启用 `nursery.useReactCompiler: "error"`，在 lint 阶段拦截违反 React 纯度规则的写法（如 render 期间读写 `ref.current`）。
-2. **一组件一文件夹与七段式骨架**：目录即组件实体，组件内部职责自上而下单向排列，降低人机阅读与审查成本。
+2. **一组件一文件夹与七段式骨架**：组件目录即实体，组件与自定义 Hook 内部职责自上而下单向排列（Hook 空段自然跳过），降低人机阅读与审查成本。
 3. **显式触发异步请求**：禁用隐式轮询与自动重取，所有 IPC 均需用户操作或挂载 `useEffect` 显式触发。
 
 → 官方文档：[React Compiler（react.dev）](https://react.dev/learn/react-compiler)，读它可了解编译器自动记忆化的工作边界及 Rules of React 纯度校验要求。
@@ -31,7 +31,7 @@ flowchart LR
   E --> F["7. JSX 纯展示渲染"]
 ```
 
-组件结构、Props 导出与七段式规则唯一真源见 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md) §6。
+组件与自定义 Hook 七段式规则唯一真源见 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md) §6（组件结构与 Props 导出见 §6.1–§6.2，自定义 Hook 模板与豁免边界见 §6.3）。
 
 ### 一组件一文件夹目录形态
 
@@ -77,9 +77,14 @@ interface CounterCardProps {
 export const CounterCard = memo(_CounterCard);
 ```
 
+### 自定义 Hook 七段式映射
+
+自定义 Hook 复用组件函数体的 ①～⑥ 相对顺序，模块外层按「私有常量 → 可抽离纯函数 → `export function useXxx` 本体」组织；核心差异是第 ⑦ 段以集中的返回契约对象（ViewModel 与业务动作）替代 JSX，空段直接跳过不写占位注释，简单 Hook 靠 TypeScript 推导返回类型而不强制声明 `UseXxxResult`。纯 UI / 交互控制状态（如搜索词、选中项）放 ②，请求结果状态归 ③ 的请求 Hook 托管（模板与豁免特例标记见 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md) §6.3 与 §3）。
+
 ### manual-only 请求与订阅清理闭环
 
 - **请求收口**：[Biome 配置](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/biome.json) 通过 `style.noRestrictedImports` 禁止业务直接导入 `ahooks` 的 `useRequest`（仅豁免底层封装本身）。单通道调用一律使用 [useIpc](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/hooks/useIpc.ts)，多通道编排使用 [useManualRequest](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/hooks/useManualRequest.ts)（内部写死 `manual: true` 与 `150ms` `loadingDelay`）。
+- **请求状态托管与首屏骨架**：业务 Hook 直接消费请求 Hook 返回的 `data` / `error` / `loading`，不把请求响应再镜像进 `useState`（交互控制态与事件状态机特例须注明理由）。由于默认 150ms `loadingDelay` 会让快于 150ms 完成的请求 `loading` 全程为 `false`，首屏骨架应按「数据是否返回」判定而非单看 `loading`（精确公式与可空数据约定见 [packages/renderer/AGENTS.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/AGENTS.md) §3）。
 - **订阅清理**：Preload 暴露的粘性/事件推送通道统一经 `subscribeIpc` 订阅并返回取消函数，Hook 必须在 `useEffect` 的清理函数中成对注销，防止窗口常驻期间重复累加监听器：
 
 → 源码：[packages/renderer/src/features/updater/hooks/useUpdater.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/renderer/src/features/updater/hooks/useUpdater.ts)
