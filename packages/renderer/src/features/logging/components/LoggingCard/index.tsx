@@ -20,8 +20,6 @@ import { statusBoxClass } from '@/lib/classNames';
 // 可抽离的逻辑处理函数/组件
 
 const _LoggingCard = (props: LoggingCardProps) => {
-  useLingui();
-
   // 变量声明、解构
   const {
     logStatus,
@@ -32,6 +30,7 @@ const _LoggingCard = (props: LoggingCardProps) => {
     onTriggerSentryError,
     onTriggerErrorBoundaryCrash,
   } = props;
+  useLingui();
 
   // 组件状态
 

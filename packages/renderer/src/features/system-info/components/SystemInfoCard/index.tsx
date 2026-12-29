@@ -24,9 +24,9 @@ function InfoCell({ label, value }: { label: string; value: string }) {
 }
 
 const _SystemInfoCard = (props: SystemInfoCardProps) => {
-  useLingui();
   // 变量声明、解构
   const { systemInfo, isLoading } = props;
+  useLingui();
 
   // 组件状态
 

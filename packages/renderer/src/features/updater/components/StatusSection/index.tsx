@@ -83,10 +83,9 @@ function renderAction(action: UpdaterAction, key: string, compact = false): Reac
 }
 
 const _StatusSection = (props: StatusSectionProps) => {
-  useLingui();
-
   // ① 变量声明、解构
   const { snapshot, handlers } = props;
+  useLingui();
 
   // ② 组件状态
 

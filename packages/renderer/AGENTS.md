@@ -112,11 +112,10 @@ function formatItem(item: Item) { return ...; }
 
 // 3. 组件本体（私有命名 _Xxx）
 const _UserCard = (props: UserCardProps) => {
-  useLingui(); // 多语言响应订阅
-
-  // ① 变量声明、解构（Props 属性、全局 Store / Context）
+  // ① 变量声明、解构（Props 属性、全局 Store / Context / 多语言订阅）
   const { title, userId, onRefresh } = props;
   const { message } = App.useApp();
+  useLingui(); // 多语言上下文订阅（与 App.useApp() 同属 ①）
 
   // ② 组件状态（useState, useRef, useReducer 等本地可变状态）
   const [filterText, setFilterText] = useState('');

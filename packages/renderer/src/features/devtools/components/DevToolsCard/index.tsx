@@ -19,9 +19,9 @@ import { statusBoxClass } from '@/lib/classNames';
 
 // 3. 组件本体实现
 const _DevToolsCard = (props: DevToolsCardProps) => {
-  useLingui();
   // ① 变量声明、解构
   const { actionMessage, onToggleDevTools, onOpenDocs, onOpenGithub, onOpenBlockedUrl } = props;
+  useLingui();
 
   // ② 组件状态
 

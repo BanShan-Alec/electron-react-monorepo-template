@@ -60,9 +60,9 @@ src/components/ui/CodeHighlight/
 ```tsx
 // 节选：七段式组件骨架（完整 JSX 与 Props 字段见源码）
 const _CounterCard = (props: CounterCardProps) => {
-  useLingui();
   // 变量声明、解构
   const { count, step, onStepChange, isUpdating, onIncrement, onDecrement, onReset } = props;
+  useLingui();
   // 组件状态 / 网络IO（无内容可保留注释或自然跳过）
   // 数据转换（React Compiler 自动记忆化，无需手动 useMemo）
   const selectOptions = toSelectOptions(STEP_OPTIONS);

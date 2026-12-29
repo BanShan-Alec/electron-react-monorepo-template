@@ -41,10 +41,9 @@ function resourceLinkLabel(key: ResourceLinkKey): React.ReactNode {
 }
 
 const _AppInfoHeader = (props: AppInfoHeaderProps) => {
-  useLingui();
-
   // ① 变量声明、解构
   const { currentVersion } = props;
+  useLingui();
 
   // ② 组件状态
 

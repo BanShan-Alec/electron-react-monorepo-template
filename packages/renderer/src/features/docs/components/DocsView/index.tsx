@@ -7,10 +7,9 @@ import { memo } from 'react';
 import type { DocsFrameStatus } from '../../types';
 
 const _DocsView = (props: DocsViewProps) => {
-  useLingui();
-
   // ① 变量声明、解构
   const { status, reloadKey, onLoad, onRetry, onOpenExternal } = props;
+  useLingui();
   const isReady = status === 'ready';
 
   // ② 组件状态
