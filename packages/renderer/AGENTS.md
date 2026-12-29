@@ -8,7 +8,7 @@
 - **单向流动**：`entries ➔ features ➔ 跨域层 (components/hooks/lib/stores)`。Feature 间严格互相独立、禁止互相 import；跨域组合仅限 `dashboard` 编排域。
 - **所有权原则**：业务代码就近收敛在 `features/<domain>/`，仅当真实出现第 2 个独立消费者时才上提到全局跨域层。
 - **副作用隔离**：`features/<domain>/hooks/` 统一持有状态与 IPC（输出 ViewModel）；`features/<domain>/components/` 保持纯展示，不碰 IPC、不持有跨卡片状态。
-- **壳层 Tab 进场与记忆**：home 保持 wouter 原生 `useHashLocation` 与同步路由切换（不使用 `ViewTransition`）；只有「总览看板」用单层 `<Activity>` 常驻以避开 9 张卡片重挂载长任务（隐藏态自动清理 Effects、暂停 1s 轮询），调用链路条件挂载，文档站保持原 `visibility: hidden` keep-alive（不改 `useDocsFrame`）；看板与调用链路进场用纯 CSS `.tab-panel-enter`，文档站因 `visibility` 切换不重播 CSS keyframe 而在切入时用 `element.animate` 播同参数动画（24px / 200ms，两处参数改动须同步）；当前 Tab 经 `lib/tab-preference.ts` 点击同步写入 `localStorage` 并在入口挂载前恢复。
+- **壳层 Tab 切换与记忆**：Tab 的 keep-alive / 条件挂载与进场方式以壳层实现代码为准；常驻挂载仅用于确有重挂载开销的视图，同一进场动画的多处参数须同源一致；Tab 激活偏好的持久化与恢复收敛在壳层入口（不在各业务组件内各写一套）。
 
 ## 2. Feature 规范
 
@@ -22,7 +22,7 @@
 
 - **调用原语**：单接口请求一律使用 `useIpc(IPC_CHANNELS.<KEY>)`；多通道业务编排使用 `useManualRequest` 并在内部按需调用 `callIpc(IPC_CHANNELS.<KEY>, payload?)`——第一个参数就是 `@app/shared/constants/ipc-channels` 的通道常量本身（通道即键，日志 / span / 调试面板逐字相同），payload 直接传对象（Preload 统一 `(payload?, options?)` 签名），无参通道不传第二参。
 - **选项只落 hook 层**：`recordSuccess` 这类可序列化的调用选项写在 hook 的 options 里（`useIpc(IPC_CHANNELS.<KEY>, { … })`），由 hook 交给 lib，调用点不必在实参里排位置。
-- **traceId 默认由 preload 现造，预生成只留给「发起前必须上屏」的那一处**：常规调用不传 `traceId`，`callIpc` 的 options 只承载调用选项，id 由 preload 在 `invokeTraced` 里生成。全仓当前**唯一**的预生成调用点是架构页的链路演示（`features/architecture/hooks/useArchitecture.ts` 的 `callIpc(IPC_CHANNELS.SYSTEM_PING, undefined, { traceId })`）：它要在发起前把号摆上屏做展示与对账，所以在 service 里 `generateTraceId()` 现造一个传进去。新增页面**默认不要照抄这一句**，只有同样需要「发起前展示可复制 trace_id」时才算命中条件；命中时同样守两条：一次调用一个 id，严禁复用；不要把 id 塞进 hook options——hook 的 options 每次渲染只求值一份，会被该渲染内的每次 `run` 重复使用，在主进程造出并列的多条根链路。
+- **traceId 默认由 preload 现造，预生成只留给「发起前必须上屏」的那一处**：常规调用不传 `traceId`，`callIpc` 的 options 只承载调用选项，id 由 preload 在 `invokeTraced` 里生成。仅当交互确实要求「发起前展示可复制 trace_id」时，才在 service 内每次调用前用 `generateTraceId()` 现造并传给 `callIpc`。命中时同样守两条：一次调用一个 id，严禁复用；不要把 id 塞进 hook options——hook 的 options 每次渲染只求值一份，会被该渲染内的每次 `run` 重复使用，在主进程造出并列的多条根链路。
 - **manual-only 铁律**：所有异步请求写死 `manual: true`，严禁隐式轮询/自动触发，触发点必须显式（事件回调或挂载 `useEffect`）；防抖用 `useDebounceFn`，轮询用 `useInterval`。
 - **安全纪律**：仅记录 channel、耗时与结果状态；严禁在日志中打印包含敏感路径与 URL 的入参 body。
 
@@ -152,7 +152,7 @@ export const UserCard = memo(_UserCard);
 - **源码直书中文**：文案以 LinguiJS 的 `t` 宏包裹（`t`文案``），中文原文即 msgid（Source-as-Key），杜绝层级 JSON 键名。
 - **提取与完整性校验**：改动文案后必须在根目录执行 `pnpm i18n:extract` 抽词条，**补译 `en-US/messages.po` 前必须先读 [.agents/rules/i18n-copy.md](../../.agents/rules/i18n-copy.md)**（遵守 R1–R11、术语表、长度预算与自检清单），随后运行 `pnpm i18n:check`（缺译即失败）。
 - **动态按需加载**：`locales/i18n.ts` 经 `dynamicActivate` 动态加载语言包 Chunk，组件通过 `useLingui()` 响应式监听语言切换。
-- **首帧语言引导**：主进程创建窗口时把语言偏好写进 URL query（`STARTUP_LANGUAGE_QUERY_KEY`），渲染入口挂载 React 前完成激活，保证首帧即为目标语言，不闪 Source-as-Key 中文：home 入口在 `activateStartupLocale()` 中 `await` 动态语言包 Chunk（启动壳遮挡等待期）；updater 入口静态内联两个语言包（`locales/preloaded-messages.ts`）并 `activateStartupLocaleSync()` 同步激活，首帧即带文案、无空白帧。运行时切换仍由 `AppProviders` 经 `config:event:changed` 驱动。
+- **首帧语言引导**：主进程创建窗口时把语言偏好写进 URL query（`STARTUP_LANGUAGE_QUERY_KEY`），各渲染入口必须在挂载 React 前完成目标语言激活以消除 Source-as-Key 中文闪烁：有启动壳遮挡的入口可在挂载前 `await` 动态语言包 Chunk；无启动壳遮挡、要求即开即显的轻量窗口入口可静态内联所需语种语言包并同步激活。运行时切换由 `AppProviders` 经 `config:event:changed` 统一驱动。
 
 ## 8. 提交前门禁
 
