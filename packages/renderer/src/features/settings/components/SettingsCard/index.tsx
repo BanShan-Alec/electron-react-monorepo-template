@@ -18,7 +18,7 @@ const TOGGLE_ROW_CLASS =
 
 const _SettingsCard = (props: SettingsCardProps) => {
   // 变量声明、解构
-  const { appConfig, autoLaunchStatus, onUpdate, onReset, isLoading } = props;
+  const { appConfig, error, autoLaunchStatus, onUpdate, onReset, isLoading } = props;
   const { message } = App.useApp();
   useLingui();
   // 乐观判定：状态未到达前按支持渲染，到达后若明确不支持再禁用并切换文案
@@ -46,7 +46,7 @@ const _SettingsCard = (props: SettingsCardProps) => {
   // 网络IO
 
   // 数据转换
-  const showSkeleton = isLoading && appConfig === null;
+  const showSkeleton = appConfig === null && !error;
   const themeOptions = [
     { label: t`跟随系统 (System)`, value: 'system' },
     { label: t`浅色模式 (Light)`, value: 'light' },
@@ -193,6 +193,7 @@ const _SettingsCard = (props: SettingsCardProps) => {
 // props 类型定义
 export interface SettingsCardProps {
   appConfig: AppConfig | null;
+  error?: Error | null;
   autoLaunchStatus?: AutoLaunchStatus | null;
   onUpdate: (partial: Partial<AppConfig>) => void;
   onReset: () => void;

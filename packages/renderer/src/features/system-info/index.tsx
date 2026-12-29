@@ -9,10 +9,10 @@ import { useSystemInfo } from './hooks/useSystemInfo';
  */
 function SystemInfoFeature() {
   // 变量声明、解构
-  const { systemInfo, isFetchingInfo } = useSystemInfo();
+  const { systemInfo, error } = useSystemInfo();
 
   // 组件渲染
-  return <SystemInfoCard systemInfo={systemInfo} isLoading={isFetchingInfo} />;
+  return <SystemInfoCard systemInfo={systemInfo} error={error} />;
 }
 
 export { SystemInfoFeature };
