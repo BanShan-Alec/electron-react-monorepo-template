@@ -12,6 +12,7 @@ export function useUsbDevices() {
 
   const {
     data: devices,
+    error,
     loading: isLoading,
     refresh: fetchDevices,
     run: fetchDevicesRun,
@@ -32,7 +33,8 @@ export function useUsbDevices() {
   }, [fetchDevicesRun]);
 
   return {
-    devices: devices ?? [],
+    devices: devices ?? null,
+    error,
     isLoading,
     fetchDevices,
   };

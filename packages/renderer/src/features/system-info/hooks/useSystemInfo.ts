@@ -19,6 +19,7 @@ export function useSystemInfo() {
   // 网络IO（显式挂载触发）—— 初次拉取与静默成功轮询
   const {
     data: systemInfo,
+    error,
     loading: isFetchingInfo,
     run: fetchSystemInfo,
   } = useIpc(IPC_CHANNELS.SYSTEM_GET_INFO, {
@@ -43,6 +44,7 @@ export function useSystemInfo() {
 
   return {
     systemInfo: systemInfo ?? null,
+    error,
     isFetchingInfo,
   };
 }

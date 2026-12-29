@@ -25,7 +25,7 @@ function InfoCell({ label, value }: { label: string; value: string }) {
 
 const _SystemInfoCard = (props: SystemInfoCardProps) => {
   // 变量声明、解构
-  const { systemInfo, isLoading } = props;
+  const { systemInfo, error } = props;
   useLingui();
 
   // 组件状态
@@ -33,7 +33,7 @@ const _SystemInfoCard = (props: SystemInfoCardProps) => {
   // 网络IO
 
   // 数据转换
-  const showSkeleton = isLoading && systemInfo === null;
+  const showSkeleton = systemInfo === null && !error;
   const cpuCores = systemInfo?.cpuCores ?? 0;
   const cpuModel = systemInfo?.cpuModel ?? '';
   const uptimeMinutes = systemInfo ? Math.floor(systemInfo.uptimeSeconds / 60) : 0;
@@ -92,7 +92,7 @@ const _SystemInfoCard = (props: SystemInfoCardProps) => {
 // props 类型定义
 interface SystemInfoCardProps {
   systemInfo: SystemInfo | null;
-  isLoading: boolean;
+  error?: Error | null;
 }
 
 export const SystemInfoCard = memo(_SystemInfoCard);

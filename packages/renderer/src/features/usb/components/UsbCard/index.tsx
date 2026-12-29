@@ -9,10 +9,11 @@ import { CardTitle } from '@/components/ui/CardTitle';
 import { getScrollFadeState } from './lib/scrollFade';
 
 const _UsbCard = (props: UsbCardProps) => {
-  const { devices, isLoading, onRefresh } = props;
+  const { devices, error, isLoading, onRefresh } = props;
   useLingui();
 
-  const showSkeleton = isLoading && devices.length === 0;
+  const showSkeleton = devices === null && !error;
+  const deviceList = devices ?? [];
   const deviceListRef = useRef<HTMLDivElement>(null);
   const [scrollFadeState, setScrollFadeState] = useState({
     topOpacity: 0,
@@ -58,7 +59,7 @@ const _UsbCard = (props: UsbCardProps) => {
       }
       extra={
         <div className="flex items-center gap-2">
-          <Badge count={devices.length} overflowCount={99} color="var(--color-success)" />
+          <Badge count={deviceList.length} overflowCount={99} color="var(--color-success)" />
           <Button size="small" icon={<ReloadOutlined />} loading={isLoading} onClick={onRefresh}>
             {t`刷新`}
           </Button>
@@ -74,13 +75,13 @@ const _UsbCard = (props: UsbCardProps) => {
             onScroll={updateScrollState}
             className="flex flex-col gap-2.5 max-h-80 overflow-y-auto pr-1"
           >
-            {devices.length === 0 ? (
+            {deviceList.length === 0 ? (
               <Empty
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
                 description={t`未检测到连接的 USB 设备`}
               />
             ) : (
-              devices.map((device) => {
+              deviceList.map((device) => {
                 const { manufacturerName } = device;
                 const displayName =
                   device.productName ||
@@ -139,7 +140,8 @@ const _UsbCard = (props: UsbCardProps) => {
 
 // props 类型定义
 export interface UsbCardProps {
-  devices: UsbDeviceItem[];
+  devices: UsbDeviceItem[] | null;
+  error?: Error | null;
   isLoading: boolean;
   onRefresh: () => void;
 }
