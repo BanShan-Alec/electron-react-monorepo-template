@@ -15,9 +15,9 @@ function toSelectOptions(steps: number[]) {
 }
 
 const _CounterCard = (props: CounterCardProps) => {
-  useLingui();
   // 变量声明、解构
   const { count, step, onStepChange, isUpdating, onIncrement, onDecrement, onReset } = props;
+  useLingui();
 
   // 组件状态
 

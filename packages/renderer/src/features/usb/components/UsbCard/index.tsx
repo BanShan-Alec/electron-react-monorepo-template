@@ -9,8 +9,8 @@ import { CardTitle } from '@/components/ui/CardTitle';
 import { getScrollFadeState } from './lib/scrollFade';
 
 const _UsbCard = (props: UsbCardProps) => {
-  useLingui();
   const { devices, isLoading, onRefresh } = props;
+  useLingui();
 
   const showSkeleton = isLoading && devices.length === 0;
   const deviceListRef = useRef<HTMLDivElement>(null);

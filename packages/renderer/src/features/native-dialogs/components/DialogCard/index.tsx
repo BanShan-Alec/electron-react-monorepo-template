@@ -13,7 +13,6 @@ import type { DialogAction } from '../../hooks/useNativeDialogs';
 // 可抽离的逻辑处理函数/组件
 
 const _DialogCard = (props: DialogCardProps) => {
-  useLingui();
   // 变量声明、解构
   const {
     selectedPath,
@@ -25,6 +24,7 @@ const _DialogCard = (props: DialogCardProps) => {
     onSaveFile,
     onShowInFolder,
   } = props;
+  useLingui();
 
   // 组件状态
   const isAnyLoading = activeAction !== undefined ? activeAction !== null : isLoading;

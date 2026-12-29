@@ -9,10 +9,9 @@ import { appTagline } from '@/lib/brand';
 import { type HeaderTab, resolveHeaderTab, saveLastActiveTab } from '@/lib/tab-preference';
 
 const _Header = (props: HeaderProps) => {
-  useLingui();
-  const [location, navigate] = useLocation();
-
   // 变量声明、解构
+  const [location, navigate] = useLocation();
+  useLingui();
   const activeTab = resolveHeaderTab(location);
 
   // 组件状态

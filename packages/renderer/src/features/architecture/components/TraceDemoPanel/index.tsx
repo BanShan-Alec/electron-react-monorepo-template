@@ -26,8 +26,8 @@ const FAILURE_CLASS = 'text-xs text-danger break-all';
 // 不做 memo：props 就是 hook 的 ViewModel，每次渲染本就该跟父一起变（见 ArchitectureView 同款取舍）。
 export function TraceDemoPanel(props: TraceDemoPanelProps) {
   // 变量声明、解构
-  useLingui();
   const { demo, onCopyText } = props;
+  useLingui();
 
   // 组件状态（呈现态全部由 hook 的 ViewModel 裁定，本组件不持有状态）
 

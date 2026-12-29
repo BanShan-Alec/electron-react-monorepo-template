@@ -17,10 +17,10 @@ const TOGGLE_ROW_CLASS =
 // 可抽离的逻辑处理函数/组件
 
 const _SettingsCard = (props: SettingsCardProps) => {
-  useLingui();
-  const { message } = App.useApp();
   // 变量声明、解构
   const { appConfig, autoLaunchStatus, onUpdate, onReset, isLoading } = props;
+  const { message } = App.useApp();
+  useLingui();
   // 乐观判定：状态未到达前按支持渲染，到达后若明确不支持再禁用并切换文案
   const isAutoLaunchSupported = autoLaunchStatus?.isSupported !== false;
   const autoLaunchHint = (() => {

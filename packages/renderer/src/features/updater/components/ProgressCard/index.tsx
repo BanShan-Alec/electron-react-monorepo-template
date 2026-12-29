@@ -29,10 +29,9 @@ function formatSpeed(bytesPerSecond: number): string {
 }
 
 const _ProgressCard = (props: ProgressCardProps) => {
-  useLingui();
-
   // ① 变量声明、解构
   const { progress } = props;
+  useLingui();
 
   // ② 组件状态
 

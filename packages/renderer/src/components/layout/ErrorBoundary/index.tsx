@@ -24,9 +24,9 @@ interface FallbackProps {
 }
 
 function FallbackView({ error, resetError }: FallbackProps) {
-  useLingui();
   const isDev = window.__APP_ENV__?.mode === APP_ENV.DEVELOPMENT || import.meta.env.DEV;
   const errorMessage = error instanceof Error ? error.message : String(error || '');
+  useLingui();
 
   const description = (
     <div className="flex flex-col items-center gap-2">

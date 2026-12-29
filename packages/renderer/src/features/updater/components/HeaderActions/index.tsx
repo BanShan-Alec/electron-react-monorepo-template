@@ -15,11 +15,10 @@ const TOOL_BUTTON_CLASS = 'h-8 w-8 text-foreground-muted hover:text-foreground';
 // 可抽离的逻辑处理函数/组件
 
 const _HeaderActions = (props: HeaderActionsProps) => {
-  useLingui();
-
   // ① 变量声明、解构
   const { autoCheck, isDownloading, onClose } = props;
   const { message, modal } = App.useApp();
+  useLingui();
 
   // ② 组件状态
 
