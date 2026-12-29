@@ -18,10 +18,10 @@ const OPERATOR_OPTIONS: { label: string; value: CalcOperator }[] = [
 // 可抽离的逻辑处理函数/组件
 
 const _CalculatorCard = (props: CalculatorCardProps) => {
-  useLingui();
   // 变量声明、解构
   const { a, b, op, onAChange, onBChange, onOpChange, result, error, isLoading, onCalculate } =
     props;
+  useLingui();
 
   // 组件状态
 

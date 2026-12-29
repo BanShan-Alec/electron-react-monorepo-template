@@ -26,9 +26,9 @@ function LatencyTag({ latency }: { latency: number }) {
 }
 
 const _PingCard = (props: PingCardProps) => {
-  useLingui();
   // 变量声明、解构
   const { latency, timing, isPinging, onPing } = props;
+  useLingui();
 
   // 组件状态
 
