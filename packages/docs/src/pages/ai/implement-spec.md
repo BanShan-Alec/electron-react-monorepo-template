@@ -35,7 +35,7 @@ description: 以规格分支承接多工单逐行评审、本地收口与非阻�
 
 ```mermaid
 flowchart LR
-  spec["1. 切规格分支 spec/&lt;slug&gt;<br/>首个提交放规格快照并开 Draft Spec PR"] --> ticket["2. 逐工单开 Ticket PR → spec/&lt;slug&gt;<br/>跑基础 4 项 CI + 自动增量 OCR"]
+  spec["1. 切规格分支 spec/&lt;slug&gt; 并推送<br/>（Spec 存 Issue，不提交快照）"] --> ticket["2. 逐工单开 Ticket PR → spec/&lt;slug&gt;<br/>首张合入后开 Draft Spec PR 看板"]
   ticket -->|"基础 4 项全绿<br/>pnpm pr-review merge"| spec
   spec --> review["3. 全部工单合入后收口<br/>本地 code-review → closing/&lt;slug&gt; 开 Closing PR"]
   review --> status["4. 单次查评审状态（不等待）<br/>pnpm pr-review review-status"]
@@ -58,7 +58,7 @@ flowchart LR
 
 即使不安装外部 `implement-spec` 技能，开发者或任意 Agent 只要遵守同一套分支命名，就能直接享用仓库内置的四层机械支撑（完整流程契约、权限红线与 `<!-- ocr-spec-rollup -->` 模板以 [CICD.md](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/CICD.md) 为唯一真源）：
 
-- **规格分支与 Draft 进度看板**：从 `main` 切出 `spec/<slug>` 并推首个提交（如 `.agents/specs/<slug>/spec.md` 快照）后，立即用 `gh pr create --draft` 打开面向 `main` 的 Spec PR；该 PR 充当唯一进度看板，且 Draft 期间由 [ci.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/ci.yml) 跳过全部重型 CI。
+- **规格分支与 Draft 进度看板**：从 `main` 切出 `spec/<slug>` 并立即推送（**不向仓库提交 `spec.md` 快照**；Spec 正文存于 Issue 跟踪器，长期决策沉淀到 ADR 与契约文档）。**首个 Ticket PR 合入 `spec/<slug>` 后**，立即用 `gh pr create --draft` 打开面向 `main` 的 Spec PR；该 PR 充当唯一进度看板，且 Draft 期间由 [ci.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/ci.yml) 跳过全部重型 CI。
 - **工单逐行推进与基础门禁合入**：每张工单开 Ticket PR 指向 `spec/<slug>`，CI 仅跑 `typecheck / lint / test / docs` 四项基础门禁，同时由 [open-code-review.yml](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/.github/workflows/open-code-review.yml) 自动增量评审。运行 `pnpm pr-review merge` 时，[workflow-engine.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/pr-review/src/core/workflow-engine.ts) 识别目标非默认分支，自动只等待四项基础门禁全绿即 squash 合入并同步本地规格分支，绝不阻塞在异步 OCR 上。
 - **本地收口、单次五态与 Ready gate 隔离**：全部工单入库后在规格分支跑本地 `code-review`，确需修复的问题经 `closing/<slug>` 开 Closing PR 合入规格分支；随后执行一次 `pnpm pr-review review-status --spec-branch spec/<slug>`。[review-status.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/pr-review/src/core/review-status.ts) 中的 `summarizeReviewStatus` 按 `isClosingBranch` 将 Ticket PR 与 Closing PR 分组展示，且 `allFinishedWithFullCoverage`（Ready gate）**仅计算 Ticket PR**；同时 [review-status-query.ts](https://github.com/BanShan-Alec/electron-react-monorepo-template/blob/main/packages/pr-review/src/adapters/review-status-query.ts) 按页早停只检索未过期产物，透出单 PR 与累计 `ticketTotals` 成本指标。
 - **合并 Spec PR 前非阻塞提醒**：人工验收通过并下达合并 `main` 指令后，`pnpm pr-review merge` 通过 `isSpecPr` 识别当前为 Spec PR，在交互确认前自动查询已合入 `closing/*` PR 的 OCR 状态并打印提醒——已完成评审则提示核实 PR 评论（有真问题再开新 Closing PR 修复），未跑完或失败则按约定直接抛弃，查询异常仅告警绝不阻断合并。
